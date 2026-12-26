@@ -1,0 +1,270 @@
+# Resow
+
+A free, private ministry app for Jehovah's Witnesses. It helps publishers remember return visits and Bible studies without writing notes at the door.
+
+Resow is unofficial. It is not affiliated with or endorsed by the Watch Tower Bible and Tract Society of Pennsylvania.
+
+> **Name:** Resow, pronounced "ree-so". It means to sow seed again, and here it means going back to someone to continue a Bible conversation. Use it as a verb in the app: "Time to resow with Mary."
+>
+> Checked on 25 December 2026: no app called Resow turned up in Google Play or the US App Store, and no exact trademark in the WIPO, US or Australian searches. The closest was "Sud Resow" in France, for building work. A Spanish-language technology company also trades as Resow (resowsolutions.com). Check again just before publishing, because the Android package ID cannot be changed afterwards.
+
+## Status
+
+Planning. No code yet. `docs/PRD.md` is the source of truth for what to build. This README covers how to build it.
+
+## What is in this repository
+
+```text
+resow/
+├── app/              Flutter app: Android and progressive web app
+│   ├── lib/
+│   │   ├── core/     theme, routing, database, encryption, notifications
+│   │   ├── features/ today, people, visits, map, schedule, studies,
+│   │   │             toolbox, sharing, backup, settings
+│   │   └── main.dart
+│   ├── test/         unit and widget tests
+│   └── maestro/      screen-by-screen test flows
+├── relay/            small service for encrypted shares and opt-in web push
+├── website/          static marketing site
+├── docs/
+│   ├── PRD.md        exported from the PRD
+│   └── decisions/    one short note per major decision
+├── PROMPT.md         build prompt for an AI coding assistant
+└── README.md
+```
+
+## Design principle: keep it minimal
+
+Resow should feel like a well-made Apple app: calm, modern and premium, with nothing on screen that does not earn its place.
+
+- Five tabs, and one main action per screen.
+- One accent colour on neutrals from a single hue.
+- Generous space, few dividing lines and no decoration for its own sake.
+- Optional fields stay hidden until the user wants them.
+- Before adding anything to a screen, ask what can be removed instead.
+
+## Rules that must not break
+
+1. Records leave the device only when the user shares or exports them.
+2. There is no sign-up, no advertising and no usage analytics.
+3. The relay never receives a decryption key or readable personal data.
+4. The web push service stores a delivery address and a time, never a name.
+5. Crash logs never contain personal details. Notifications may show a name, looked up on the device, but never an address or notes. A setting hides names.
+6. No artwork, text or publications are copied from jw.org or JW Library. Users type titles or add links themselves.
+7. The app never asks for background location.
+
+## Setup
+
+You need Git, the stable Flutter SDK, Android Studio for the Android SDK, and a real Android phone. Borrow an iPhone to test the web app. A Mac is not needed until there is an App Store version.
+
+```bash
+flutter doctor
+cd app
+flutter pub get
+dart run build_runner build
+flutter run
+```
+
+Run the web version with `flutter run -d chrome`. Notifications and install behaviour need a release build served over HTTPS.
+
+## Web addresses
+
+| Address | Use |
+| --- | --- |
+| `resow.lensor.tech` | Marketing website and shared links |
+| `app.resow.lensor.tech` | Web app (proposed) |
+| `relay.resow.lensor.tech` | Share relay and web push (proposed) |
+
+Add a DNS record for each one where lensor.tech is managed, and serve them all over HTTPS.
+
+Treat the web app's address as permanent. Browsers tie saved records to the address, so moving it later would leave users with an empty app until they import a backup. The suggested Android package ID is `tech.lensor.resow`. It cannot be changed after publishing.
+
+## Configuration
+
+| Name | Used by | Purpose |
+| --- | --- | --- |
+| `RELAY_URL` | App | Share relay: `https://relay.resow.lensor.tech` (proposed) |
+| `SHARE_DOMAIN` | App, website | Domain that opens shared links: `resow.lensor.tech` |
+| `MAP_STYLE_URL` | App | Map provider, once chosen |
+| `VAPID_PUBLIC_KEY` | Web app | Public key for web push |
+| `VAPID_PRIVATE_KEY` | Relay only | Private key for web push. Never commit it |
+
+Pass app values with `--dart-define`. Anything compiled into the app can be read by others, so never put a secret there. Keep `.env` files and the Android signing key out of Git. Back up the signing key somewhere safe.
+
+## AI build tools
+
+### Slash-command plugins for Claude Code
+
+Install the official Flutter plugin first. It includes the Dart and Flutter MCP server, so do not add that server a second time by hand.
+
+```bash
+claude plugin install dart-and-flutter@anthropic-plugin-directory
+claude plugin install figma@claude-plugins-official
+claude plugin install frontend-design@claude-plugins-official
+claude plugin list
+```
+
+| Plugin | Use it for |
+| --- | --- |
+| Dart and Flutter | The whole app |
+| Figma | Turning agreed designs into code |
+| Frontend Design | The marketing website only |
+| Very Good AI Flutter (optional) | A Flutter consultancy's practices and automatic code checks |
+
+To try the optional one:
+
+```bash
+claude plugin marketplace add anthropics/claude-plugins-community
+claude plugin install very-good-ai-flutter-plugin@claude-community --scope project
+```
+
+Inside a session, type `/plugin` to manage plugins and `/` to see available commands. Read what a plugin does before installing it, because it can run commands on your computer.
+
+### MCP servers
+
+Use this list with other AI tools, or for servers the plugins do not include. Add only what is needed.
+
+| Tool | Purpose |
+| --- | --- |
+| Dart and Flutter MCP | Code errors, tests and inspecting the running app |
+| Figma MCP | Reading the agreed design |
+| Maestro | Tapping through the app to check it works |
+| Context7 (optional) | Current package documentation |
+| Mobbin MCP (optional, paid) | Real iPhone and web screens for reference |
+
+A client that takes a standard MCP configuration can start the Dart server like this:
+
+```json
+{
+  "mcpServers": {
+    "dart": { "command": "dart", "args": ["mcp-server"] }
+  }
+}
+```
+
+If you skip the Figma plugin, add its server to Claude Code directly:
+
+```bash
+claude mcp add --scope user --transport http figma https://mcp.figma.com/mcp
+```
+
+Use invented people in every design, test and AI session. Never paste a real householder's details into any of these tools.
+
+## Search and discovery (SEO)
+
+The PRD holds the page plan and the reasons. This section is the working reference.
+
+**Home page tags**
+
+```html
+<title>Resow: Return Visit App for Jehovah's Witnesses</title>
+<meta name="description" content="Remember every return visit and Bible study without writing at the door. Resow keeps your notes private, works offline and lets a friend cover a visit.">
+<link rel="canonical" href="https://resow.lensor.tech/">
+<meta property="og:title" content="Resow: Return Visit App for Jehovah's Witnesses">
+<meta property="og:description" content="Remember every return visit and Bible study without writing at the door. Resow keeps your notes private, works offline and lets a friend cover a visit.">
+<meta property="og:image" content="https://resow.lensor.tech/preview.png">
+<meta property="og:url" content="https://resow.lensor.tech/">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+```
+
+**App details for search engines**
+
+```html
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "MobileApplication",
+  "name": "Resow",
+  "url": "https://resow.lensor.tech/",
+  "operatingSystem": "Android",
+  "applicationCategory": "LifestyleApplication",
+  "description": "Remember every return visit and Bible study without writing at the door. Resow keeps your notes private, works offline and lets a friend cover a visit.",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+}
+</script>
+```
+
+Google needs a real rating or review before it shows a rich app result. Add one only when it exists, and never invent it.
+
+**robots.txt for `resow.lensor.tech`**
+
+```text
+User-agent: *
+Allow: /
+
+Sitemap: https://resow.lensor.tech/sitemap.xml
+```
+
+This lets in Google, Bing and the AI search crawlers (OAI-SearchBot, Claude-SearchBot, PerplexityBot). Check that the hosting provider's bot protection does not block them. Google does not need an `llms.txt` file.
+
+**Keep these out of search**
+
+- Shared-link pages and `app.resow.lensor.tech`: send the header `X-Robots-Tag: noindex, nofollow`. Do not also block them in `robots.txt`, or crawlers will never see the header.
+- Shared-link pages must not show a name or load third-party scripts, because the decryption key is in the page address. Send `Referrer-Policy: no-referrer` too.
+
+**Google Play listing drafts**
+
+| Field | Text | Length |
+| --- | --- | --- |
+| Title | Resow: Return Visits & Studies | 30 of 30 |
+| Short description | Private return visit and Bible study notes for Jehovah's Witnesses, offline. | 76 of 80 |
+
+Do not use ALL CAPS, emojis, "best", "#1", "new", prices, competitors' names or repeated keywords in the listing.
+
+**SEO checklist**
+
+- [ ] Each page has its own title, description, main heading, canonical address and preview image
+- [ ] All text is in the page source, without JavaScript
+- [ ] Sitemap submitted to Google Search Console and Bing Webmaster Tools
+- [ ] Largest content appears within 2.5 seconds on a low-cost phone
+- [ ] Structured data passes Google's Rich Results Test
+- [ ] Shared-link pages and the web app return `noindex`
+- [ ] lensor.tech links to Resow
+- [ ] Pioneer hour figures checked against jw.org, with the date checked
+- [ ] Every page says Resow is unofficial
+- [ ] Search Console and Play Console reviewed monthly
+
+## Tests
+
+```bash
+dart format --set-exit-if-changed .
+flutter analyze
+flutter test
+maestro test maestro/
+```
+
+Before each release, check these by hand:
+
+- [ ] Update from the previous version and confirm no record is lost
+- [ ] Export, uninstall, reinstall and import
+- [ ] Log a visit and drop a pin in airplane mode
+- [ ] Reminders arrive one day before and one hour before, including after a restart
+- [ ] The nudge arrives one hour after the planned time, and does not arrive if the visit is already logged
+- [ ] Changing the phone's time zone does not break planned visits
+- [ ] Share, cancel, expire, cover and hand back between two phones
+- [ ] The relay deletes a package after it is collected
+- [ ] Large text, dark mode and a screen reader on the main screens
+- [ ] The web app installs on a real iPhone, reopens offline and keeps its records
+
+## Costs
+
+| Item | Cost |
+| --- | --- |
+| Google Play registration | US$25, once |
+| Apple Developer Program | US$99 a year, only for an App Store version |
+| Web address | No extra cost: subdomains of lensor.tech, which must stay renewed |
+| Relay and map provider | To be priced once chosen |
+
+Prices were checked in December 2026.
+
+## Release checklist
+
+- [ ] Final name chosen and checked in both stores
+- [ ] Privacy policy published
+- [ ] Google Play Data safety form matches what the app does
+- [ ] Android's automatic cloud backup is turned off for the app
+- [ ] Closed test finished with 12 testers for 14 days, if the Play account requires it
+- [ ] Registration question answered by Kenya's data commissioner's office
+- [ ] Donation button is on the website, not in the Android app, unless Google confirms it is allowed
+- [ ] Website and store pages say the app is unofficial
