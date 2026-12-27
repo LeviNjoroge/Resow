@@ -11,7 +11,7 @@ export const pages = [
   {
     path: '/install', key: 'install', kind: 'page', updated: '2026-12-27',
     title: 'Install Resow on Android, iPhone or a Computer',
-    description: 'How to install Resow: from Google Play on Android, or as a web app on an iPhone, iPad or computer. Short steps for each, and what to know first.',
+    description: 'How to install Resow, the free return visit app: on an Android phone, or as a web app on an iPhone, iPad or computer. Short steps for each.',
     h1: 'Install Resow',
     short: 'Install',
     preview: '/previews/install.png',
@@ -28,7 +28,7 @@ export const pages = [
   // The four legal pages take their words from ../legal. `hash` pairs the date with the exact file:
   // when a file changes, `npm run check` fails until the date and the hash are updated together.
   {
-    path: '/privacy', key: 'privacy-policy', kind: 'legal', updated: '2026-12-27', file: 'privacy-policy.md', hash: 'a81f9120224c4fa8',
+    path: '/privacy', key: 'privacy-policy', kind: 'legal', updated: '2026-12-27', file: 'privacy-policy.md', hash: '7859af51903d31d5',
     title: 'Privacy Policy | Resow',
     description: 'The Resow privacy policy: what stays on your device, what reaches us and for how long, the companies involved, and your rights.',
     h1: 'Resow privacy policy', short: 'Privacy policy', preview: '/previews/privacy.png',

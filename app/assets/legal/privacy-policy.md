@@ -24,8 +24,9 @@ If you export a backup, it is locked with your passphrase and goes where you cho
 | When | What we receive | Why | How long we keep it |
 | --- | --- | --- | --- |
 | You share, hand over or hand back | A locked package we cannot open, scrambled codes for the link, and its status and dates | To pass it to the person you chose | The package is erased when it is collected or cancelled, or after seven days. The rest goes within seven days too |
-| Your device contacts our sharing service | A scrambled form of your network address, with an hourly count | To stop abuse | Up to about one day |
+| Your device contacts our sharing, web reminder or feedback service | A scrambled form of your network address, with an hourly count | To stop abuse | Up to about one day |
 | You turn on reminders in the web app | Your browser's delivery address and keys, a random reference and the reminder time. Never a name | To send the reminder | Until you turn reminders off, or after 180 days without use. Each reminder time goes once it is sent, or two hours after it was due |
+| You send the feedback form on our website | What kind it is, your message and, only if you give it, your email address | To improve Resow, and to answer you if you asked | Until it has been dealt with, and 12 months at the latest |
 | You email us | Your address and message | To answer you | 12 months after our last reply |
 
 The key that opens a shared package is part of the link you send, and it never reaches us. **Anyone who has the whole link can open the package until it is collected, cancelled or expires**, so send it only to the person you mean.
@@ -46,7 +47,7 @@ Resow asks only when you first use the feature, and you can say no.
 
 ## Other companies involved
 
-- **Supabase** stores the locked packages and web reminder details, in Ireland (EU). Its own technical logs may include network addresses.
+- **Supabase** stores the locked packages, web reminder details and feedback, in Ireland (EU). Its own technical logs may include network addresses.
 - **OpenStreetMap** supplies the map. To draw it, your device sends OpenStreetMap and the network that delivers its maps your network address and the area you are looking at. The Android app keeps recently viewed parts of the map on your phone, encrypted, for a short time.
 - **Cloudflare** delivers our website and web app, and keeps ordinary technical logs. When someone opens a shared link, these may include the link's address, but never the key.
 - **Your browser's notification service**, such as Google's, Apple's or Mozilla's, delivers web reminders.

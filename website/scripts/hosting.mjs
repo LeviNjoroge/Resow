@@ -41,8 +41,9 @@ const everywhere = {
   'Cross-Origin-Opener-Policy': 'same-origin',
   'Permissions-Policy': 'camera=(), geolocation=(), microphone=(), payment=(), usb=()',
 };
-const page = { 'Cache-Control': 'public, max-age=0, must-revalidate' };
-// no-transform: Cloudflare must not add its own scripts to a page opened from a private link.
+// no-transform: Cloudflare must not add its own scripts. The policy above would stop them, but every visitor would still
+// fetch their text and see errors. The price is about 20 KB, because Cloudflare then doesn't compress the page either.
+const page = { 'Cache-Control': 'public, max-age=0, must-revalidate, no-transform' };
 const hidden = { 'X-Robots-Tag': 'noindex, nofollow', 'Cache-Control': 'no-store, no-transform' };
 const rules = [
   ['/*', everywhere],

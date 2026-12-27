@@ -21,6 +21,7 @@ The user decides what to record and why. These records include beliefs, home det
 | Keyed hash of network address, hourly count | Stop abuse | Legitimate interest | About 1 day |
 | Web push address and keys | Deliver web reminders | Consent | Until turned off, or 180 days unused |
 | Random reminder reference and time | Deliver web reminders | Consent | Until sent, or 2 hours after due |
+| Website feedback: kind, message and, if given, an email address | Improve Resow, answer people | Legitimate interest | Until dealt with, at most 12 months |
 | Emails sent to us | Answer people | Legitimate interest | 12 months after the last reply |
 
 Cleaning up is done by the `purge_expired` job. Check that it runs, because every "kept" promise depends on it.
