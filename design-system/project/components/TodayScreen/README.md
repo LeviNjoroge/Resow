@@ -1,3 +1,5 @@
-The first screen people see. It answers one question: who should I visit next?
+Who to visit next, then who else is due.
 
-Show one next visit in the highlighted area, then everyone else who is due. Do not add totals, charts or tips here.
+- The next person is set apart by size and space only: no card, tint or picture.
+- Everyone else is a name and one line. Overdue and covering are said in that line, once.
+- No date, totals, seeds or section headings.

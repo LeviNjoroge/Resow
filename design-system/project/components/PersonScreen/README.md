@@ -1,3 +1,7 @@
-One person: what to do next, then what happened before.
+What you need at the door, then what happened before.
 
-The seeds beside each visit match the seeds under the name. Show Call, Message and Directions only when there is a phone number or a pin. Sharing, handing over and do not call live behind the three dots. For a Bible study, show the current lesson under the next visit.
+- How to find them sits under the name, because it is needed first.
+- Call, Message and Directions are plain words. Leave out any that cannot work.
+- Show the last three visits. A visit with a note does not say "Met"; only "not at home" is written.
+- The seed row appears here and nowhere else in the app.
+- No tab bar on this screen. Back returns to the list.

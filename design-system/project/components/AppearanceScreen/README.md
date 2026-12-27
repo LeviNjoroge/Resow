@@ -1,3 +1,5 @@
-Where people choose light or dark, and one of five colours.
+Light or dark, one of five colours, and one of four fonts.
 
-Mode follows the phone until someone changes it. Colour starts on Green. Both apply at once, with no Save button, and stay on the phone. The chosen colour has a tick, a ring and a bold name.
+- Only the chosen colour is named, above the row, and it has a tick. Screen readers hear every name.
+- Each font is written in itself, so the word is the preview. The chosen one has a tick and is bold.
+- Every choice applies at once. There is no Save button.

@@ -1,3 +1,6 @@
-Everyone the publisher is keeping in touch with.
+Everyone, in the order they are due.
 
-Order people by when they are due, not by the alphabet. Search looks through names, places and notes. Hide a section when it is empty. People being covered for a friend carry the **Covering** label.
+- One list. The order and the second line do the work that filters and headings used to do.
+- Search opens a field at the top when tapped. Typing "study" or "overdue" finds those people too.
+- People handed to a friend are one line at the end, which opens their own list.
+- Names wrap between words, never inside one.

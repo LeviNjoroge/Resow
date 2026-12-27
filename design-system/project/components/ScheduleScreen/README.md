@@ -1,3 +1,5 @@
-The month, then the chosen day.
+The month, and the chosen day underneath.
 
-A dot means something is planned or was done that day; the list below says what. The week starts on the day the phone uses. When Pioneer mode is on, show **HoursSummary** under the day's list.
+- One letter for each weekday. A small dot means there is something that day.
+- The chosen day is a circle. Its list needs no heading.
+- Numbers stop growing at 22 px, so seven columns always fit. The list below keeps growing.

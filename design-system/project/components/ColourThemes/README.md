@@ -1,3 +1,5 @@
 The five colour themes in light and dark.
 
-Put `data-color="brown"`, `blue`, `purple` or `pink` on the root element. Leave it off for green. Components never change: they keep using `accent`, `ink` and the other plain names, and the theme swaps the values underneath.
+Backgrounds are almost white, or almost black, in every theme. The colour shows only in the button, the chosen tab and small marks.
+
+Put `data-color="brown"`, `blue`, `purple` or `pink` on the root element, and leave it off for green. Components keep using the plain names, such as `accent`.

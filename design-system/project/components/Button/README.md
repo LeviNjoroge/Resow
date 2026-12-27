@@ -1,8 +1,7 @@
-Starts an action.
+Two kinds only: filled, and plain words.
 
-- **Main** (`rs-button-main`): one per screen, for the thing most people came to do.
-- **Quiet** (`rs-button-quiet`): a second choice of real weight.
-- **Plain**: everything else.
-- **Delete** (`rs-button-delete`): needs a long press, then a confirmation.
+- **Filled:** one per screen at most.
+- **Plain:** everything else. No outlines, boxes or icons.
+- **Delete:** plain words in `danger`. It needs a long press, then a confirmation.
 
-Use one to three words, starting with a verb. Labels never wrap: shorten the words instead.
+Use one to three words. Labels never wrap.

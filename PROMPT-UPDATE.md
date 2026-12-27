@@ -24,7 +24,8 @@ If two documents conflict, stop and ask me. Do not choose silently.
 4. **There is a design system.** It replaces the earlier colour and type values. Mobbin is not used.
 5. **There are five colour themes.** Green is the default, with Brown, Blue, Purple and Pink, each in light and dark. Build one theme object per colour and mode from `tokens.json`: green uses the plain names, and the others swap in `brown-accent`, `blue-accent` and so on. Widgets read only the plain names. Mode defaults to System. Save both choices on the device, apply them at once, and test contrast in all ten.
 6. **The logo is final.** Use the files in `brand/`. Set the Android adaptive icon from `android-foreground-1024.png` on `#FEFAEB`, and the themed icon from `android-monochrome-1024.png`. Never redraw it.
-7. **21st.dev components are React.** Use them directly on the marketing website only. The Android app and the web app are both Flutter, so use 21st.dev there as a visual reference and build the widgets in Flutter. Do not add React to the app.
+7. **There are legal documents.** Use the exact text in `compliance/in-app-wording.md`. Sharing and handing over need a tick that the person agreed, empty every time. Put Privacy policy, Terms, Notices and Licences under More, About, readable offline. If your code would make any statement in `legal/privacy-policy.md` untrue, stop and tell me.
+8. **21st.dev components are React.** Use them directly on the marketing website only. The Android app and the web app are both Flutter, so use 21st.dev there as a visual reference and build the widgets in Flutter. Do not add React to the app.
 
 ## Tools
 

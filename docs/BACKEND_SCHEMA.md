@@ -34,6 +34,7 @@ Built with Drift and SQLite. Every table also has `created_at`, `updated_at` and
 **Rules**
 
 - Deleting a person deletes everything linked to them, including voice files and pending reminders.
+- When a person is deleted, only their random record ID is kept on the phone, so an old backup cannot bring them back without asking.
 - Do not call clears every field except the pin, the address and the status.
 - Merging keeps the record with the newer `updated_at`. Two edits to the same visit are both kept and shown to the user.
 - Private values such as `manage_token` are never included in a share or an exported backup.

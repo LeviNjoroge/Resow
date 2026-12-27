@@ -1,3 +1,3 @@
-Fills a screen that has nothing to show, or says what went wrong.
+When there is nothing to show.
 
-One short heading, one sentence and at most one button. Say what to do next, not what failed. The dashed seed is the only picture. Records load from the phone, so do not show a loading screen; if something takes longer than a second, write what is happening.
+Words only, aligned left where the content would be. No picture. A button only when there is one clear thing to do. "Nothing planned today" is good news, so it needs no more than that.

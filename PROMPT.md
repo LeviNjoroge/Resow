@@ -43,7 +43,7 @@ The website lives at `resow.lensor.tech`. The README lists the other addresses a
 - Use the name as a verb where it reads naturally, such as "Resow" on the main button and "Time to resow with Mary" in a reminder.
 - Use five bottom tabs: Today, People, Map, Schedule, More. Give each screen one main action.
 - Offer five colour themes (Green by default, Brown, Blue, Purple and Pink), each in light and dark. Within a theme, use one accent on neutrals of the same hue, generous space, large titles, grouped lists and few dividing lines.
-- Use Inter and one open-licensed outline icon set. Do not bundle Apple's San Francisco font or SF Symbols.
+- Offer four fonts, as set out in the design system, with Inter as the default. Use one open-licensed outline icon set. Do not bundle Apple's San Francisco font or SF Symbols.
 - Never use thin weights for small text. Never let button text wrap.
 - Show status in words as well as colour.
 - Keep motion short and smooth, and honour reduced-motion settings.
@@ -101,7 +101,7 @@ Add offline support, an iPhone install guide, a persistent-storage request, stro
 
 ### Phase 9: Marketing website
 
-Build a fast static site with the pages listed under "Search and discovery" in the PRD, plus the shared-link page. Follow the design system in `design-system/project/`, using the green theme and the logo in `brand/`. Then apply these rules:
+Build a fast static site with the pages listed under "Search and discovery" in the PRD, plus the shared-link page. Publish the four files in `legal/` as pages at `/privacy`, `/terms`, `/notices` and `/your-details`, without changing their wording. Follow the design system in `design-system/project/`, using the green theme and the logo in `brand/`. Then apply these rules:
 
 - Add meta tags and a preview image.
 - Use few alignment lines, one hue for all shades and eased gradients.

@@ -7,7 +7,7 @@ Resow should feel like a well-made Apple app: quiet, modern and finished. A publ
 1. **Remove first.** If a screen works without something, leave it out.
 2. **One main action.** Each screen has a single filled button.
 3. **People before data.** Names and next steps come first, numbers last.
-4. **Words, not just colour.** Overdue, covered and do not call always carry a label.
+4. **Words, not just colour.** Overdue, covered and do not call are always written out, once.
 5. **Private by feel.** No names on the app switcher when app lock is on.
 
 ## Design system
@@ -21,18 +21,20 @@ Copy values from `tokens.json`, never from a picture. If this brief and the desi
 
 **Five colour themes.** Green is the default. People can switch to Brown, Blue, Purple or Pink, each in light and dark. Screens use the plain colour names, so a theme never changes a layout.
 
+**Four fonts.** Modern is the default. People can switch to Rounded, Classic or Easy to read. Layouts stay the same in all four.
+
 **The logo** is in `brand/`. The app icon, store listing and website stay green, whatever theme someone picks.
 
-**Its one signature is the seed row.** A person's visits appear as seeds: filled when you met, empty when nobody was home, a leaf for a Bible study, and dashed for the next plan. It is a memory aid, never a score.
+**Its one signature is the seed row**, on a person's page only. Seeds are filled when you met, empty when nobody was home, and a leaf for a Bible study. It is a memory aid, never a score.
 
 ## Main screens
 
 | Screen | Order of content | Main action |
 | --- | --- | --- |
-| Today | Date, next visit, others due, overdue | Log visit |
-| Person | Avatar and name, next step, last visit, history | Log visit |
+| Today | Next visit, then others due | Log visit |
+| Person | Name and how to find them, next step, last three visits | Log visit |
 | Log visit | Met or not, discussed, next topic, next visit | Save |
-| People | Search, simple filters, list | Add person |
+| People | One list in order of due date | Add person |
 | Map | Map, pins, preview sheet | Pin this spot |
 | Schedule | Month, chosen day, hours if Pioneer mode is on | Plan a visit |
 

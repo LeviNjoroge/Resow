@@ -7,7 +7,7 @@ Build the part people use every day first, and add the server only once the app 
 | Phase | Build | Gate |
 | --- | --- | --- |
 | 0. Setup | Repository, documents, tools, Flutter project, automatic checks | An empty app runs on your Android phone |
-| 1. Design | Agree the eight screens in the design system, then build them in Flutter with sample people | You approve the screens in light and dark, with all five colours working |
+| 1. Design | Agree the eight screens in the design system, then build them in Flutter with sample people | You approve the simplified screens in light and dark and at 200% text, with all five colours working |
 | 2. iPhone check | Tiny web app: install, save, reopen offline, one push message | It works on a real iPhone, or the web plan changes |
 | 3. Core | Records, people, visits, pins, delete | Everything survives a restart and an update |
 | 4. Remembering | Planned visits, reminders, nudge, calendar, Today | Reminders arrive on two different Android phones |
@@ -52,7 +52,9 @@ flowchart LR
 | A Supabase project for testing, and later one for real users | Phase 7 |
 | DNS access for lensor.tech | Phase 7 |
 | A Google Play developer account | Phase 10 |
-| An answer from Kenya's data commissioner's office about registration | Phase 7 with real people |
+| The letter to Kenya's data commissioner, sent now, because a reply or a 60-day period could delay sharing | Phase 0 |
+| Legal review of the starred documents in `compliance/README.md` | Phase 7 with real people |
+| A privacy email, and the map and website hosts. Use an EU server region | Phase 7 |
 
 ## Definition of done
 

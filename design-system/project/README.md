@@ -1,51 +1,83 @@
-Resow helps Jehovah's Witnesses remember the people they visit. It should feel like a well-made Apple app: quiet, modern and finished. Remove something before adding anything.
+Resow helps Jehovah's Witnesses remember the people they visit. It should feel like a blank page with the right name on it. If a screen looks busy, something on it is not needed.
+
+## The five rules
+
+1. **Say it once.** "Overdue since Tuesday" needs no Overdue label beside it.
+2. **One thing stands out.** Each screen has one large name or title, and at most one filled button.
+3. **Space, not boxes.** No cards, tints, outlines or lines around content.
+4. **Words, not icons.** Icons appear only in the tab bar and in the small tools at the top of a screen or map.
+5. **Hide what is not needed now.** Filters, totals and old visits wait behind a tap.
+
+## Limits for each screen
+
+Count these before calling a screen finished.
+
+- 1 `large-title`, and 1 `title` at most (empty screens may use `title` alone)
+- 1 filled button, or none
+- 3 text colours: `ink`, `ink-soft` and `accent`
+- 2 lines of text for each row in a list
+- 0 cards, 0 status labels, 0 section icons
 
 ## Words
 
-- Write plainly and warmly, in short sentences. "Time to resow with Mary." "Nothing planned today."
-- State facts, never blame. Write "Due last Tuesday", not "You missed a visit".
-- Start buttons with a verb: "Log visit", "Plan a visit".
-- Use sentence case everywhere. No exclamation marks and no all capitals.
-- Use "resow" as a verb where it reads naturally, not in every sentence.
+- Write plainly and warmly, in short sentences. "Pick up at why we can trust the Bible."
+- State facts, never blame. Write "Overdue since Tuesday", not "You missed a visit".
+- Leave out what the screen already shows: today's date, the screen's purpose, the word "Met" beside a note.
+- Start buttons with a verb. Use sentence case. No exclamation marks.
 - Use invented people in every example.
-
-## Colour
-
-- There are five colour themes: Green (the default), Brown, Blue, Purple and Pink. Each works in light and dark, and each keeps all its shades in one hue.
-- Build with the plain names (`accent`, `ink`, `ground`). Never use `brown-accent` and the like directly in a component; the theme swaps them in.
-- Set text in `ink` or `ink-soft` on `ground`, `surface` or `surface-tint`.
-- `accent` marks the one thing to do, and planted seeds. Give each screen one filled `accent` button.
-- `surface-tint` marks one highlighted area per screen.
-- `danger` is only for deleting. A late visit uses the word "Overdue" on `ink`.
-- `sprout` is decoration. Never set text in it.
-- Every state carries a word, so the app works in greyscale.
 
 ## Type
 
-Set everything in Inter. Use `large-title` for the screen name, `title` for sections, `body` for reading and `small` for dates and hints. Nothing is smaller than 14 px or lighter than regular. Layouts must hold at 200% text size.
+- People can choose one of four fonts, listed below. Modern is the default. Use `large-title` for the screen or person, `title` for the next thing, `body` for the rest and `small` for times and hints.
+- Names in lists are `body` in regular weight. Semibold is only for titles, buttons and the chosen option.
+- Leave at least `space-4` between a line of `small` and the line above or below it.
+- Nothing is lighter than regular.
+
+## Fonts
+
+| Choice | Font | Feels | `large-title` | `title`, `button` | `small` | Letter spacing, `large-title` and `title` |
+| --- | --- | --- | --- | --- | --- | --- |
+| Modern | Inter | Clean and precise | 700 | 600 | 500 | -0.022em, -0.012em |
+| Rounded | Nunito | Soft and friendly | 800 | 700 | 600 | -0.012em, 0 |
+| Classic | Source Serif 4 | Like a good book | 700 | 600 | 500 | -0.016em, -0.004em |
+| Easy to read | Atkinson Hyperlegible Next | Made for low vision | 700 | 600 | 500 | -0.012em, 0 |
+
+- `body` is 400 in every font.
+- **Optical size matters.** Inter and Source Serif 4 have a separate drawing for large text, and it is what makes titles look rich. Set the `opsz` axis to the text size in pixels: 14 to 32 for Inter, 8 to 60 for Source Serif 4.
+- One font at a time. Never mix two on a screen, except in the list where people choose.
+- If a font lacks a letter, use Inter for it, then the phone's own font.
+- Do not ship Apple's San Francisco font. Its licence does not allow it.
+
+## Large text
+
+Every screen must work at 200% text size.
+
+- Text wraps between words, never inside a name.
+- When two things no longer fit side by side, the second drops below the first. Nothing overlaps, shrinks or runs off the screen.
+- Emoji, icons and tab words have a size limit, and `large-title` stops at 48 px. Notes, list names and buttons keep growing.
+- Boxes have a smallest height, never a fixed one.
+- Calendar numbers stop at 22 px so seven columns fit. If they still do not fit, show a plain list of days.
+
+## Colour
+
+- There are five colour themes: Green (the default), Brown, Blue, Purple and Pink, each in light and dark.
+- Backgrounds stay almost white or almost black. The theme shows in `accent` only.
+- `accent` is for the filled button, plain-word buttons, the chosen tab and small marks.
+- `surface-tint` is only for the track behind a switch.
+- `danger` is only for the words "Hold to delete" and "Delete".
+- `sprout` is only for the website and artwork.
+- Build with the plain names. Never use `brown-accent` and the like in a component.
 
 ## Space and shape
 
-- Screen edges are `space-20`. Leave `space-32` between sections.
-- Group with space first. Use `line` only between rows of a list.
-- Fields use `radius-control`, highlighted areas use `radius-group`, and buttons use `radius-round`.
-- Do not put cards inside cards. No shadows in the app.
-- Everything that can be tapped is at least `space-48` high.
+- Screen edges are `space-20`. Leave `space-32` between groups, and more around the most important thing.
+- Buttons use `radius-round`. Nothing else in the app needs a shape, apart from the switch and messages.
+- Everything that can be tapped is at least `space-48` high and wide. On phones narrower than 360 px, calendar days may be slightly narrower.
+- No shadows.
 
-## Seeds
+## Icons and emoji
 
-Seeds are Resow's signature. A row of them shows a person's visits: filled when you met, empty when nobody was home, a leaf once it becomes a Bible study. They help people remember. They are never a score, target or streak.
-
-## Screens
-
-- Today, People, Map, Schedule and More each have one screen here, plus a person's page, Log visit and Appearance. Start from them.
-- Put a tab's main button at the bottom right, just above the tab bar, where a thumb reaches it. More has none.
-- Use plain lists on `ground`. Put a list on `surface` only for settings.
-- Open short sets of choices in a sheet from the bottom, never in a new screen.
-
-## Icons
-
-Use Lucide outline icons at 24 px with a 1.75 px line. In the tab bar and on Delete, always pair an icon with a word. Emoji are only for the avatars people choose.
+Use Lucide outline icons at 24 px with a 1.75 px line. An icon without a word always has a spoken name for screen readers. Emoji are the pictures people choose for each other. Show them on People, the map and a person's page, without a circle behind them except on the map.
 
 ## Motion and focus
 
@@ -54,19 +86,17 @@ Use Lucide outline icons at 24 px with a 1.75 px line. In the tab bar and on Del
 
 ## On the website
 
-- Use the same colours, type and seeds, with more space.
-- The website is always green. Gradients are eased and stay within that hue. Tint shadows green.
+- Use the same restraint and green, with even more space.
+- Set text in `-apple-system, BlinkMacSystemFont, Inter, sans-serif`. Apple devices then show their own system font, and everyone else sees Inter.
+- Gradients are eased and stay within one hue. Tint shadows green.
 - Hang quote marks outside the text, and let highlights run slightly past the words.
 - Use `svh` for full-height sections. Nothing scrolls sideways.
-- Components from 21st.dev must be restyled with these values before use.
+- Restyle anything from 21st.dev with these values before use.
 
 ## Logo
 
-The mark is a seedling growing from a mound, held in a loop that returns to it.
-
-- Its own green is `#294C2A`, the same as `accent` in the green light theme. On dark backgrounds use the light green version.
+- The mark is a seedling growing from a mound, held in a loop. Its green is `#294C2A`. On dark backgrounds use the light green version.
 - Use `resow-logo.svg` where the name is not already on screen, and `resow-mark.svg` where it is.
-- Keep clear space around it of at least a quarter of its height. Do not show the mark smaller than 24 px, except as the browser icon.
-- The app icon, website and store listing are always green on cream. Inside the app, the mark may follow the chosen `accent`.
-- Show it on the welcome and About screens only. Do not put it on everyday screens.
+- Keep clear space of at least a quarter of its height. Do not show it smaller than 24 px, except as the browser icon.
+- The app icon, website and store listing are always green on cream. In the app, show the mark on the welcome and About screens only.
 - Do not stretch, outline, tilt or add effects to it.

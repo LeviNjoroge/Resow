@@ -27,6 +27,8 @@ resow/
 ├── supabase/         migrations and Edge Functions for shares and web push
 ├── design-system/    colours, type, spacing, fonts and components
 ├── brand/            logo, app icons and browser icons
+├── legal/            public pages: privacy, terms, notices, your details
+├── compliance/       private: checklist, impact assessment, Play answers, letter
 ├── website/          marketing site: React, statically generated
 ├── docs/
 │   ├── PRD.md                   what to build
@@ -38,6 +40,7 @@ resow/
 │   └── decisions/    one short note per major decision
 ├── PROMPT.md         build prompt for an AI coding assistant
 ├── PROMPT-UPDATE.md  later changes: Supabase, design system, 21st.dev
+├── PROMPT-DESIGN-FIXES.md  simplify the first screens
 └── README.md
 ```
 
@@ -280,7 +283,8 @@ Prices were checked in December 2026.
 ## Release checklist
 
 - [ ] Final name chosen and checked in both stores
-- [ ] Privacy policy published
+- [ ] Everything in `compliance/README.md` ticked, with no blanks left in `legal/`
+- [ ] Privacy policy published, and reachable under More, About
 - [ ] Google Play Data safety form matches what the app does
 - [ ] Android's automatic cloud backup is turned off for the app
 - [ ] Closed test finished with 12 testers for 14 days, if the Play account requires it

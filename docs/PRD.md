@@ -44,7 +44,7 @@ Resow collects no usage analytics, so the pilot is judged by talking to testers.
 - Not-at-home logging and voice notes
 - Sharing, cover and hand back
 - Export, import and an optional app lock
-- Five colour themes, each in light and dark
+- Five colour themes, each in light and dark, and four fonts
 
 **After launch**
 
@@ -66,7 +66,7 @@ Items marked “proposed” fill a gap in the discussion and are open to change.
 | P2 | Pin the current location when there is no address | The pin saves with no internet |
 | P3 | Give each person an avatar: emoji, custom emoji or uploaded photo | An emoji is the default, and the avatar shows on the map |
 | P4 | Log a visit with what was discussed, what to cover next and the next visit time | It takes one screen, and every field can be skipped |
-| P5 | Save and Delete sit at the bottom of the visit screen | Delete needs a long press, then a confirmation |
+| P5 | Save sits at the bottom of the visit screen. Delete appears under it when editing a saved visit | Delete needs a long press, then a confirmation |
 | P6 | A menu on each person holds Do not call, Do not return, Hand over and Share this visit | Each action can be undone from the same menu, except a share already collected and notes removed by Do not call |
 | P7 | Log “Not at home” in one tap | Day and time are saved, and after three misses at similar times the app suggests another time (proposed) |
 | P8 | Hold a button to record a voice note | The recording stays on the phone, attached to that visit |
@@ -98,10 +98,10 @@ Items marked “proposed” fill a gap in the discussion and are open to change.
 
 | ID | Requirement | Done when |
 | --- | --- | --- |
-| H1 | Share a person through a link | The sender chooses which details go, and no account is needed |
+| H1 | Share a person through a link | The sender chooses which details go, ticks a box to confirm the person agreed, and needs no account |
 | H2 | Hand over one person or several at once | They turn grey on the sender’s phone and stop sending reminders |
 | H3 | Let the friend choose how long they cover | Options are a number of visits, a number of weeks, until I change it, or until the owner returns |
-| H4 | Show covered people in their own colour, with a text label | The friend can change times and arrangements |
+| H4 | Say in words who a covered person belongs to, such as “for Daniel” | The friend can change times and arrangements |
 | H5 | Send new visits home with Hand back | Only new entries go, each marked with the friend’s name |
 | H6 | Clear the friend’s copy when cover ends | It stays grey for 14 days, then deletes itself |
 | H7 | Let the owner take a person back at any time | It works even if the friend never hands back |
@@ -120,7 +120,7 @@ Keeping data on the phone lowers the risk but does not remove legal duties. The 
 
 - **Kenya:** the [Data Protection Act](https://www.odpc.go.ke/wp-content/uploads/2024/02/TheDataProtectionAct__No24of2019.pdf) covers personal data, and its [definition of sensitive data](https://www.dlapiperdataprotection.com/?c=KE&t=law) includes belief and family details. Ask the data commissioner’s office whether running the share relay requires registration.
 - **European Union:** in 2018 the top court held that [notes from door-to-door preaching](https://lawandreligionuk.com/2018/07/10/jehovahs-witnesses-and-data-collection-cjeu/) must follow data protection law. Get advice before promoting the app there.
-- **What the app does about it:** few required fields, a reminder to share only with the householder’s agreement, quick permanent delete, and a privacy policy in plain words.
+- **What the app does about it:** few required fields, a required tick before sharing to confirm the householder agreed, quick permanent delete, and a privacy policy in plain words.
 - **jw.org content:** the [terms of use](https://www.jw.org/en/terms-of-use/) bar putting its artwork, text, publications or trademarks in an app. Resow stores only typed titles and links the user shares in. It states clearly that it is unofficial.
 - **Location:** pinning uses location only while the app is open. The nudge runs on the planned time, so the app never needs background location.
 - **Donations:** Google’s [payments guidance](https://support.google.com/googleplay/android-developer/answer/10281818?hl=en) exempts tips only when all the money reaches the creator and the giver gets nothing digital in return. It also restricts links to outside payment pages. Keep the Buy Me a Coffee button on the website until Google’s position on an in-app link is confirmed.
@@ -132,7 +132,7 @@ Keeping data on the phone lowers the risk but does not remove legal duties. The 
 | Tab | What it shows | Main action |
 | --- | --- | --- |
 | Today | Who is due, who is overdue, anyone being covered | Log visit |
-| People | Searchable list, filtered by return visit, study or covered | Add person |
+| People | One searchable list, in order of due date | Add person |
 | Map | Pins with avatars, directions through the phone’s map app | Pin this spot |
 | Schedule | Calendar, planned visits, hours when Pioneer mode is on | Plan a visit |
 | More | Monthly summary, backup, app lock, settings, about | None |
@@ -142,8 +142,8 @@ Keeping data on the phone lowers the risk but does not remove legal duties. The 
 Resow should feel like a well-made Apple app: quiet, modern and minimal, with content first and decoration last.
 
 - **Layout:** generous white space, large screen titles, grouped lists, few dividing lines.
-- **Colour:** five themes to choose from (Green by default, Brown, Blue, Purple and Pink), each in light and dark. Within a theme, one accent sits on neutrals of the same hue. The app icon and website stay green. Overdue, covered and do not call always carry a word, never colour alone.
-- **Type:** Inter. Apple licenses its own San Francisco font [for Apple platforms only](https://fontalternatives.com/blog/sf-pro-font-license-free-alternatives/), so it cannot ship on Android.
+- **Colour:** five themes to choose from (Green by default, Brown, Blue, Purple and Pink), each in light and dark. Within a theme, one accent sits on neutrals of the same hue. The app icon and website stay green. Overdue, covered and do not call are always written in words, never shown by colour alone.
+- **Type:** four fonts to choose from: Modern (Inter, the default), Rounded, Classic and Easy to read. Apple licenses its own San Francisco font [for Apple platforms only](https://fontalternatives.com/blog/sf-pro-font-license-free-alternatives/), so it cannot ship on Android.
 - **Icons:** one open-licensed outline set. Apple’s SF Symbols carry a similar limit.
 - **Motion:** short and smooth, with a reduced-motion option.
 - **Respect for the phone:** Android’s back gesture, text scaling and share sheet work as Android users expect.
@@ -225,7 +225,7 @@ Drift [runs in the browser](https://drift.simonbinder.eu/web/), so both apps can
 
 A small static site, built as ordinary web pages rather than in Flutter so it loads fast and appears in search.
 
-- **Pages:** home, how it works, privacy policy, help, and the landing page for shared links.
+- **Pages:** home, how it works, help, privacy policy, terms of use, notices, a page for people whose details were saved, and the landing page for shared links.
 - **Main buttons:** Get it on Android, and Open the web app.
 - **Donations:** the Buy Me a Coffee button lives here.
 - **Quality bar:** meta tags and a preview image, no sideways scrolling, visible focus, and motion that stays smooth.

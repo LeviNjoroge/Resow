@@ -1,3 +1,6 @@
-Everything that is not needed every day.
+Settings, as words and values.
 
-Show the current setting beside each name, so most visits here end without a tap. If there has never been a backup, say "Not yet". The monthly summary stays small, and **Copy** turns it into plain text. Hours appear in it only in Pioneer mode.
+- No icons, cards, arrows or group headings. Space separates the three groups.
+- The value answers most questions without a tap.
+- When text is large, the value drops to its own line instead of overlapping.
+- **December** opens the monthly summary, where it can be copied.

@@ -1,3 +1,6 @@
-Pins where people were met, using each person's avatar.
+Where people are, by their emoji.
 
-The chosen pin is larger and filled, and its person appears in the sheet below. A dashed pin is with a friend. **Pin this spot** saves the current place, even offline. The streets here are drawn as an example: the real map comes from the map provider, in quiet colours, and its credit line must stay visible. When pins sit too close together, group them and show how many.
+- Pins are plain circles. The chosen one is larger, with a ring in the accent colour, and its emoji stays on white so it is easy to see.
+- The sheet holds a name, a time and Directions. Tapping the name opens the person.
+- Emoji keep their size when text grows, so they never spill out of their circle.
+- The streets are an example. Use a pale map style with few labels, and keep the map provider's credit visible.

@@ -87,7 +87,7 @@ sequenceDiagram
   O->>O: Merge new visits, marked with friend's name
 ```
 
-- The sender sees a reminder to share only with the householder's agreement.
+- Before a link is made, the sender must tick that the person agreed. The box starts empty every time. The words are in `compliance/in-app-wording.md`.
 - The person turns grey only after the user confirms the link was sent. **Take back** is always available.
 - The friend chooses a number of visits, a number of weeks, until I change it, or until the owner returns.
 - When cover ends, the friend's copy stays grey for 14 days, then is deleted.
@@ -96,7 +96,7 @@ sequenceDiagram
 
 ### Appearance
 
-1. More, then **Appearance**. Mode is System, Light or Dark. Colour is Green, Brown, Blue, Purple or Pink.
+1. More, then **Appearance**. Mode is System, Light or Dark. Colour is Green, Brown, Blue, Purple or Pink. Font is Modern, Rounded, Classic or Easy to read.
 2. Each choice applies at once and stays on the phone. There is no Save button.
 
 ### Backup
