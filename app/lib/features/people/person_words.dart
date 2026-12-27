@@ -3,29 +3,13 @@ import '../../core/data/people_repository.dart';
 import '../../core/data/person_records.dart';
 import '../when.dart';
 
+export '../../core/short_name.dart';
+
 const _join = '\u00A0';
 
 /// How to find someone, in one line.
 String placeOf(PersonDetails details) =>
     details.address ?? details.locationNotes ?? '';
-
-const _titles = {
-  'mama', 'baba', 'mzee', 'mr', 'mrs', 'ms', 'miss', 'dr', 'bibi', 'babu', //
-};
-
-/// What to call someone in a sentence. "Mary" for "Mary Wanjiru" and for "Mary,
-/// green door", but all of "Mama Njeri at the fruit stall" and "Blue gate".
-String shortName(String name) {
-  final start = name.split(',').first.trim();
-  final words = start.split(RegExp(r'\s+'));
-  bool isName(String word) =>
-      word.isNotEmpty && word[0] != word[0].toLowerCase();
-  final first = words.first.replaceAll('.', '').toLowerCase();
-  if (words.length > 3 || !words.every(isName) || _titles.contains(first)) {
-    return start.isEmpty ? name : start;
-  }
-  return words.first;
-}
 
 /// "Once", "twice", then "3 times".
 String _times(int n) => switch (n) {

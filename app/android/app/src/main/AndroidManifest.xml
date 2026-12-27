@@ -1,6 +1,19 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
     <!-- For voice notes. Asked for the first time one is recorded. -->
     <uses-permission android:name="android.permission.RECORD_AUDIO"/>
+    <!-- The map picture. Nothing is fetched until a map is chosen: see
+         docs/decisions/0007-map.md. -->
+    <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- Saving a pin and showing where the reader is, while the app is open.
+         Never add ACCESS_BACKGROUND_LOCATION. -->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
+    <!-- Sets waiting reminders again after the phone restarts. The question
+         for notifications themselves comes with flutter_local_notifications. -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
+    <!-- Tablets without GPS can still install the app. -->
+    <uses-feature android:name="android.hardware.location.gps" android:required="false"/>
     <application
         android:label="${appLabel}"
         android:name="${applicationName}"
@@ -33,6 +46,27 @@
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity>
+        <!-- Shows a reminder at its time, and sets them again after a restart or
+             an update of the app. -->
+        <receiver
+            android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver"
+            android:exported="false" />
+        <receiver
+            android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationBootReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED"/>
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED"/>
+                <action android:name="android.intent.action.QUICKBOOT_POWERON"/>
+                <action android:name="com.htc.intent.action.QUICKBOOT_POWERON"/>
+            </intent-filter>
+        </receiver>
+        <!-- The location plugin needs this service to exist, but Resow never
+             follows anyone in the background, so it may not run as one that
+             does. Removing the service itself stops positions altogether. -->
+        <service
+            android:name="com.baseflow.geolocator.GeolocatorLocationService"
+            tools:remove="android:foregroundServiceType" />
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
         <meta-data

@@ -66,6 +66,7 @@ There are no user accounts at launch, so Supabase holds no email addresses.
 - `send-reminders` uses the `secret` mode.
 - Failed claims all return the same answer, so nobody can learn whether a link exists.
 - Rate limits use a keyed hash of the caller's address, never the address itself.
+- The three reminder functions are written and tested here, and not deployed. Their secrets and settings are in `docs/decisions/0008-reminders-and-hour-goals.md`.
 
 ### Version 2: login
 

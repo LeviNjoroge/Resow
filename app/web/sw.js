@@ -64,3 +64,51 @@ self.addEventListener('fetch', (event) => {
     }
   })());
 });
+
+// Reminders. The message holds only a random ref: the words are looked up here,
+// where lib/core/reminders/browser_push.dart put them. Change both together.
+const store = (name, mode, ask) => new Promise((resolve, reject) => {
+  const open = indexedDB.open('resow-reminders', 1);
+  open.onupgradeneeded = () => {
+    open.result.createObjectStore('waiting', { keyPath: 'ref' });
+    open.result.createObjectStore('state');
+  };
+  open.onerror = reject;
+  open.onsuccess = () => {
+    const request = ask(open.result.transaction(name, mode).objectStore(name));
+    request.onerror = reject;
+    request.onsuccess = () => {
+      open.result.close();
+      resolve(request.result);
+    };
+  };
+});
+
+self.addEventListener('push', (event) => {
+  event.waitUntil((async () => {
+    let found;
+    try {
+      found = await store('waiting', 'readonly', (rows) => rows.get(event.data.json().ref));
+    } catch (_) {
+      // Browsers insist that something is shown, so say what is always true.
+    }
+    await self.registration.showNotification(found?.title ?? 'Resow', {
+      body: found?.body ?? 'Open Resow to see your visits.',
+      tag: found?.plan ?? 'resow',
+      data: found?.payload,
+      icon: 'icons/Icon-192.png',
+    });
+  })());
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  event.waitUntil((async () => {
+    const payload = event.notification.data;
+    if (payload) await store('state', 'readwrite', (rows) => rows.put(payload, 'tapped'));
+    const [tab] = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    if (!tab) return self.clients.openWindow('./');
+    tab.postMessage('tapped');
+    return tab.focus();
+  })());
+});

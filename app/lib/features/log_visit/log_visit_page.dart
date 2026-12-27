@@ -9,6 +9,7 @@ import '../../core/data/models.dart';
 import '../../core/data/person_records.dart';
 import '../../core/data/records_repository.dart';
 import '../../core/device/voice_recorder.dart';
+import '../../core/reminders/reminder_ask.dart';
 import '../../core/routing/routes.dart';
 import '../../core/routing/transitions.dart';
 import '../../core/theme/icons.g.dart';
@@ -323,6 +324,14 @@ class _FormState extends ConsumerState<_Form> {
             ? Toast('Saved', place: place)
             : _notAtHome(toasts, router, records, visitId, id, place),
       );
+      if (met && !_decideLater && navigator.mounted) {
+        unawaited(
+          offerReminders(
+            router,
+            ProviderScope.containerOf(navigator.context, listen: false),
+          ),
+        );
+      }
     } on Object catch (error) {
       _saving = false;
       _outcome = VisitOutcome.met;

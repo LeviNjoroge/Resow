@@ -13,24 +13,24 @@ typedef Avatar = ({AvatarKind kind, String value});
 /// Someone's emoji or photo, without a circle behind it. Does not grow with the
 /// text. Silent to screen readers: the name beside it says who this is.
 class PersonPicture extends StatelessWidget {
-  const PersonPicture(this.avatar, {super.key, this.large = false});
+  const PersonPicture(this.avatar, {super.key, this.size = 28});
 
   final Avatar? avatar;
 
-  /// For the top of a person's page.
-  final bool large;
+  /// Of the emoji. A photo is a little larger, to look the same.
+  final double size;
 
   @override
   Widget build(BuildContext context) => ExcludeSemantics(
     child: switch (avatar) {
       (kind: AvatarKind.photo, :final value) => _Photo(
         value,
-        size: large ? 52 : 32,
+        size: size + (size > 28 ? 8 : 4),
       ),
       final other => EmojiText(
         other?.value ?? defaultEmoji,
-        size: large ? 44 : 28,
-        height: large ? 52 : 24,
+        size: size,
+        height: size > 28 ? size + 8 : 24,
       ),
     },
   );

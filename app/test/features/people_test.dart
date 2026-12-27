@@ -1,11 +1,11 @@
 import 'dart:typed_data';
 
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:resow/core/data/drift_records.dart';
 import 'package:resow/core/data/models.dart';
 import 'package:resow/core/data/people_repository.dart';
-import 'package:resow/core/widgets/rs_page.dart';
 import 'package:resow/features/people/person_picture.dart';
 
 import '../widgets/devices.dart';
@@ -47,7 +47,7 @@ void main() {
       (await records.watchPerson(await idOf(records, name)).first)!;
 
   String where(WidgetTester tester) =>
-      GoRouter.of(tester.element(find.byType(RsPage).last)).state.uri
+      GoRouter.of(tester.element(find.byType(RichText).first)).state.uri
           .toString();
 
   group('People', () {
@@ -208,7 +208,7 @@ void main() {
       await tester.write('Name, or anything that helps you remember', 'Ann');
       await tester.tapText('Pin this spot');
       expect(where(tester), '/map');
-      GoRouter.of(tester.element(find.byType(RsPage).last))
+      GoRouter.of(tester.element(find.byType(RichText).first))
           .push('/people/add?lat=-1.3&lng=36.78')
           .ignore();
       await tester.pumpAndSettle();
@@ -278,7 +278,8 @@ void main() {
     testWidgets('with a friend: nothing but taking back', (tester) async {
       await open(tester);
       final id = await idOf(records, 'Samuel');
-      GoRouter.of(tester.element(find.byType(RsPage).last)).go('/person/$id');
+      GoRouter.of(tester.element(find.byType(RichText).first))
+          .go('/person/$id');
       await tester.pumpAndSettle();
       expect(find.text('With Ruth'), findsOneWidget);
       expect(find.text('Log visit'), findsNothing);
@@ -427,7 +428,7 @@ void main() {
     ) async {
       await openVisit(tester, 'Mary Wanjiru', '19\u00A0December');
       await tester.write('For next time', 'Ask about hope');
-      final router = GoRouter.of(tester.element(find.byType(RsPage).last));
+      final router = GoRouter.of(tester.element(find.byType(RichText).first));
       final page = where(tester);
       router.go('/people');
       await tester.pumpAndSettle();

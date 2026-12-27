@@ -7,6 +7,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:resow/app.dart';
 import 'package:resow/core/data/memory_records.dart';
 import 'package:resow/core/data/records_repository.dart';
@@ -167,3 +168,7 @@ Future<void> expectReachable(WidgetTester tester) async {
   await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
   await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
 }
+
+/// Opens [route] as a link would, on top of nothing.
+void goTo(WidgetTester tester, String route) =>
+    GoRouter.of(tester.element(find.byType(RichText).first)).go(route);

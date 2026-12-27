@@ -10,18 +10,35 @@ import '../../core/widgets/rs_rows.dart';
 import '../when.dart';
 import 'time_sheet.dart';
 
-/// A month, a time and one button. Answers with the chosen day and time.
+/// A month, a time and one button. Answers with the chosen day and time, or
+/// hands it to [onDone].
 class ChooseWhenPage extends StatefulWidget {
   const ChooseWhenPage({
     super.key,
     required this.name,
     required this.start,
     required this.now,
+    this.action = 'Choose',
+    this.onDone,
+    this.onClose,
+    this.more = const [],
+    this.above,
+    this.below,
   });
 
   final String name;
   final LocalSlot start;
   final DateTime now;
+  final String action;
+  final ValueChanged<LocalSlot>? onDone;
+  final VoidCallback? onClose;
+
+  /// Rows under the time.
+  final List<Widget> more;
+
+  /// Around the button.
+  final Widget? above;
+  final Widget? below;
 
   @override
   State<ChooseWhenPage> createState() => _ChooseWhenPageState();
@@ -61,6 +78,7 @@ class _ChooseWhenPageState extends State<ChooseWhenPage> {
   @override
   Widget build(BuildContext context) {
     final when = When.of(context, widget.now);
+    final slot = LocalSlot(_day.year, _day.month, _day.day, _hour, _minute);
     final before = DateTime.utc(_month.year, _month.month - 1);
     final after = DateTime.utc(_month.year, _month.month + 1);
     final canGoBack = _month.isAfter(_today);
@@ -75,7 +93,7 @@ class _ChooseWhenPageState extends State<ChooseWhenPage> {
         RsTool(
           Glyph.x,
           name: 'Close',
-          onTap: () => Navigator.of(context).pop(),
+          onTap: widget.onClose ?? () => Navigator.of(context).pop(),
         ),
         Row(
           mainAxisSize: MainAxisSize.min,
@@ -121,16 +139,26 @@ class _ChooseWhenPageState extends State<ChooseWhenPage> {
                 value: when.time(_hour, _minute),
                 onTap: _chooseTime,
               ),
+              ...widget.more,
             ],
           ),
         ),
       ],
       bottomGap: Space.s16,
-      bottom: RsButton(
-        'Choose',
-        wide: true,
-        onTap: () => Navigator.of(context)
-            .pop(LocalSlot(_day.year, _day.month, _day.day, _hour, _minute)),
+      bottom: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          ?widget.above,
+          RsButton(
+            widget.action,
+            wide: true,
+            onTap: () => widget.onDone == null
+                ? Navigator.of(context).pop(slot)
+                : widget.onDone!(slot),
+          ),
+          ?widget.below,
+        ],
       ),
     );
   }

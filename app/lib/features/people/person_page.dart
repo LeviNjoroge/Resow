@@ -99,7 +99,7 @@ class _Page {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const SizedBox(height: Space.s4),
-              PersonPicture(_who.avatar, large: true),
+              PersonPicture(_who.avatar, size: 44),
               const SizedBox(height: Space.s8),
               LargeTitle(_who.name),
               if (place.isNotEmpty) ...[

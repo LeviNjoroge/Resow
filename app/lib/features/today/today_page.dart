@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/data/models.dart';
+import '../../core/reminders/reminders.dart';
 import '../../core/routing/routes.dart';
 import '../../core/theme/look.dart';
 import '../../core/theme/type.dart';
@@ -110,7 +111,12 @@ class _TodayPageState extends ConsumerState<TodayPage> {
           },
         ),
       ],
-      bottom: next == null
+      bottom:
+          next == null &&
+              const {
+                RemindersState.off,
+                RemindersState.blocked,
+              }.contains(ref.watch(remindersStateProvider).value)
           ? RsWordButton(
               'Turn on reminders',
               onTap: () => context.push(Routes.reminders),

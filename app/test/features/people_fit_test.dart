@@ -4,6 +4,8 @@ import 'package:resow/core/data/people_repository.dart';
 import 'package:resow/core/theme/type.dart';
 import 'package:resow/core/widgets/rs_page.dart';
 
+import 'package:resow/features/log_visit/voice_button.dart';
+
 import '../widgets/devices.dart';
 import '../widgets/harness.dart';
 import '../widgets/real_app.dart';
@@ -25,7 +27,10 @@ void main() {
           at: '/people',
           sample: true,
           font: font,
-          overrides: device.overrides,
+          overrides: [
+            ...device.overrides,
+            tapToRecordProvider.overrideWithValue(true),
+          ],
         );
         final mary = await idOf(records, 'Mary');
         final joseph = await idOf(records, 'Joseph');
