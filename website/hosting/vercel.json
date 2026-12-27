@@ -8,7 +8,7 @@
       "headers": [
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'none'; img-src 'self'; connect-src 'self'; font-src 'self'; style-src 'self' 'sha256-hRymTLBFWxyiI0+1dOflkB89l8AbhPPz66j95/AZyZg='; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; upgrade-insecure-requests"
+          "value": "default-src 'none'; img-src 'self'; connect-src 'self'; font-src 'self'; style-src 'self' 'sha256-6g/AbNGPRihFK/9hrgEM7sWBVdGzUQvzZHoQSVyUnXc='; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; upgrade-insecure-requests"
         },
         {
           "key": "Strict-Transport-Security",
@@ -69,61 +69,7 @@
       ]
     },
     {
-      "source": "/how-to-keep-track-of-return-visits",
-      "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "public, max-age=0, must-revalidate"
-        }
-      ]
-    },
-    {
-      "source": "/share-a-return-visit",
-      "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "public, max-age=0, must-revalidate"
-        }
-      ]
-    },
-    {
-      "source": "/bible-study-tracker",
-      "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "public, max-age=0, must-revalidate"
-        }
-      ]
-    },
-    {
-      "source": "/pioneer-hours",
-      "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "public, max-age=0, must-revalidate"
-        }
-      ]
-    },
-    {
-      "source": "/private-ministry-app",
-      "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "public, max-age=0, must-revalidate"
-        }
-      ]
-    },
-    {
-      "source": "/web-app",
-      "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "public, max-age=0, must-revalidate"
-        }
-      ]
-    },
-    {
-      "source": "/help",
+      "source": "/install",
       "headers": [
         {
           "key": "Cache-Control",
@@ -214,6 +160,43 @@
           "value": "no-store"
         }
       ]
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/web-app",
+      "destination": "/install",
+      "permanent": true
+    },
+    {
+      "source": "/help",
+      "destination": "/#questions",
+      "permanent": true
+    },
+    {
+      "source": "/share-a-return-visit",
+      "destination": "/#cover",
+      "permanent": true
+    },
+    {
+      "source": "/how-to-keep-track-of-return-visits",
+      "destination": "/#after",
+      "permanent": true
+    },
+    {
+      "source": "/bible-study-tracker",
+      "destination": "/#more",
+      "permanent": true
+    },
+    {
+      "source": "/pioneer-hours",
+      "destination": "/#more",
+      "permanent": true
+    },
+    {
+      "source": "/private-ministry-app",
+      "destination": "/#private",
+      "permanent": true
     }
   ],
   "rewrites": [

@@ -16,14 +16,29 @@ npm run check:launch   # the same, but fails while a legal page still has a blan
 
 The finished site is `dist/`. Always make it with `npm run build` or `npm run check`, never `astro build` alone, because the last step writes the security headers.
 
+## The pages
+
+| Page | Job |
+| --- | --- |
+| `/` | Introduces Resow and leads to installing it |
+| `/install` | Short steps for Android, iPhone or iPad, and a computer |
+| `/feedback` | The form, once it is switched on, and its three answer pages |
+| `/privacy`, `/terms`, `/notices`, `/your-details` | The words in `legal/` |
+| `/s` | Opened by the app's share links |
+| `/404` | Anything else |
+
+Addresses that were removed are in [src/lib/redirects.mjs](src/lib/redirects.mjs) and lead to the nearest page. `npm run check` fails if a page is added without adding it to the agreed list in `scripts/check.mjs`, or if the home page grows past 650 words.
+
 ## The switches
 
-Everything that changes at release is in [src/site.config.mjs](src/site.config.mjs).
+Everything that changes at release is in [src/site.config.mjs](src/site.config.mjs). The Android app and the web app can come out on different days.
+
+To see the site with everything on: `RESOW_CHECK=open RESOW_DIST=.check/dist npm run build`, then `RESOW_DIST=.check/dist npm run preview`.
 
 | Setting | While empty | Once set |
 | --- | --- | --- |
-| `release.android` | "Nothing to download yet" | "Get it on Android" on the home, web app and shared-link pages |
-| `release.webApp` | The same | "Open the web app" |
+| `release.android` | "Resow isn't out yet", and no button | "Install on Android" on the home page and `/install`, and a link for people who open a shared link |
+| `release.webApp` | The same | "Install on iPhone", which leads to the steps, and "Open the web app" |
 | `feedback.endpoint` | "Feedback opens when Resow is released", and no form | The form on `/feedback` |
 | `donate` | Nothing | "Buy me a coffee" in the footer |
 
@@ -41,13 +56,13 @@ To deal with a message, change its `status` to `handled`. The next hourly clean-
 
 - **Words:** `src/content/`. Titles, descriptions and dates: `src/lib/pages.mjs`. Change `updated` when you change a page.
 - **Legal pages:** edit `../legal/*.md`, never this folder. Then update the page's `updated` and `hash` in `src/lib/pages.mjs`. The check tells you if you forget.
-- **Pictures of the app:** replace `screens/<name>.png` and `<name>-dark.png` (1170 x 2532) and set `kind` to `screenshot` in `screens/screens.json`. The captions change by themselves.
+- **Pictures of the app:** there are three: `today`, `log-visit` and `covering`. Replace `screens/<name>.png` and `<name>-dark.png` (1170 x 2532). In `screens/screens.json` set `kind` to `screenshot` and make `alt` describe the new picture. Once all three are screenshots, the line under the first one changes by itself. Then run the link previews again, because the home preview shows `today`.
 - **Colours:** they come from `../design-system/project/tokens.json`.
 - **Link previews:** `npm install --no-save playwright && npm run images`.
 
 ## Put it online
 
-`npm run build` writes the same rules for three kinds of host. Only the local server has used them so far, so check the live headers after the first deployment.
+`npm run build` writes the same rules, redirects included, for three kinds of host. Only the local server has used them so far, so check the live headers after the first deployment.
 
 | Host | Uses |
 | --- | --- |
@@ -55,12 +70,13 @@ To deal with a message, change its `status` to `handled`. The next hourly clean-
 | Vercel | `hosting/vercel.json`, copied to the project root |
 | Your own server | `hosting/nginx.conf` |
 
-Any other host must do these four things:
+Any other host must do these five things:
 
 1. Serve `/privacy` from `privacy.html`, with no redirect, and `404.html` with status 404.
 2. Serve `s.html` for every address under `/s/`, without changing the address, and keep those requests out of the logs. The code after `#` never reaches a server.
 3. Send the headers in `dist/_headers`. The security policy changes with each build.
 4. Compress text, with Brotli if possible.
+5. Redirect the addresses in `dist/_redirects`.
 
 Then:
 

@@ -1,7 +1,7 @@
 // The one place to change when Resow is released.
 //
-// While a link is null, the site says the app is still being built and shows no download button.
-// Put the real addresses here on release day and every page switches over:
+// While a link is null, the site says that part isn't out yet and shows no button for it.
+// Put the real addresses here on release day and every page switches over. They can be set on different days:
 //   android: 'https://play.google.com/store/apps/details?id=tech.lensor.resow'
 //   webApp:  'https://app.resow.lensor.tech/'
 export const release = {
@@ -19,15 +19,13 @@ export const feedback = { endpoint: null };
 export const donate = null;
 
 // `npm run check` also builds a second copy with everything switched on, in a scratch folder, to test that state.
-if (process.env.RESOW_CHECK === 'open') {
-  release.android = 'https://play.google.com/store/apps/details?id=tech.lensor.resow';
-  release.webApp = 'https://app.resow.lensor.tech/';
-  feedback.endpoint = 'https://feedback.example/submit-feedback';
-}
+// RESOW_CHECK=android or RESOW_CHECK=web switches on one release alone.
+const test = process.env.RESOW_CHECK;
+if (test === 'open' || test === 'android') release.android = 'https://play.google.com/store/apps/details?id=tech.lensor.resow';
+if (test === 'open' || test === 'web') release.webApp = 'https://app.resow.lensor.tech/';
+if (test === 'open') feedback.endpoint = 'https://feedback.example/submit-feedback';
 
 export const site = {
   url: 'https://resow.lensor.tech',
   name: 'Resow',
-  // Shown as the author of each page. Change it only to a name the owner has approved.
-  author: 'Resow',
 };

@@ -1,4 +1,4 @@
-// Runs after every build. Writes the same headers and rewrite for each kind of host, from one list:
+// Runs after every build. Writes the same headers, redirects and rewrite for each kind of host, from one list:
 //   dist/_headers, dist/_redirects   Cloudflare Pages and Netlify read these as they are
 //   hosting/vercel.json              for Vercel
 //   hosting/nginx.conf               for your own server
@@ -7,6 +7,7 @@ import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { feedback } from '../src/site.config.mjs';
 import { pages } from '../src/lib/pages.mjs';
+import { redirects } from '../src/lib/redirects.mjs';
 
 const root = path.resolve(import.meta.dirname, '..');
 const dist = path.resolve(root, process.env.RESOW_DIST ?? 'dist');
@@ -53,7 +54,7 @@ const rules = [
 
 const block = ([p, h]) => `${p}\n${Object.entries(h).map(([k, v]) => `  ${k}: ${v}`).join('\n')}`;
 await writeFile(path.join(dist, '_headers'), rules.map(block).join('\n\n') + '\n');
-await writeFile(path.join(dist, '_redirects'), '/s/* /s 200\n');
+await writeFile(path.join(dist, '_redirects'), redirects.map(([from, to]) => `${from} ${to} 301\n`).join('') + '/s/* /s 200\n');
 
 if (process.env.RESOW_DIST) process.exit(); // a test copy leaves the real files alone
 await mkdir(path.join(root, 'hosting'), { recursive: true });
@@ -62,6 +63,7 @@ await writeFile(path.join(root, 'hosting/vercel.json'), JSON.stringify({
   trailingSlash: false,
   outputDirectory: 'dist',
   headers: rules.map(([p, h]) => ({ source: p.replace('*', '(.*)'), headers: Object.entries(h).map(([key, value]) => ({ key, value })) })),
+  redirects: redirects.map(([source, destination]) => ({ source, destination, permanent: true })),
   rewrites: [{ source: '/s/(.*)', destination: '/s' }],
 }, null, 2) + '\n');
 
@@ -89,6 +91,7 @@ ${add(hidden)}
     try_files $uri $uri.html =404;
 ${add({ 'X-Robots-Tag': 'noindex, nofollow', ...page })}
   }
+${redirects.map(([from, to]) => `  location = ${from} { return 301 ${to}; }`).join('\n')}
   location = /_headers { return 404; }
   location = /_redirects { return 404; }
   location / {

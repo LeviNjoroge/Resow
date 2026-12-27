@@ -9,6 +9,7 @@ import { brotliCompressSync } from 'node:zlib';
 import { parse } from 'node-html-parser';
 import sharp from 'sharp';
 import { pages } from '../src/lib/pages.mjs';
+import { redirects } from '../src/lib/redirects.mjs';
 import { feedback, release, site } from '../src/site.config.mjs';
 import { start } from './serve.mjs';
 
@@ -28,6 +29,9 @@ for (const f of files) {
   const raw = await readFile(path.join(dist, f), 'utf8');
   docs.set(addressOf(f), { raw, doc: parse(raw, { comment: true }) });
 }
+// The whole site. A new page is a decision, so it has to be added here on purpose.
+const agreed = ['/', '/install', '/feedback', '/privacy', '/terms', '/notices', '/your-details'];
+ok(pages.map((p) => p.path).join() === agreed.join(), 'site', `pages are ${pages.map((p) => p.path)}`);
 const hidden = ['/404', '/s', '/feedback/thanks', '/feedback/check', '/feedback/not-sent'];
 ok(docs.size === pages.length + hidden.length, 'site', `${docs.size} pages built, ${pages.length + hidden.length} expected`);
 
@@ -122,14 +126,13 @@ for (const [url, { raw, doc }] of docs) {
     const data = JSON.parse(blocks[0].text);
     ok(data['@context'] === 'https://schema.org', url, 'structured data context');
     const types = data['@graph'].map((n) => n['@type']);
-    const want = { home: ['WebSite', 'MobileApplication'], guide: ['BreadcrumbList', 'Article'], page: ['BreadcrumbList'], legal: ['BreadcrumbList'] }[p.kind];
+    const want = { home: ['WebSite', 'MobileApplication'], page: ['BreadcrumbList'], legal: ['BreadcrumbList'] }[p.kind];
     ok(want.every((t) => types.includes(t)), url, `structured data has ${types}`);
     ok(!/aggregateRating|"Review"|FAQPage/.test(blocks[0].text), url, 'claims a rating, a review or a FAQ');
-    if (url === '/web-app') ok(types.includes('WebApplication'), url, 'structured data for the web app missing');
+    if (url === '/install') ok(types.includes('WebApplication'), url, 'structured data for the web app missing');
     const apps = data['@graph'].filter((n) => /Application$/.test(n['@type']));
-    ok(apps.every((n) => Boolean(n.creativeWorkStatus) === !release.android), url, 'structured data must say whether the app is out');
-    const article = data['@graph'].find((n) => n['@type'] === 'Article');
-    if (article) ok(article.dateModified === p.updated && article.headline === squash(doc.querySelector('h1').text), url, 'Article does not match the page');
+    ok(apps.length === (p.kind === 'home' || url === '/install' ? 1 : 0), url, `${apps.length} apps in the structured data`);
+    ok(apps.every((n) => Boolean(n.creativeWorkStatus) === !(n['@type'] === 'WebApplication' ? release.webApp : release.android)), url, 'structured data must say whether the app is out');
   } catch (e) { ok(false, url, `structured data does not parse: ${e.message}`); }
 
   if (p.kind === 'legal') {
@@ -153,16 +156,35 @@ for (const [url, { raw, doc }] of docs) {
 
 // What depends on the switches in src/site.config.mjs.
 const text = (u) => squash(docs.get(u).doc.text);
-const links = (u) => docs.get(u).doc.querySelectorAll('main a').map((a) => a.getAttribute('href'));
+const hrefs = (u, where) => docs.get(u).doc.querySelectorAll(`${where} a`).map((a) => a.getAttribute('href'));
+const allOut = Boolean(release.android && release.webApp);
 for (const [url, { doc }] of docs) {
-  const footer = doc.querySelectorAll('footer a').map((a) => a.getAttribute('href'));
-  ok(footer.includes('/feedback') && footer.includes('/web-app'), url, 'footer needs feedback and the web app');
+  ok(hrefs(url, 'header').includes('/install'), url, 'header needs the install button');
+  ok(hrefs(url, 'footer').includes('/feedback') && hrefs(url, 'footer').includes('/install'), url, 'footer needs feedback and install');
+  for (const b of doc.querySelectorAll('a.button')) ok(b.getAttribute('href') !== '#', url, 'a button that goes nowhere');
 }
-ok(links('/help').includes('/feedback') && links('/help').includes('/web-app'), '/help', 'must link to feedback and the web app');
-for (const u of ['/', '/web-app']) {
-  ok(links(u).includes(release.android) === Boolean(release.android) && links(u).includes(release.webApp) === Boolean(release.webApp), u, 'download buttons differ from the switch');
-  ok(/nothing to (download|open) yet/.test(text(u)) === !release.android, u, 'must say plainly whether the app is out');
+// Installing is the point of the site: on the first screen and at the end of the home page, and complete on /install.
+for (const [u, where] of [['/', '.hero'], ['/', '#install'], ['/install', 'main']]) {
+  const to = hrefs(u, where);
+  ok(to.includes(release.android) === Boolean(release.android), `${u} ${where}`, 'the Android button differs from the switch');
+  ok(to.some((h) => h.startsWith('/install') || h === release.webApp || h === '#iphone'), `${u} ${where}`, 'no way to install');
+  ok(docs.get(u).doc.querySelector(`${where} .button`) ? release.android || release.webApp : !release.android && !release.webApp, `${u} ${where}`, 'a button before release, or none after');
+  if (u === '/' && release.webApp) ok(to.includes('/install#iphone'), `${u} ${where}`, 'no iPhone button');
 }
+for (const u of ['/', '/install']) {
+  ok(hrefs(u, 'main').includes(release.webApp) === Boolean(release.webApp), u, 'the web app link differs from the switch');
+  ok(/isn’t out yet/.test(text(u)) === !allOut, u, 'must say plainly what is not out yet');
+  ok(/protects? them less/.test(text(u)) && /browser’s data can (also )?remove/.test(text(u)), u, 'must say that the web app protects notes less');
+}
+for (const id of ['android', 'iphone', 'computer']) ok(docs.get('/install').doc.querySelector(`h2#${id} ~ ol li`), '/install', `no steps for ${id}`);
+ok(/Add to Home Screen/.test(text('/install')) && /Share/.test(text('/install')), '/install', 'iPhone steps missing');
+// The home page introduces the app. It is not a manual.
+const homeWords = squash(docs.get('/').doc.querySelector('main').text).split(' ').length;
+ok(homeWords <= 650, '/', `${homeWords} words, 650 at most`);
+const shots = docs.get('/').doc.querySelectorAll('.screen').length;
+ok(shots === 3, '/', `${shots} pictures of the app, 3 expected`);
+const kinds = Object.values(JSON.parse(await readFile(path.join(root, 'screens/screens.json'), 'utf8'))).map((k) => k.kind);
+ok((kinds.every((k) => k === 'screenshot') ? /Screenshots of Resow/ : /Design drawings/).test(squash(docs.get('/').doc.querySelector('.note').text)), '/', 'must say what the pictures are');
 ok(![...docs.values()].some(({ raw }) => /play\.google\.com\/store/.test(raw)) || release.android, 'site', 'links to a store before release');
 const formPage = docs.get('/feedback').doc;
 ok(/Feedback opens when Resow is released/.test(text('/feedback')) === !feedback.endpoint, '/feedback', 'must say when feedback opens');
@@ -203,6 +225,18 @@ for (const u of ['/s', '/s/any-token_123', '/s/a/b']) {
   ok(r.headers.get('cache-control') === 'no-store', u, 'Cache-Control');
 }
 ok(!/Mary|Grace|Daniel|Ruth/.test(words), '/s/*', 'shows a name');
+// Removed pages lead to one that exists, on every kind of host.
+const vercel = JSON.parse(await readFile(path.join(root, 'hosting/vercel.json'), 'utf8'));
+const nginx = await readFile(path.join(root, 'hosting/nginx.conf'), 'utf8');
+for (const [from, to] of redirects) {
+  const r = await get(from);
+  ok(r.status === 301 && r.headers.get('location') === to, from, `should redirect to ${to}`);
+  const [page, anchor] = to.split('#');
+  ok(!docs.has(from) && !sitemap.includes(from) && docs.has(page), from, 'a removed page is still here, or leads nowhere');
+  if (anchor) ok(docs.get(page).doc.querySelector(`[id="${anchor}"]`), from, `broken anchor ${to}`);
+  ok(vercel.redirects.some((v) => v.source === from && v.destination === to && v.permanent), from, 'missing in hosting/vercel.json');
+  ok(nginx.includes(`location = ${from} { return 301 ${to}; }`), from, 'missing in hosting/nginx.conf');
+}
 const front = await get('/');
 const policy = front.headers.get('content-security-policy');
 const allowed = feedback.endpoint ? `'self' ${new URL(feedback.endpoint).origin}` : "'none'";
