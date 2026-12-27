@@ -1,5 +1,5 @@
 // Makes the pictures that are committed to the repository:
-//   screens/<name>.png and <name>-dark.png   from the app's design drawings (--screens <folder>)
+//   screens/<name>.png and <name>-dark.png   screenshots of the app, or its design drawings (--screens <folder>)
 //   public/preview.png, public/previews/*    the 1200x630 link previews
 // Needs Playwright, which is not a dependency of the site: npm install --no-save playwright
 import { createRequire } from 'node:module';

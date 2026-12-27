@@ -52,7 +52,7 @@ If location is refused or too inaccurate, the user can place the pin by hand or 
 ### Log a visit
 
 1. Tap **Log visit** on Today, on the person, or on the nudge.
-2. Choose **Met** or **Not at home**. Not at home saves straight away, with Undo.
+2. Choose **Met** or **Not at home**. Not at home asks first, then saves, with Undo.
 3. For Met, add what was discussed, items used and what to cover next. Hold the microphone for a voice note.
 4. Choose the next visit, or **Decide later**.
 5. **Save** confirms with a short message. **Delete** needs a long press, then a confirmation.

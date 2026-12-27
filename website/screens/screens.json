@@ -1,5 +1,5 @@
 {
-  "today": { "kind": "drawing", "alt": "The Today screen. Mary Wanjiru is next at 2:00 pm, with the note Pick up at why we can trust the Bible. Below her are Grace, for Daniel, and Peter, overdue since Tuesday." },
-  "log-visit": { "kind": "drawing", "alt": "The Log visit screen for Mary Wanjiru: Met or Not at home, what you talked about, something for next time, the next visit on Saturday at 2:00 pm, and Save." },
-  "covering": { "kind": "drawing", "alt": "Grace Achieng's page on a friend's phone: Today, 4:30 pm, for Daniel. Below are Log visit, Call, Directions and Hand back, then short notes from two earlier visits." }
+  "today": {"kind": "screenshot", "alt": "The Today screen. Mary Wanjiru is next at 2:00 pm, with the note Pick up at why we can trust the Bible. Below her are Grace at 4:30 pm and Peter, overdue since Friday."},
+  "log-visit": {"kind": "screenshot", "alt": "The Log visit screen for Mary Wanjiru: Met or Not at home, what you talked about, something for next time, the next visit on Wednesday 6 January at 2:00 pm, and Save."},
+  "covering": {"kind": "screenshot", "alt": "Esther Naliaka’s page on a friend’s phone: Thursday, 11:00 am, for Daniel. Below are Log visit, Call, Message, Directions and Hand back, then a short note from an earlier visit."}
 }
