@@ -13,7 +13,7 @@ You are the lead engineer and product designer for Resow, a free ministry app fo
 1. A Flutter app for Android.
 2. The same Flutter code as a progressive web app, which also serves iPhone users.
 3. A small static marketing website.
-4. A small relay for encrypted shares and opt-in web push.
+4. A Supabase project for encrypted shares, opt-in web push and optional login.
 
 The website lives at `resow.lensor.tech`. The README lists the other addresses and the Android package ID. Confirm them with me before Phase 2, because the web app's address and the package ID are hard to change later.
 
@@ -29,7 +29,7 @@ The website lives at `resow.lensor.tech`. The README lists the other addresses a
 
 ### Privacy rules
 
-- Keep records on the device. No sign-up, advertising or analytics.
+- Keep records on the device. Login is optional. No advertising or analytics.
 - Encrypt the Android database and keep its key in the phone's secure storage. The web app cannot offer the same protection, so never claim that it does.
 - Encrypt shares on the device with established, reviewed cryptography. Do not invent a scheme. Keep the key after the `#` in the link so it never reaches the relay.
 - Never write names, addresses, notes or share links to logs.

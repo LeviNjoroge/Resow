@@ -24,12 +24,18 @@ resow/
 │   │   └── main.dart
 │   ├── test/         unit and widget tests
 │   └── maestro/      screen-by-screen test flows
-├── relay/            small service for encrypted shares and opt-in web push
-├── website/          static marketing site
+├── supabase/         migrations and Edge Functions for shares, web push and login
+├── website/          marketing site: React, statically generated
 ├── docs/
-│   ├── PRD.md        exported from the PRD
+│   ├── PRD.md                   what to build
+│   ├── TRD.md                   how it is built
+│   ├── APP_FLOW.md              screens, flows and errors
+│   ├── UI_UX_BRIEF.md           look, colours, type, design research
+│   ├── BACKEND_SCHEMA.md        phone and Supabase databases
+│   ├── IMPLEMENTATION_PLAN.md   order of work and gates
 │   └── decisions/    one short note per major decision
 ├── PROMPT.md         build prompt for an AI coding assistant
+├── PROMPT-UPDATE.md  later changes: Supabase, login, Mobbin, 21st.dev
 └── README.md
 ```
 
@@ -46,7 +52,7 @@ Resow should feel like a well-made Apple app: calm, modern and premium, with not
 ## Rules that must not break
 
 1. Records leave the device only when the user shares or exports them.
-2. There is no sign-up, no advertising and no usage analytics.
+2. Login is optional and never backs up records. There is no advertising and no usage analytics.
 3. The relay never receives a decryption key or readable personal data.
 4. The web push service stores a delivery address and a time, never a name.
 5. Crash logs never contain personal details. Notifications may show a name, looked up on the device, but never an address or notes. A setting hides names.
@@ -73,9 +79,9 @@ Run the web version with `flutter run -d chrome`. Notifications and install beha
 | --- | --- |
 | `resow.lensor.tech` | Marketing website and shared links |
 | `app.resow.lensor.tech` | Web app (proposed) |
-| `relay.resow.lensor.tech` | Share relay and web push (proposed) |
+| Standard Supabase project address | Sharing, web push and login. A custom address is a paid extra |
 
-Add a DNS record for each one where lensor.tech is managed, and serve them all over HTTPS.
+Add a DNS record for the first two where lensor.tech is managed, and serve them all over HTTPS.
 
 Treat the web app's address as permanent. Browsers tie saved records to the address, so moving it later would leave users with an empty app until they import a backup. The suggested Android package ID is `tech.lensor.resow`. It cannot be changed after publishing.
 
@@ -83,11 +89,13 @@ Treat the web app's address as permanent. Browsers tie saved records to the addr
 
 | Name | Used by | Purpose |
 | --- | --- | --- |
-| `RELAY_URL` | App | Share relay: `https://relay.resow.lensor.tech` (proposed) |
+| `SUPABASE_URL` | App | Address of the Supabase project |
+| `SUPABASE_PUBLISHABLE_KEY` | App | Public key for calling Edge Functions |
+| Supabase secret key | Supabase only | Never put it in the app, the website or Git |
 | `SHARE_DOMAIN` | App, website | Domain that opens shared links: `resow.lensor.tech` |
 | `MAP_STYLE_URL` | App | Map provider, once chosen |
 | `VAPID_PUBLIC_KEY` | Web app | Public key for web push |
-| `VAPID_PRIVATE_KEY` | Relay only | Private key for web push. Never commit it |
+| `VAPID_PRIVATE_KEY` | Supabase only | Private key for web push. Never commit it |
 
 Pass app values with `--dart-define`. Anything compiled into the app can be read by others, so never put a secret there. Keep `.env` files and the Android signing key out of Git. Back up the signing key somewhere safe.
 
@@ -119,6 +127,15 @@ claude plugin install very-good-ai-flutter-plugin@claude-community --scope proje
 ```
 
 Inside a session, type `/plugin` to manage plugins and `/` to see available commands. Read what a plugin does before installing it, because it can run commands on your computer.
+
+### Design and server tools
+
+```bash
+claude mcp add mobbin --scope user --transport http https://api.mobbin.com/mcp
+npx @21st-dev/cli@latest init --client claude
+```
+
+Mobbin needs a paid plan and 21st.dev needs an API key. Follow [Mobbin's setup page](https://mobbin.com/mcp) and [21st.dev's setup page](https://21st.dev/mcp.md) if a command has changed. For Supabase, use its [MCP guide](https://supabase.com/docs/guides/getting-started/mcp) and connect the test project only.
 
 ### MCP servers
 
@@ -254,7 +271,9 @@ Before each release, check these by hand:
 | Google Play registration | US$25, once |
 | Apple Developer Program | US$99 a year, only for an App Store version |
 | Web address | No extra cost: subdomains of lensor.tech, which must stay renewed |
-| Relay and map provider | To be priced once chosen |
+| Supabase | Free for development. From US$25 a month for launch, because free projects pause after a week without activity |
+| Mobbin | Paid plan needed for its MCP |
+| Email service for login codes, and map provider | To be priced once chosen |
 
 Prices were checked in December 2026.
 
@@ -268,3 +287,13 @@ Prices were checked in December 2026.
 - [ ] Registration question answered by Kenya's data commissioner's office
 - [ ] Donation button is on the website, not in the Android app, unless Google confirms it is allowed
 - [ ] Website and store pages say the app is unofficial
+
+## Testing the server schema
+
+```bash
+cd supabase/tests
+npm install --no-save @electric-sql/pglite
+node schema.test.mjs
+```
+
+This runs the migration on a temporary test database. It does not replace testing on a real Supabase project.
