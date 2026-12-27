@@ -332,6 +332,7 @@ bool _fits(GeneratedColumn column, Object? value) => value == null
 /// until it is added here.
 bool _mayBackUp(String key) =>
     key.startsWith('pioneer.') ||
+    key.startsWith(_originalId) ||
     const {
       'reminders.before',
       'reminders.nudge',

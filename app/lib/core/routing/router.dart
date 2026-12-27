@@ -100,7 +100,7 @@ final _pages = <(String, Widget Function(GoRouterState))>[
     (s) => TakeBackPage(personId: s.pathParameters['id']!),
   ),
   ('/with-friends', (s) => const WithFriendsPage()),
-  ('/s/:token', (s) => AcceptPage(token: s.pathParameters['token']!)),
+  (Routes.openShared, (s) => const AcceptPage()),
   ('/paste', (s) => const PasteLinkPage()),
   ('/plan', (s) => const PlanWhoPage()),
   ('/plan/:id', (s) => PlanWhenPage(personId: s.pathParameters['id']!)),

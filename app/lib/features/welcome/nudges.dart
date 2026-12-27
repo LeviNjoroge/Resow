@@ -12,6 +12,7 @@ import '../../core/widgets/rs_toast.dart';
 import '../lock/app_lock.dart';
 import '../more/more_page.dart';
 import '../records.dart';
+import '../sharing/sharing.dart';
 import '../web_app/web_host.dart';
 
 /// Off in tests and previews, so that no sheet opens by itself there.
@@ -45,19 +46,41 @@ class Nudges extends ConsumerStatefulWidget {
 
 class _NudgesState extends ConsumerState<Nudges> {
   late final WebHost _host = ref.read(webHostProvider);
+  late final AppLifecycleListener _life;
   var _asked = false;
+  DateTime? _settled;
   var _saidUpdate = false;
 
   @override
   void initState() {
     super.initState();
     _host.updateReady.addListener(_look);
+    _life = AppLifecycleListener(onResume: _settle);
+    _settle();
   }
 
   @override
   void dispose() {
     _host.updateReady.removeListener(_look);
+    _life.dispose();
     super.dispose();
+  }
+
+  /// Once a day: ends covers that are over and deletes copies whose time has
+  /// come. Also erases packages from the server that it still holds.
+  void _settle() {
+    final now = ref.read(clockProvider)();
+    final today = DateTime(now.year, now.month, now.day);
+    if (today == _settled) return;
+    _settled = today;
+    unawaited(() async {
+      try {
+        await (await ref.read(localRecordsProvider.future)).settleCovers();
+        await ref.read(sharingProvider)?.confirmSaved();
+      } on Object {
+        _settled = null; // Tried again the next time.
+      }
+    }());
   }
 
   /// After this frame, and only while the tabs are what the reader sees.
@@ -137,7 +160,10 @@ class _NudgesState extends ConsumerState<Nudges> {
     // Looks again when a page on top of the tabs closes.
     ModalRoute.isCurrentOf(context);
     if (ref.watch(nudgesOnProvider)) {
-      ref.listen(safetyProvider, (_, _) => _look());
+      ref.listen(safetyProvider, (_, _) {
+        _settle();
+        _look();
+      });
     }
     ref.listen(appLockProvider, (_, _) => _look());
     _look();

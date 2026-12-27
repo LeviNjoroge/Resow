@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:drift/drift.dart';
 import 'package:flutter/foundation.dart' show mapEquals, setEquals;
@@ -14,6 +15,7 @@ import 'database/tables.dart';
 import 'models.dart';
 import 'people_repository.dart';
 import 'safety.dart';
+import 'sharing.dart';
 
 part 'records/backup.dart';
 part 'records/people.dart';
@@ -233,6 +235,7 @@ WHERE p.id = ?1''',
               outcome: visit.outcome,
               discussed: Value(_text(visit.discussed)),
               nextTopic: Value(_text(visit.nextTopic)),
+              coverId: Value((await _covering(personId))?.id),
               createdAt: at,
               updatedAt: at,
             ),

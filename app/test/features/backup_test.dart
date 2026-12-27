@@ -257,7 +257,11 @@ void main() {
     await tap(tester, 'Choose a file');
     await open(tester, 'blue gate kiosk');
     await waitFor(tester, find.text('Replace everything'));
-    expectTextFits(tester, reason: 'inside', shrunk: {'Add to what is here', 'Replace everything'});
+    expectTextFits(
+      tester,
+      reason: 'inside',
+      shrunk: {'Add to what is here', 'Replace everything'},
+    );
     await tap(tester, 'Add to what is here');
     await waitFor(tester, find.text('Your backup is in'));
     expectTextFits(tester, reason: 'done');
