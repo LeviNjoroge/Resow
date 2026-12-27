@@ -8,8 +8,11 @@ enum Glyph {
   chevronLeft,
   chevronRight,
   ellipsis,
+  locate,
   map,
   mic,
+  plus,
+  search,
   sun,
   users,
   x,
@@ -53,6 +56,17 @@ Path pathOf(Glyph glyph) => _built[glyph] ??= switch (glyph) {
       ..addOval(Rect.fromCircle(center: const Offset(12, 12), radius: 1))
       ..addOval(Rect.fromCircle(center: const Offset(19, 12), radius: 1))
       ..addOval(Rect.fromCircle(center: const Offset(5, 12), radius: 1)),
+  Glyph.locate =>
+    Path()
+      ..moveTo(2, 12)
+      ..lineTo(5, 12)
+      ..moveTo(19, 12)
+      ..lineTo(22, 12)
+      ..moveTo(12, 2)
+      ..lineTo(12, 5)
+      ..moveTo(12, 19)
+      ..lineTo(12, 22)
+      ..addOval(Rect.fromCircle(center: const Offset(12, 12), radius: 7)),
   Glyph.map =>
     Path()
       ..moveTo(14.106, 5.553)
@@ -144,6 +158,17 @@ Path pathOf(Glyph glyph) => _built[glyph] ??= switch (glyph) {
           const Radius.circular(3),
         ),
       ),
+  Glyph.plus =>
+    Path()
+      ..moveTo(5.0, 12.0)
+      ..lineTo(19.0, 12.0)
+      ..moveTo(12.0, 5.0)
+      ..lineTo(12.0, 19.0),
+  Glyph.search =>
+    Path()
+      ..moveTo(21.0, 21.0)
+      ..lineTo(16.66, 16.66)
+      ..addOval(Rect.fromCircle(center: const Offset(11, 11), radius: 8)),
   Glyph.sun =>
     Path()
       ..addOval(Rect.fromCircle(center: const Offset(12, 12), radius: 4))

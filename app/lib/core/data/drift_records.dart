@@ -13,6 +13,12 @@ import 'database/tables.dart';
 import 'models.dart';
 import 'people_repository.dart';
 
+part 'records/backup.dart';
+part 'records/people.dart';
+part 'records/plans.dart';
+part 'records/settings.dart';
+part 'records/sharing.dart';
+
 final _uuid = Uuid(goptions: GlobalOptions(CryptoRNG()));
 
 /// The records, on top of the database. The only file that queries it.
@@ -482,7 +488,10 @@ WHERE ${matches(['p.name', 'p.address', 'p.location_notes'])}
 
   @override
   Future<void> deleteVisit(String visitId) async {
-    await _save(() => _delete(_db.visits, (v) => v.id.equals(visitId)));
+    await _save(() async {
+      await _delete(_db.visits, (v) => v.id.equals(visitId));
+      await _dropUnusedMedia();
+    });
     await _eraseTraces();
   }
 
@@ -498,6 +507,7 @@ WHERE ${matches(['p.name', 'p.address', 'p.location_notes'])}
             DeletedPeopleCompanion.insert(id: personId),
             mode: InsertMode.insertOrIgnore,
           );
+      await _dropUnusedMedia();
       _db.markTablesUpdated(_db.allTables);
     });
     _undo.remove(personId);
@@ -533,6 +543,7 @@ WHERE ${matches(['p.name', 'p.address', 'p.location_notes'])}
       await _delete(_db.studies, (t) => t.personId.equals(personId));
       await _delete(_db.covers, (t) => t.personId.equals(personId));
       await _delete(_db.drafts, (t) => t.personId.equals(personId));
+      await _dropUnusedMedia();
     });
     _undo.remove(personId);
     await _eraseTraces();
@@ -681,6 +692,16 @@ WHERE ${matches(['p.name', 'p.address', 'p.location_notes'])}
     TableInfo<T, R> table,
     Expression<bool> Function(T) where,
   ) => (_db.delete(table)..where(where)).go();
+
+  /// Removes pictures and recordings that nothing points at any more. Call it
+  /// inside the save that removed or replaced what did.
+  Future<void> _dropUnusedMedia() => _db.customUpdate(
+    'DELETE FROM media WHERE name NOT IN (SELECT file_name FROM voice_notes) '
+    'AND name NOT IN (SELECT avatar_value FROM people '
+    'WHERE avatar_value IS NOT NULL)',
+    updates: {_db.media},
+    updateKind: UpdateKind.delete,
+  );
 
   /// Deleted words can linger in the write-ahead log. This empties it.
   Future<void> _eraseTraces() async {

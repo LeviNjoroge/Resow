@@ -7,7 +7,7 @@ import '../theme/look.dart';
 import 'rs_buttons.dart';
 
 /// Which screen a message belongs to, so it never shows on two at once.
-enum ToastPlace { tabs, logVisit }
+enum ToastPlace { tabs, page }
 
 @immutable
 class Toast {

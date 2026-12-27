@@ -7,4 +7,6 @@ cd "$(dirname "$0")/.."
 dart run build_runner build
 dart run drift_dev make-migrations
 dart run drift_dev schema generate drift_schemas/resow test/data/migrations/resow/generated
+# A template to fill in. test/data/migration_test.dart already covers it.
+rm -f test/data/migrations/resow/migration_test.dart
 dart format lib/core/data test/data

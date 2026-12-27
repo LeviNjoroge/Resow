@@ -321,14 +321,11 @@ class _FormState extends ConsumerState<_Form> {
             onTap: () => ref
                 .read(toastProvider.notifier)
                 .show(
-                  const Toast(
-                    'Voice notes come later',
-                    place: ToastPlace.logVisit,
-                  ),
+                  const Toast('Voice notes come later', place: ToastPlace.page),
                 ),
           ),
         ),
-        toast: const ToastHost(ToastPlace.logVisit),
+        toast: const ToastHost(ToastPlace.page),
         slivers: [
           SliverToBoxAdapter(
             child: Column(

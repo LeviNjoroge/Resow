@@ -252,3 +252,16 @@ class Drafts extends Table with Stamps {
 /// back without asking. Nothing else, not even when, is kept.
 @DataClassName('DeletedPersonRow')
 class DeletedPeople extends Table with Record {}
+
+/// Pictures of people and voice notes, kept inside the database so that they
+/// are encrypted with it. Named by [VoiceNotes.fileName] or by the avatar of a
+/// person. See docs/decisions/0005-pictures-and-voice-notes.md.
+@DataClassName('MediaRow')
+class Media extends Table with Stamps {
+  /// A random UUID and an ending, such as `.jpg`. Never a word about anyone.
+  TextColumn get name => text()();
+  BlobColumn get bytes => blob()();
+
+  @override
+  Set<Column> get primaryKey => {name};
+}

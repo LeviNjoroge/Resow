@@ -8,6 +8,55 @@ abstract final class Routes {
   static const schedule = '/schedule';
   static const more = '/more';
 
+  static const welcome = '/welcome';
+  static const install = '/install';
+  static const search = '/people/search';
+  static const withFriends = '/with-friends';
+  static const pasteLink = '/paste';
+  static const plan = '/plan';
+  static const summary = '/more/summary';
+  static const reminders = '/more/reminders';
+  static const pioneer = '/more/pioneer';
+  static const appearance = '/more/appearance';
+  static const help = '/more/help';
+  static const about = '/more/about';
+  static const backup = '/more/backup';
+  static const import = '/more/import';
+  static const lock = '/more/lock';
+
+  static String addPerson({
+    ({double latitude, double longitude})? pin,
+    String? restore,
+  }) => Uri(
+    path: '/people/add',
+    queryParameters: pin == null && restore == null
+        ? null
+        : {
+            if (pin != null) 'lat': '${pin.latitude}',
+            if (pin != null) 'lng': '${pin.longitude}',
+            'restore': ?restore,
+          },
+  ).toString();
+
+  static String editPerson(String personId) => '${person(personId)}/edit';
+  static String visits(String personId) => '${person(personId)}/visits';
+  static String visit(String personId, String visitId) =>
+      '${person(personId)}/visit/$visitId';
+  static String items(String personId, String visitId) =>
+      '${visit(personId, visitId)}/items';
+  static String lesson(String personId) => '${person(personId)}/lesson';
+  static String share(String personId) => '${person(personId)}/share';
+  static String handBack(String personId) => '${person(personId)}/hand-back';
+  static String takeBack(String personId) => '${person(personId)}/take-back';
+  static String handOver([String? personId]) =>
+      personId == null ? '/hand-over' : '/hand-over?person=$personId';
+  static String planFor(String personId) =>
+      '/plan/${Uri.encodeComponent(personId)}';
+
+  /// [date] is `YYYY-MM-DD`.
+  static String hours(String date) => '/hours/$date';
+  static String document(String name) => '/more/about/$name';
+
   static String logVisit(String personId) =>
       '/log/${Uri.encodeComponent(personId)}';
   static String person(String personId) =>

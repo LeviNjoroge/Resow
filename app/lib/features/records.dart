@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/data/data_errors.dart';
+import '../core/data/drift_records.dart';
 import '../core/data/models.dart';
 import '../core/data/records_repository.dart';
 
@@ -70,6 +71,12 @@ final todayProvider = StreamProvider<TodayView>((ref) async* {
   final records = await ref.watch(recordsProvider.future);
   yield* records.watchToday();
 });
+
+/// Everything the records can do. Only Today and Log visit run on the smaller
+/// [recordsProvider], so that they can be tested without a database.
+final localRecordsProvider = FutureProvider<DriftRecords>(
+  (ref) async => await ref.watch(recordsProvider.future) as DriftRecords,
+);
 
 final logContextProvider = FutureProvider.autoDispose
     .family<LogContext?, String>((ref, personId) async {

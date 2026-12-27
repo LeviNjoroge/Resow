@@ -7,10 +7,28 @@ import '../theme/type.dart';
 
 /// Words on a line, not in a box. Grows to show everything written.
 class RsNoteField extends StatefulWidget {
-  const RsNoteField({super.key, required this.label, required this.controller});
+  const RsNoteField({
+    super.key,
+    required this.label,
+    required this.controller,
+    this.keyboard = TextInputType.multiline,
+    this.secret = false,
+    this.autofocus = false,
+    this.capitals = TextCapitalization.sentences,
+    this.onDone,
+  });
 
   final String label;
   final TextEditingController controller;
+
+  /// Anything but [TextInputType.multiline] keeps the words on one line.
+  final TextInputType keyboard;
+
+  /// Shows dots. For passphrases.
+  final bool secret;
+  final bool autofocus;
+  final TextCapitalization capitals;
+  final VoidCallback? onDone;
 
   @override
   State<RsNoteField> createState() => _RsNoteFieldState();
@@ -35,9 +53,18 @@ class _RsNoteFieldState extends State<RsNoteField> {
         focusNode: _focus,
         style: look.style(TextRole.body),
         decoration: null,
-        maxLines: null,
-        keyboardType: TextInputType.multiline,
-        textCapitalization: TextCapitalization.sentences,
+        maxLines: widget.secret || widget.keyboard != TextInputType.multiline
+            ? 1
+            : null,
+        keyboardType: widget.secret ? TextInputType.text : widget.keyboard,
+        obscureText: widget.secret,
+        autocorrect: !widget.secret,
+        enableSuggestions: !widget.secret,
+        autofocus: widget.autofocus,
+        textCapitalization: widget.secret
+            ? TextCapitalization.none
+            : widget.capitals,
+        onSubmitted: widget.onDone == null ? null : (_) => widget.onDone!(),
         // Keyboards must not learn from what people write about others.
         enableIMEPersonalizedLearning: false,
         scrollPadding: const EdgeInsets.all(Space.s32),

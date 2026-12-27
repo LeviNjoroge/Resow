@@ -5,6 +5,7 @@ import '../data_errors.dart';
 import '../models.dart';
 import '../people_repository.dart';
 import 'converters.dart';
+import 'database.steps.dart';
 import 'tables.dart';
 
 part 'database.g.dart';
@@ -25,6 +26,7 @@ part 'database.g.dart';
     Settings,
     Drafts,
     DeletedPeople,
+    Media,
   ],
 )
 class ResowDatabase extends _$ResowDatabase {
@@ -33,7 +35,7 @@ class ResowDatabase extends _$ResowDatabase {
   /// To change the schema: raise this, run tool/schema.sh, then fill in
   /// [upgrade] and the generated migration test.
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -61,9 +63,8 @@ class ResowDatabase extends _$ResowDatabase {
     },
   );
 
-  /// Version 1 is the first, so there is nothing to upgrade from yet. From
-  /// version 2, call the generated `stepByStep` here.
   @protected
-  Future<void> upgrade(Migrator m, int from, int to) async =>
-      throw StateError('No migration from $from to $to');
+  Future<void> upgrade(Migrator m, int from, int to) => stepByStep(
+    from1To2: (m, schema) => m.createTable(schema.media),
+  )(m, from, to);
 }
