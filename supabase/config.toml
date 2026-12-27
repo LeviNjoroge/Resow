@@ -1,0 +1,18 @@
+# The app has no accounts, so its functions are public. Each one checks the
+# project's publishable key, or where a form came from, by itself.
+[functions.create-share]
+verify_jwt = false
+[functions.claim-share]
+verify_jwt = false
+[functions.confirm-share]
+verify_jwt = false
+[functions.cancel-share]
+verify_jwt = false
+[functions.submit-feedback]
+verify_jwt = false
+[functions.register-push]
+verify_jwt = false
+[functions.sync-reminders]
+verify_jwt = false
+[functions.send-reminders]
+verify_jwt = false

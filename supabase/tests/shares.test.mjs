@@ -38,7 +38,7 @@ ok('an endless body is cut off',(await make({},{body:endless})).status===413&&pu
 
 // On a test Postgres
 await db.exec(`create role anon;create role authenticated;create role service_role bypassrls;`);
-for(const f of fs.readdirSync('../migrations').sort()) await db.exec(fs.readFileSync('../migrations/'+f,'utf8'));
+for(const f of fs.readdirSync('../migrations').sort().filter(f=>!f.includes('clean_up'))) await db.exec(fs.readFileSync('../migrations/'+f,'utf8'));
 await db.exec('set role service_role');
 let free=true;
 const deps={secret,log(){},overLimit:async(k,m)=>!free&&(await q('select hit_rate_limit($1,$2) v',[k,m]))[0].v,

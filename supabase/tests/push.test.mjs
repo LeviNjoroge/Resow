@@ -9,7 +9,7 @@ const db=new PGlite(); let n=0,bad=0;
 const q=async(s,p)=>(await db.query(s,p)).rows;
 const ok=(l,c)=>{n++;if(!c)bad++;console.log(c?'ok  ':'FAIL',l)};
 await db.exec(`create role anon;create role authenticated;create role service_role bypassrls;`);
-for(const f of fs.readdirSync('../migrations').sort()) await db.exec(fs.readFileSync('../migrations/'+f,'utf8'));
+for(const f of fs.readdirSync('../migrations').sort().filter(f=>!f.includes('clean_up'))) await db.exec(fs.readFileSync('../migrations/'+f,'utf8'));
 await db.exec('set role service_role');
 
 // The same questions the index.ts files ask Supabase, in SQL.

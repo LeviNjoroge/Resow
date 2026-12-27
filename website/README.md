@@ -45,7 +45,7 @@ To see the site with everything on: `RESOW_CHECK=open RESOW_DIST=.check/dist npm
 **Before switching feedback on:**
 
 1. Add the approved feedback row to `legal/privacy-policy.md` and `compliance/data-register.md`. `npm run check` fails until the policy mentions feedback.
-2. Run the migration `supabase/migrations/20261227010000_feedback.sql`, and check that the hourly `purge_expired` job runs.
+2. Run the migration `supabase/migrations/20261227174350_feedback.sql`, and check that the hourly `purge_expired` job runs.
 3. Set a secret named `FEEDBACK_HASH_KEY`, at least 32 random characters.
 4. Add `[functions.submit-feedback]` with `verify_jwt = false` to `supabase/config.toml`, then deploy the function.
 5. Set `feedback.endpoint`, build, and send one real message from the site.
