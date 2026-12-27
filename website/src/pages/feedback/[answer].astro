@@ -14,7 +14,7 @@ const title = titles[answer as keyof typeof titles];
       {answer === 'thanks' && (
         <>
           <p>Your feedback has reached us, and we’ll read it. If you left an email and asked something, we’ll answer there.</p>
-          <p class="actions"><a class="button" href="/">Go to Resow</a><a class="more" href="/help">Help</a></p>
+          <p class="actions"><a class="button" href="/">Go to Resow</a></p>
         </>
       )}
       {answer === 'check' && (
@@ -33,7 +33,7 @@ const title = titles[answer as keyof typeof titles];
         <>
           <p>Something stopped it on the way, and we didn’t save anything.</p>
           <p>Use your browser’s Back button to return to what you wrote. Most browsers keep it. Copy your message somewhere safe, wait an hour and send it again.</p>
-          <p class="actions"><a class="button" href="/feedback">Go to feedback</a><a class="more" href="/help">Help</a></p>
+          <p class="actions"><a class="button" href="/feedback">Go to feedback</a></p>
         </>
       )}
     </div>
