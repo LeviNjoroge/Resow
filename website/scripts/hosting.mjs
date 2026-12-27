@@ -5,7 +5,7 @@
 import { createHash } from 'node:crypto';
 import { cp, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { feedback } from '../src/site.config.mjs';
+import { apkPath, feedback, release } from '../src/site.config.mjs';
 import { pages } from '../src/lib/pages.mjs';
 import { redirects } from '../src/lib/redirects.mjs';
 
@@ -42,7 +42,8 @@ const everywhere = {
   'Permissions-Policy': 'camera=(), geolocation=(), microphone=(), payment=(), usb=()',
 };
 const page = { 'Cache-Control': 'public, max-age=0, must-revalidate' };
-const hidden = { 'X-Robots-Tag': 'noindex, nofollow', 'Cache-Control': 'no-store' };
+// no-transform: Cloudflare must not add its own scripts to a page opened from a private link.
+const hidden = { 'X-Robots-Tag': 'noindex, nofollow', 'Cache-Control': 'no-store, no-transform' };
 const rules = [
   ['/*', everywhere],
   ['/_astro/*', { 'Cache-Control': 'public, max-age=31536000, immutable' }],
@@ -50,9 +51,33 @@ const rules = [
   ['/preview.png', { 'Cache-Control': 'public, max-age=86400' }],
   ...pages.map((p) => [p.path, page]),
   ['/feedback/*', { 'X-Robots-Tag': 'noindex, nofollow', ...page }],
+  // The name of the file has the version in it, so a file never changes.
+  ...(apkPath ? [[apkPath, { 'Content-Type': 'application/vnd.android.package-archive', 'X-Robots-Tag': 'noindex, nofollow', 'Cache-Control': 'public, max-age=31536000, immutable' }]] : []),
   ['/s', hidden],
   ['/s/*', hidden],
 ];
+
+if (release.apk) {
+  // The app itself. Never published unless it is exactly the file that site.config.mjs describes.
+  const { from, bytes, sha256, signer } = release.apk;
+  let file = Buffer.from('not an app: a stand-in for the checks');
+  if (from) {
+    const answer = await fetch(from);
+    if (!answer.ok) throw new Error(`${from} answered ${answer.status}`);
+    file = Buffer.from(await answer.arrayBuffer());
+    if (file.length !== bytes) throw new Error(`the Android app is ${file.length} bytes, not ${bytes}`);
+    if (createHash('sha256').update(file).digest('hex') !== sha256) throw new Error('the Android app is not the file in site.config.mjs');
+    if (file.length > 25 * 1024 ** 2) throw new Error('Cloudflare refuses files over 25 MiB');
+  } else if (!process.env.RESOW_CHECK) throw new Error('release.apk needs an address to fetch the file from');
+  await mkdir(path.join(dist, 'download'), { recursive: true });
+  await writeFile(path.join(dist, apkPath), file);
+  // Lets Android open shared links in the app that was signed with this key.
+  await mkdir(path.join(dist, '.well-known'), { recursive: true });
+  await writeFile(path.join(dist, '.well-known/assetlinks.json'), JSON.stringify([{
+    relation: ['delegate_permission/common.handle_all_urls'],
+    target: { namespace: 'android_app', package_name: 'tech.lensor.resow', sha256_cert_fingerprints: [signer] },
+  }], null, 2) + '\n');
+}
 
 const block = ([p, h]) => `${p}\n${Object.entries(h).map(([k, v]) => `  ${k}: ${v}`).join('\n')}`;
 await writeFile(path.join(dist, '_headers'), rules.map(block).join('\n\n') + '\n');

@@ -1,11 +1,31 @@
 import { Byline, notOut, released } from '../components/Frame';
 import { byKey } from '../lib/pages.mjs';
-import { release } from '../site.config.mjs';
+import { apkPath, release } from '../site.config.mjs';
 
 /** Step one of every web app list: a button when it is out, a plain sentence when it isn't. */
 const OpenIn = ({ browser }: { browser: string }) => release.webApp
   ? <li>Open Resow in <strong>{browser}</strong>.<br /><a className="button" href={release.webApp}>Open the web app</a></li>
   : <li>Open the Resow web app in <strong>{browser}</strong>. The link will be here.</li>;
+
+/** While Resow isn't in Google Play: the file, what Android asks, and how to keep your notes when you update. */
+const FromHere = ({ apk }: { apk: { version: string; bytes: number } }) => (
+  <>
+    <ol>
+      <li>
+        On your phone, open this page in <strong>Chrome</strong> and download Resow.<br />
+        <a className="button" href={apkPath!}>Download for Android</a><br />
+        Version {apk.version}, {Math.ceil(apk.bytes / 1e6)} MB. It needs Android 7 or later.
+      </li>
+      <li>Open the file when it has downloaded. If Android says it can’t install apps from this source, tap <strong>Settings</strong>, turn on <strong>Allow from this source</strong> and go back.</li>
+      <li>Tap <strong>Install</strong>, then <strong>Open</strong>. If Android offers to scan the app, let it.</li>
+    </ol>
+    <p>Resow isn’t in Google Play yet, so Android may warn you first. Download it only from this page.</p>
+    <p>
+      This app doesn’t update itself. For a newer version, come back here and install it over the one you have.
+      {' '}<mark>Don’t uninstall Resow first,</mark> because that removes your notes.
+    </p>
+  </>
+);
 
 export function Install() {
   const p = byKey.install as { h1: string; updated: string };
@@ -23,15 +43,15 @@ export function Install() {
         </ul>
 
         <h2 id="android">Android</h2>
-        <ol>
+        {release.apk && !release.android ? <FromHere apk={release.apk} /> : <ol>
           {release.android
             ? <li>Open Resow in <strong>Google Play</strong>.<br /><a className="button" href={release.android}>Install on Android</a></li>
             : <li>Open Resow in <strong>Google Play</strong>. The link will be here.</li>}
           <li>Tap <strong>Install</strong>, then <strong>Open</strong>.</li>
-        </ol>
+        </ol>}
         <p>
-          Can’t use Google Play? {release.webApp ? <a href={release.webApp}>Open the web app</a> : 'Open the web app'} in Chrome, tap the three dots, then <strong>Install and
-          create shortcut</strong>, then <strong>Install</strong>. The app from Google Play protects your notes better.
+          {release.apk && !release.android ? 'Can’t install it?' : 'Can’t use Google Play?'} {release.webApp ? <a href={release.webApp}>Open the web app</a> : 'Open the web app'} in Chrome, tap the three dots, then <strong>Install and
+          create shortcut</strong>, then <strong>Install</strong>. The Android app protects your notes better.
         </p>
 
         <h2 id="iphone">iPhone or iPad</h2>

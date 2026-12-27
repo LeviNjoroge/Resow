@@ -7,6 +7,11 @@
 export const release = {
   android: null,
   webApp: null,
+  // The Android app as a file, for as long as it isn't in Google Play. The GitHub workflow "Android app for the
+  // website" makes the file and prints this block, ready to paste. The build fetches the file, checks it and serves it.
+  //   apk: { version: '0.1.0', bytes: 22000000, sha256: '…', signer: 'AB:CD:…',
+  //          from: 'https://github.com/LeviNjoroge/Resow/releases/download/android-0.1.0/resow-0.1.0.apk' }
+  apk: null,
 };
 
 // Where the feedback form is sent. While this is null, /feedback says that feedback isn't open yet and shows no form.
@@ -23,7 +28,12 @@ export const donate = null;
 const test = process.env.RESOW_CHECK;
 if (test === 'open' || test === 'android') release.android = 'https://play.google.com/store/apps/details?id=tech.lensor.resow';
 if (test === 'open' || test === 'web') release.webApp = 'https://app.resow.lensor.tech/';
+if (test === 'apk') release.apk = { version: '9.9.9', bytes: 22000000, sha256: null, signer: Array(32).fill('AB').join(':'), from: null };
 if (test === 'open') feedback.endpoint = 'https://feedback.example/submit-feedback';
+
+// Where "Android" buttons go: Google Play once it is there, the file until then.
+export const apkPath = release.apk && `/download/resow-${release.apk.version}.apk`;
+export const androidLink = release.android ?? apkPath;
 
 export const site = {
   url: 'https://resow.lensor.tech',

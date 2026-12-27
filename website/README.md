@@ -9,9 +9,9 @@ You need Node 22.12 or later.
 ```bash
 npm install
 npm run dev            # edit with live reload
-npm run check          # build, then check every page, twice: as it is, and with everything switched on
+npm run check          # build, then check every page, three times: as it is, with everything switched on, and with the Android file
 npm run preview        # serve the built site at http://localhost:4321, with the real headers
-npm run check:launch   # the same, but fails while a legal page still has a blank
+npm run check:launch   # as it is only, but fails while a legal page still has a blank
 ```
 
 The finished site is `dist/`. Always make it with `npm run build` or `npm run check`, never `astro build` alone, because the last step writes the security headers.
@@ -38,6 +38,7 @@ To see the site with everything on: `RESOW_CHECK=open RESOW_DIST=.check/dist npm
 | Setting | While empty | Once set |
 | --- | --- | --- |
 | `release.android` | "Resow isn't out yet", and no button | "Install on Android" on the home page and `/install`, and a link for people who open a shared link |
+| `release.apk` | The same | The Android file, for as long as `release.android` is empty: [how](../docs/decisions/0011-android-download.md) |
 | `release.webApp` | The same | "Install on iPhone", which leads to the steps, and "Open the web app" |
 | `feedback.endpoint` | "Feedback opens when Resow is released", and no form | The form on `/feedback` |
 | `donate` | Nothing | "Buy me a coffee" in the footer |

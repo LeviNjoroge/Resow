@@ -1,7 +1,7 @@
 ---
 import '../styles/site.css';
 import { Header, Footer } from './Frame';
-import { site, release, feedback } from '../site.config.mjs';
+import { androidLink, site, release, feedback } from '../site.config.mjs';
 
 interface Props {
   title: string; description: string; path: string; preview?: string; h1?: string; previewText?: string;
@@ -27,7 +27,7 @@ if (!noindex) {
       { '@type': 'WebSite', name: site.name, url: home, inLanguage: 'en' },
       {
         '@type': 'MobileApplication', name: 'Resow', url: home, operatingSystem: 'Android, iOS (web app)', description, ...app,
-        ...(release.android ? {} : { creativeWorkStatus: notYet }),
+        ...(androidLink ? {} : { creativeWorkStatus: notYet }),
       },
     );
   } else {

@@ -186,6 +186,8 @@ h2+p{margin-top:18px}
     @keyframes drift{from{transform:translateY(40px)}}
   }
 }
+.foot .made{margin-top:12px;font-size:.9375rem;line-height:1.55;font-weight:500;color:var(--ink-soft)}
+.foot .made a{display:inline-block;padding-block:12px}
 @media print{.top nav,.foot nav{display:none}}
 button.button{border:0;font-family:inherit;cursor:pointer}
 
