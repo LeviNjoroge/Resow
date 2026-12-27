@@ -48,7 +48,7 @@ extension PeopleWords on When {
     final day = DateTime.utc(local.year, local.month, local.day);
     final ago = DateTime.utc(now.year, now.month, now.day).difference(day);
     return '${day.day}$_join${months[day.month - 1]}'
-        '${ago.inDays.abs() > 330 ? '$_join${day.year}' : ''}';
+        '${ago.inDays.abs() > 330 ? ' ${day.year}' : ''}';
   }
 
   bool _isLate(LocalSlot slot) =>

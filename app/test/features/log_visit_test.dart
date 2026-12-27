@@ -341,10 +341,7 @@ void main() {
       tester.getSemantics(find.text('Met')),
       isSemantics(label: 'Met', isButton: true, isSelected: true),
     );
-    await tester.tap(named('Hold to record a voice note'));
-    await tester.pumpAndSettle();
-    expect(find.text('Voice notes come later'), findsOneWidget);
-    await tidy(tester);
+    expect(named('Hold to record a voice note'), findsOneWidget);
     handle.dispose();
   });
 

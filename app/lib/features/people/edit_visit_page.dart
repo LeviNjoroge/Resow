@@ -154,7 +154,10 @@ class _EditState extends ConsumerState<_Edit> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 const SizedBox(height: Space.s4),
-                LargeTitle(when.day(widget.visit.happenedAt)),
+                // Large enough to need a second line on a small screen.
+                LargeTitle(
+                  when.day(widget.visit.happenedAt).replaceAll('\u00A0', ' '),
+                ),
                 const SizedBox(height: Space.s8),
                 RsText(
                   '${widget.person.name}${friend == null ? '' : ', by $friend'}',

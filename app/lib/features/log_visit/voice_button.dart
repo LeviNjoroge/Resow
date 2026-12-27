@@ -84,9 +84,17 @@ class VoiceButtonState extends ConsumerState<VoiceButton> {
     Future(() => _held = false);
   }
 
+  Future<bool> _isAllowed() async {
+    try {
+      return await _recorder.isAllowed();
+    } catch (_) {
+      return false;
+    }
+  }
+
   Future<void> _hold() async {
     if (_phase != _Phase.still) return;
-    if (!await _recorder.isAllowed()) {
+    if (!await _isAllowed()) {
       if (mounted && await _explain()) _say('Hold the microphone to record.');
       return;
     }
@@ -95,7 +103,7 @@ class VoiceButtonState extends ConsumerState<VoiceButton> {
 
   Future<void> _tap() async {
     if (_held || _phase != _Phase.still) return;
-    if (!await _recorder.isAllowed() && (!mounted || !await _explain())) {
+    if (!await _isAllowed() && (!mounted || !await _explain())) {
       return;
     }
     if (!mounted) return;
