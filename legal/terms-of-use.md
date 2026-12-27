@@ -85,4 +85,4 @@ The laws of Kenya apply to these terms, and Kenyan courts can hear disputes. If 
 
 ## 14. Contact
 
-Levi Njoroge Jr, [PRIVACY EMAIL]
+Levi Njoroge Jr, support@lensor.tech

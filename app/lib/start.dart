@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:app_links/app_links.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
@@ -12,6 +14,8 @@ import 'core/theme/appearance.dart';
 import 'core/theme/appearance_store.dart';
 import 'features/lock/app_lock.dart';
 import 'features/lock/lock_device.dart';
+import 'features/map/map_cache_native.dart'
+    if (dart.library.js_interop) 'features/map/map_cache_web.dart';
 import 'features/records.dart';
 import 'features/sharing/arrivals.dart';
 import 'features/welcome/first_run.dart';
@@ -49,6 +53,7 @@ Future<void> startResow(Future<LocalRecords> Function() open) async {
       child: const ResowApp(),
     ),
   );
+  unawaited(forgetOldMap());
 }
 
 /// Null when this device cannot keep small choices. Resow then starts with the

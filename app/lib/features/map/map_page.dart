@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -14,15 +15,18 @@ import '../../core/device/place_finder.dart';
 import '../../core/routing/routes.dart';
 import '../../core/theme/icons.g.dart';
 import '../../core/theme/look.dart';
+import '../../core/theme/palette.dart';
 import '../../core/theme/type.dart';
 import '../../core/widgets/rs_ask.dart';
 import '../../core/widgets/rs_buttons.dart';
 import '../../core/widgets/rs_icon.dart';
+import '../../core/widgets/rs_inline_link.dart';
 import '../../core/widgets/rs_tap.dart';
 import '../../core/widgets/rs_toast.dart';
 import '../records.dart';
 import '../records_problem.dart';
 import '../when.dart';
+import 'map_cache.dart';
 import 'map_pin.dart';
 import 'map_sheets.dart';
 import 'map_source.dart';
@@ -54,9 +58,13 @@ class _MapPageState extends ConsumerState<MapPage> {
   late final _tiles = NetworkTileProvider(
     httpClient: _client,
     silenceExceptions: true,
-    // Nothing about where people live is kept outside the encrypted records,
-    // and some providers forbid it.
-    cachingProvider: const DisabledMapCachingProvider(),
+    cachingProvider: ref.read(mapCacheProvider),
+    // OpenStreetMap blocks apps that do not say who they are. A browser sets
+    // this itself.
+    headers: {
+      if (!kIsWeb)
+        'User-Agent': 'Resow (tech.lensor.resow; +https://resow.lensor.tech)',
+    },
   );
   late final AppLifecycleListener _lifecycle;
   StreamSubscription<Place>? _following;
@@ -366,16 +374,22 @@ class _MapPageState extends ConsumerState<MapPage> {
               ),
               children: [
                 if (source != null)
-                  TileLayer(
-                    urlTemplate: dark
-                        ? source.darkTiles ?? source.tiles
-                        : source.tiles,
-                    retinaMode: RetinaMode.isHighDensity(context),
-                    userAgentPackageName: 'tech.lensor.resow',
-                    tileProvider: _tiles,
-                    tileDisplay: still
-                        ? const TileDisplay.instantaneous()
-                        : const TileDisplay.fadeIn(),
+                  _Darkened(
+                    palette: dark && source.darkTiles == null ? palette : null,
+                    child: TileLayer(
+                      urlTemplate: dark
+                          ? source.darkTiles ?? source.tiles
+                          : source.tiles,
+                      // Without {r} this would fetch four times as many.
+                      retinaMode:
+                          source.tiles.contains('{r}') &&
+                          RetinaMode.isHighDensity(context),
+                      userAgentPackageName: 'tech.lensor.resow',
+                      tileProvider: _tiles,
+                      tileDisplay: still
+                          ? const TileDisplay.instantaneous()
+                          : const TileDisplay.fadeIn(),
+                    ),
                   ),
                 MarkerLayer(
                   markers: [
@@ -424,13 +438,7 @@ class _MapPageState extends ConsumerState<MapPage> {
           bottom: 10,
           child: Align(
             alignment: AlignmentDirectional.centerStart,
-            child: _Credit(
-              source == null
-                  ? 'The map picture is not set up yet'
-                  : _tilesFail
-                  ? 'The map picture needs internet. ${source.credit}'
-                  : source.credit,
-            ),
+            child: _Credit(source, fail: _tilesFail),
           ),
         ),
         Positioned(
@@ -468,22 +476,79 @@ class _MapPageState extends ConsumerState<MapPage> {
 }
 
 /// Small words over the map, on the ground colour so they can always be read.
-class _Credit extends StatelessWidget {
-  const _Credit(this.words);
+class _Credit extends ConsumerWidget {
+  const _Credit(this.source, {required this.fail});
 
-  final String words;
+  final MapSource? source;
+  final bool fail;
 
   @override
-  Widget build(BuildContext context) => DecoratedBox(
+  Widget build(BuildContext context, WidgetRef ref) => DecoratedBox(
     decoration: BoxDecoration(
       color: Look.of(context).palette.ground.withValues(alpha: 0.86),
       borderRadius: const BorderRadius.all(Radius.circular(6)),
     ),
     child: Padding(
       padding: const EdgeInsets.symmetric(horizontal: Space.s4),
-      child: RsText(words, role: TextRole.small, tone: Tone.soft),
+      child: Wrap(
+        spacing: Space.s4,
+        children: [
+          if (source == null || fail)
+            RsText(
+              source == null
+                  ? 'The map picture is not set up yet'
+                  : 'The map picture needs internet.',
+              role: TextRole.small,
+              tone: Tone.soft,
+            ),
+          if (source case MapSource(:final credit, creditPage: final page?))
+            RsInlineLink(
+              credit,
+              role: TextRole.small,
+              onTap: () =>
+                  unawaited(ref.read(openOutsideProvider)(Uri.parse(page))),
+            )
+          else if (source case MapSource(:final credit))
+            RsText(credit, role: TextRole.small, tone: Tone.soft),
+        ],
+      ),
     ),
   );
+}
+
+/// Turns a light map into a dark one: white becomes the ground colour, black
+/// comes near the ink. The pins above keep their colours.
+class _Darkened extends StatelessWidget {
+  const _Darkened({required this.palette, required this.child});
+
+  /// Null leaves the map as it is.
+  final Palette? palette;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = this.palette;
+    if (palette == null) return child;
+    List<double> row(double ground, double ink) {
+      final reach = (ink - ground) * 0.8;
+      return [
+        for (final share in const [0.2126, 0.7152, 0.0722]) -share * reach,
+        0,
+        (ground + reach) * 255,
+      ];
+    }
+
+    final Palette(:ground, :ink) = palette;
+    return ColorFiltered(
+      colorFilter: ColorFilter.matrix([
+        ...row(ground.r, ink.r),
+        ...row(ground.g, ink.g),
+        ...row(ground.b, ink.b),
+        ...const [0, 0, 0, 1, 0],
+      ]),
+      child: child,
+    );
+  }
 }
 
 class _MapTool extends StatelessWidget {

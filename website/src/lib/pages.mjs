@@ -28,25 +28,25 @@ export const pages = [
   // The four legal pages take their words from ../legal. `hash` pairs the date with the exact file:
   // when a file changes, `npm run check` fails until the date and the hash are updated together.
   {
-    path: '/privacy', key: 'privacy-policy', kind: 'legal', updated: '2026-12-27', file: 'privacy-policy.md', hash: 'fe1ad9ee505d3ad1',
+    path: '/privacy', key: 'privacy-policy', kind: 'legal', updated: '2026-12-27', file: 'privacy-policy.md', hash: 'a81f9120224c4fa8',
     title: 'Privacy Policy | Resow',
     description: 'The Resow privacy policy: what stays on your device, what reaches us and for how long, the companies involved, and your rights.',
     h1: 'Resow privacy policy', short: 'Privacy policy', preview: '/previews/privacy.png',
   },
   {
-    path: '/terms', key: 'terms-of-use', kind: 'legal', updated: '2026-12-27', file: 'terms-of-use.md', hash: 'f6f80442ca6ab83c',
+    path: '/terms', key: 'terms-of-use', kind: 'legal', updated: '2026-12-27', file: 'terms-of-use.md', hash: '55bc7dabb25f71ea',
     title: 'Terms of Use | Resow',
     description: 'The terms for using Resow, in plain words: your records, the people you write about, sharing, backups, reminders and what we cannot promise.',
     h1: 'Resow terms of use', short: 'Terms of use', preview: '/previews/terms.png',
   },
   {
-    path: '/notices', key: 'notices', kind: 'legal', updated: '2026-12-27', file: 'notices.md', hash: '00a868c035ee3735',
+    path: '/notices', key: 'notices', kind: 'legal', updated: '2026-12-27', file: 'notices.md', hash: 'dfde5f7c71ce30b9',
     title: 'Notices | Resow',
     description: 'Resow is unofficial. Trademarks, fonts, icons, map credits and open source software used in Resow, and how to report a problem.',
     h1: 'Notices', short: 'Notices', preview: '/previews/notices.png',
   },
   {
-    path: '/your-details', key: 'your-details', kind: 'legal', updated: '2026-12-27', file: 'if-someone-saved-your-details.md', hash: 'bbac90b311c25356',
+    path: '/your-details', key: 'your-details', kind: 'legal', updated: '2026-12-27', file: 'if-someone-saved-your-details.md', hash: '59d19e03652bd725',
     title: 'If Someone Saved Your Details in Resow',
     description: 'Did one of Jehovah\'s Witnesses save notes about you in Resow? Where those notes are, what you can ask for, and who can help.',
     h1: 'If someone saved your details in Resow', short: 'If someone saved your details', preview: '/previews/your-details.png',
