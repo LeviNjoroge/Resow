@@ -71,7 +71,7 @@ You choose what to record about other people, and you are responsible for having
 
 ## Your rights
 
-You can ask what information we hold about you, and ask us to correct it, delete it or stop using it. This is free. Write to [PRIVACY EMAIL].
+You can ask what information we hold about you, and ask us to correct it, delete it or stop using it. This is free. Write to support@lensor.tech.
 
 Almost everything is on your own device, so you can see, change and delete it yourself:
 
@@ -109,4 +109,4 @@ If we change this policy, we will update the date at the top. If the change matt
 
 Levi Njoroge Jr
 Kericho County, Kenya
-[PRIVACY EMAIL]
+support@lensor.tech

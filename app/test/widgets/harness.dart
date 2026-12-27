@@ -106,6 +106,9 @@ Future<void> pumpPart(
   ),
 );
 
+/// Addresses, and the one long name in the legal pages.
+final _long = RegExp(r'\.|^OpenStreetMap');
+
 /// Every word on the screen is whole, on one line and inside the edges; no two
 /// pieces of text touch. Overflow itself already fails a widget test.
 ///
@@ -141,13 +144,18 @@ void expectTextFits(
       );
     }
     for (final word in RegExp(r'[^\s\u00A0\u2060\uFFFC]+').allMatches(text)) {
-      final tops = paragraph
+      final boxes = paragraph
           .getBoxesForSelection(
             TextSelection(baseOffset: word.start, extentOffset: word.end),
             boxHeightStyle: ui.BoxHeightStyle.max,
           )
-          .map((box) => box.top.round())
-          .toSet();
+          .toList();
+      final tops = boxes.map((box) => box.top.round()).toSet();
+      // Wider than the line even alone, so it has to break.
+      final whole = boxes.fold(0.0, (sum, box) => sum + box.right - box.left);
+      if (word[0]!.contains(_long) && whole > paragraph.constraints.maxWidth) {
+        continue;
+      }
       expect(tops, hasLength(1), reason: '$reason: "${word[0]}" is split');
     }
     if (element.findAncestorWidgetOfExactType<RichText>() == null) {

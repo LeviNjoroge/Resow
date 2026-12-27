@@ -6,7 +6,7 @@
 
 Levi Njoroge Jr
 Kericho County, Kenya
-[PRIVACY EMAIL]
+support@lensor.tech
 [DATE]
 
 The Data Commissioner

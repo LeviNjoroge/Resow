@@ -80,6 +80,7 @@ for (const [url, { raw, doc }] of docs) {
     const href = a.getAttribute('href') ?? '';
     ok(squash(a.text) || a.getAttribute('aria-label'), url, `link with no words: ${href}`);
     if (/^https:\/\//.test(href)) continue;
+    if (/^mailto:/.test(href)) { ok(href === 'mailto:support@lensor.tech', url, `wrong address ${href}`); continue; }
     const [to, anchor] = href.split('#');
     const target = to === '' ? url : to;
     if (target === apkPath) { ok(existsSync(path.join(dist, target)), url, 'the Android app is missing'); continue; }

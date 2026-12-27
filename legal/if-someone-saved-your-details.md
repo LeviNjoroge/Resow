@@ -24,6 +24,6 @@ They can do all of these in the app. "Do not call" removes the notes and keeps o
 
 ## If you need more help
 
-You can write to us at [PRIVACY EMAIL]. We cannot reach the notes ourselves, but we can explain how the app works and what to ask for.
+You can write to us at support@lensor.tech. We cannot reach the notes ourselves, but we can explain how the app works and what to ask for.
 
 In Kenya, you can also contact the [Office of the Data Protection Commissioner](https://www.odpc.go.ke/). Elsewhere, contact the data protection authority in your country.

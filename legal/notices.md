@@ -19,4 +19,4 @@ Google Play and Android are trademarks of Google LLC. Other names belong to thei
 
 ## Report a problem
 
-If you think something in Resow uses your work or name wrongly, write to [PRIVACY EMAIL]. Tell us what it is and where you saw it, and we will look into it promptly.
+If you think something in Resow uses your work or name wrongly, write to support@lensor.tech. Tell us what it is and where you saw it, and we will look into it promptly.

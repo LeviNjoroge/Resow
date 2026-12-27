@@ -1,5 +1,7 @@
 import 'dart:io';
 
+import 'package:flutter/services.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:package_info_plus/package_info_plus.dart';
@@ -175,6 +177,8 @@ void main() {
   });
 
   testWidgets('everything fits at 320 wide with large text', (tester) async {
+    // A read that an earlier test left unfinished would never end here.
+    rootBundle.clear();
     final handle = tester.ensureSemantics();
     for (final at in [
       '/more',
@@ -189,12 +193,21 @@ void main() {
     ]) {
       await expectFits(
         tester,
-        (font) => pumpApp(
-          tester,
-          at: at,
-          font: font,
-          overrides: [webHostProvider.overrideWithValue(FakeWeb())],
-        ),
+        (font) async {
+          await pumpApp(
+            tester,
+            at: at,
+            font: font,
+            overrides: [webHostProvider.overrideWithValue(FakeWeb())],
+          );
+          if (!at.startsWith('/more/about/')) return;
+          // Never measure an empty page.
+          await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 20)),
+          );
+          await tester.pumpAndSettle();
+          expect(find.byType(BlockView), findsWidgets, reason: at);
+        },
         reason: at,
         // Tall enough to look at every line of a document.
         height: at.startsWith('/more/about/') ? 40000 : 640,
