@@ -29,9 +29,9 @@ Cleaning up is done by the `purge_expired` job. Check that it runs, because ever
 
 | Provider | Gets | Location | Agreement |
 | --- | --- | --- | --- |
-| Supabase | Everything in the server table except emails, plus technical logs | Database in [SUPABASE REGION]. It says [logs are stored in the EU](https://supabase.com/legal/privacy-resources/data-residency-and-transfers-faq) | [ ] Data processing terms accepted on ____ |
+| Supabase | Everything in the server table except emails, plus technical logs | Database in Ireland (EU). It says [logs are stored in the EU](https://supabase.com/legal/privacy-resources/data-residency-and-transfers-faq) | [ ] Data processing terms accepted on ____ |
 | [MAP PROVIDER] | Network address, map area viewed | [ ] To confirm | [ ] |
-| [WEBSITE HOST] | Network address, pages opened, address of shared links without the key | [ ] To confirm | [ ] |
+| Cloudflare | Network address, pages opened, address of shared links without the key | [ ] To confirm | [ ] |
 | Google, Apple, Mozilla | Web push delivery | Outside Kenya | Their standard terms |
 | Email provider | Emails sent to us | [ ] To confirm | [ ] |
 
