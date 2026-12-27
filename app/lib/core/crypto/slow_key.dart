@@ -18,22 +18,23 @@ class KeyCost {
   final int passes;
 }
 
-/// A 256-bit key from words that a person can remember. On a phone it is made
+/// A key from words that a person can remember. On a phone it is made
 /// away from the screen's own thread. A browser has no second one to use, so
 /// there the work is cut into short pieces.
 Future<Uint8List> slowKey(
   String words, {
   required Uint8List salt,
   required KeyCost cost,
-}) => compute(_derive, (words, salt, cost.memory, cost.passes));
+  int length = 32,
+}) => compute(_derive, (words, salt, cost.memory, cost.passes, length));
 
-Future<Uint8List> _derive((String, Uint8List, int, int) input) async {
-  final (words, salt, memory, passes) = input;
+Future<Uint8List> _derive((String, Uint8List, int, int, int) input) async {
+  final (words, salt, memory, passes, length) = input;
   final key = await DartArgon2id(
     memory: memory,
     iterations: passes,
     parallelism: 1,
-    hashLength: 32,
+    hashLength: length,
     maxIsolates: 0,
     // About 10 ms of work in a browser before the screen gets a turn.
     blocksPerProcessingChunk: kIsWeb ? 1000 : 0,

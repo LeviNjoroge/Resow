@@ -73,3 +73,14 @@ class RsMoment extends StatelessWidget {
     ),
   );
 }
+
+/// A sentence that a screen reader says as soon as it appears.
+class RsAlert extends StatelessWidget {
+  const RsAlert(this.text, {super.key});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) =>
+      Semantics(container: true, liveRegion: true, child: RsText(text));
+}

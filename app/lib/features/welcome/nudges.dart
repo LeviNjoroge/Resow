@@ -10,7 +10,6 @@ import '../../core/routing/routes.dart';
 import '../../core/widgets/rs_ask.dart';
 import '../../core/widgets/rs_toast.dart';
 import '../lock/app_lock.dart';
-import '../lock/lock_record.dart';
 import '../more/more_page.dart';
 import '../records.dart';
 import '../web_app/web_host.dart';
@@ -18,30 +17,23 @@ import '../web_app/web_host.dart';
 /// Off in tests and previews, so that no sheet opens by itself there.
 final nudgesOnProvider = Provider<bool>((ref) => false);
 
-enum Nudge { lock, backup }
-
-/// What to suggest now, if anything. A browser forgets more easily than a
+/// Whether to suggest a backup now. A browser forgets more easily than a
 /// phone, so there it starts with the first person and comes back sooner.
-Nudge? dueNudge(
+bool backupIsDue(
   SafetyView safety, {
   required bool web,
-  required bool locked,
   required DateTime now,
 }) {
   final last = [
     ?safety.lastBackup,
     ?safety.askedBackup,
   ].fold<DateTime?>(null, (a, b) => a == null || b.isAfter(a) ? b : a);
-  if (safety.people >= (web ? 1 : 5) &&
-      (last == null || now.difference(last).inDays >= (web ? 14 : 30))) {
-    return Nudge.backup;
-  }
-  if (!locked && !safety.askedLock && safety.people >= 5) return Nudge.lock;
-  return null;
+  return safety.people >= (web ? 1 : 5) &&
+      (last == null || now.difference(last).inDays >= (web ? 14 : 30));
 }
 
-/// Around the five tabs: suggests a backup or a lock, one at most each time
-/// Resow is opened, and says when a new version of the web app is ready.
+/// Around the five tabs: suggests a backup, once at most each time Resow is
+/// opened, and says when a new version of the web app is ready.
 class Nudges extends ConsumerStatefulWidget {
   const Nudges({super.key, required this.child});
 
@@ -77,55 +69,41 @@ class _NudgesState extends ConsumerState<Nudges> {
 
   void _suggest() {
     if (!mounted || !(ModalRoute.of(context)?.isCurrent ?? false)) return;
-    final lock = ref.read(appLockProvider);
-    if (lock.locked) return;
+    if (ref.read(appLockProvider).locked) return;
     if (_host.updateReady.value && !_saidUpdate) _sayUpdate();
     final safety = ref.read(safetyProvider).value;
     if (_asked || safety == null || !ref.read(nudgesOnProvider)) return;
-    final nudge = dueNudge(
+    if (!backupIsDue(
       safety,
       web: _host.isWeb,
-      locked: lock.kind != LockKind.off,
       now: ref.read(clockProvider)(),
-    );
-    if (nudge == null) return;
+    )) {
+      return;
+    }
     _asked = true;
-    unawaited(_ask(nudge));
+    unawaited(_suggestBackup());
   }
 
-  Future<void> _ask(Nudge nudge) async {
+  Future<void> _suggestBackup() async {
     final records = await ref.read(localRecordsProvider.future);
     try {
-      await records.rememberAsked(lock: nudge == Nudge.lock);
+      await records.rememberAsked();
     } on Object {
       return; // Better not to ask than to ask every time.
     }
     if (!mounted) return;
-    final yes = switch (nudge) {
-      Nudge.lock => askFirst(
-        context,
-        title: 'You have a few people here now',
-        body: 'Would you like to lock the app?',
-        yes: 'Set a lock',
-        no: 'Not now',
-      ),
-      Nudge.backup => askFirst(
-        context,
-        title: 'Save a backup',
-        body: _host.isWeb
-            ? 'Your records are only in this browser. Clearing its data '
-                  'deletes them.'
-            : 'Your records are only on this phone. If you lose it, a backup '
-                  'brings them back.',
-        yes: 'Back up',
-        no: 'Not now',
-      ),
-    };
-    if (await yes && mounted) {
-      unawaited(
-        context.push(nudge == Nudge.lock ? Routes.lock : Routes.backup),
-      );
-    }
+    final yes = await askFirst(
+      context,
+      title: 'Save a backup',
+      body: _host.isWeb
+          ? 'Your records are only in this browser. Clearing its data deletes '
+                'them.'
+          : 'Your records are only on this phone. If you lose it, a backup '
+                'brings them back.',
+      yes: 'Back up',
+      no: 'Not now',
+    );
+    if (yes && mounted) unawaited(context.push(Routes.backup));
   }
 
   void _sayUpdate() {

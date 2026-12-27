@@ -88,31 +88,25 @@ void main() {
 
   group('suggestions', () {
     final now = DateTime(2026, 12, 27, 13);
-    SafetyView safety(int people, {DateTime? backup, bool lock = false}) =>
-        SafetyView(
-          people: people,
-          visits: 0,
-          studies: 0,
-          lastBackup: backup,
-          askedLock: lock,
-        );
-    Nudge? due(SafetyView safety, {bool web = false, bool locked = false}) =>
-        dueNudge(safety, web: web, locked: locked, now: now);
+    bool due(int people, {DateTime? last, bool web = false}) => backupIsDue(
+      SafetyView(people: people, visits: 0, studies: 0, lastBackup: last),
+      web: web,
+      now: now,
+    );
 
     test('come at the right time', () {
-      final recent = now.subtract(const Duration(days: 13));
-      final old = now.subtract(const Duration(days: 14));
-      expect(due(safety(4)), null);
-      expect(due(safety(5)), Nudge.backup);
-      expect(due(safety(5, backup: old)), Nudge.lock);
-      expect(due(safety(5, backup: old), locked: true), null);
-      expect(due(safety(5, backup: old, lock: true)), null);
-      expect(due(safety(1), web: true), Nudge.backup);
-      expect(due(safety(1, backup: recent), web: true), null);
-      expect(due(safety(1, backup: old), web: true), Nudge.backup);
+      DateTime ago(int days) => now.subtract(Duration(days: days));
+      expect(due(4), isFalse);
+      expect(due(5), isTrue);
+      expect(due(5, last: ago(29)), isFalse);
+      expect(due(5, last: ago(30)), isTrue);
+      expect(due(0, web: true), isFalse);
+      expect(due(1, web: true), isTrue);
+      expect(due(1, web: true, last: ago(13)), isFalse);
+      expect(due(1, web: true, last: ago(14)), isTrue);
     });
 
-    testWidgets('one at a time, and not again today', (tester) async {
+    testWidgets('a backup is suggested once', (tester) async {
       setScreen(tester);
       final records = await pumpReal(
         tester,
@@ -122,7 +116,7 @@ void main() {
       expect(find.text('Save a backup'), findsOneWidget);
       await tester.tap(find.text('Not now'));
       await tester.pumpAndSettle();
-      expect(find.text('You have a few people here now'), findsNothing);
+      expect(find.text('Save a backup'), findsNothing);
       final safety = await records.watchSafety().first;
       expect(safety.askedBackup, isNotNull);
       expect(safety.lastBackup, isNull);

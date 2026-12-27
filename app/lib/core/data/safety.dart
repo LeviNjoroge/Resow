@@ -1,4 +1,4 @@
-/// What More and the gentle reminders need to know.
+/// What More and the backup reminder need to know.
 class SafetyView {
   const SafetyView({
     required this.people,
@@ -6,7 +6,6 @@ class SafetyView {
     required this.studies,
     this.lastBackup,
     this.askedBackup,
-    this.askedLock = false,
   });
 
   final int people;
@@ -18,5 +17,4 @@ class SafetyView {
 
   /// When Resow last suggested a backup.
   final DateTime? askedBackup;
-  final bool askedLock;
 }

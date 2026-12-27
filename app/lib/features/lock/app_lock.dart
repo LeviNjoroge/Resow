@@ -1,9 +1,9 @@
 import 'dart:async';
-import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/crypto/random.dart';
 import '../records.dart';
 import 'lock_device.dart';
 import 'lock_record.dart';
@@ -144,10 +144,7 @@ class AppLock extends Notifier<AppLockState> {
   // -------------------------------------------------------------- Settings
 
   Future<void> setPin(String pin, LockKind kind) async {
-    final random = Random.secure();
-    final salt = Uint8List.fromList(
-      List.generate(16, (_) => random.nextInt(256)),
-    );
+    final salt = randomBytes(16);
     final hash = await ref.read(pinHasherProvider)(pin, salt);
     final old = state.record;
     await _keep(
