@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:resow/core/data/memory_records.dart';
 import 'package:resow/core/data/models.dart';
 import 'package:resow/core/theme/type.dart';
+import 'package:resow/core/widgets/rs_buttons.dart';
 import 'package:resow/core/widgets/rs_tap.dart';
 
 import '../widgets/harness.dart';
@@ -23,6 +24,15 @@ void main() {
     setScreen(tester);
     await pumpApp(tester, records: records);
     await tester.tap(find.text('Log visit'));
+    await tester.pumpAndSettle();
+  }
+
+  /// Taps the switch, then the button in the sheet that asks.
+  Future<void> notAtHome(WidgetTester tester) async {
+    await tester.tap(find.text('Not at home'));
+    await tester.pumpAndSettle();
+    expect(find.text('Log as not at home?'), findsOneWidget);
+    await tester.tap(find.widgetWithText(RsButton, 'Not at home'));
     await tester.pumpAndSettle();
   }
 
@@ -95,13 +105,62 @@ void main() {
     expect(records.draftOf('mary'), isNull, reason: 'no draft comes back');
   });
 
-  testWidgets('not at home saves at once, and Undo puts it all back', (
+  testWidgets('not at home asks first, and no answer changes nothing', (
+    tester,
+  ) async {
+    await open(tester);
+    await tester.tap(find.text('Not at home'));
+    await tester.pumpAndSettle();
+    expect(
+      find.text(
+        'This counts as today\u2019s visit. Plans for later days stay.',
+      ),
+      findsOneWidget,
+    );
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    await tester.enterText(note(0), 'She was leaving.');
+    await tester.pump(const Duration(seconds: 1));
+    for (final leave in [
+      () => tester.tap(find.text('Cancel')),
+      () => tester.tapAt(const Offset(10, 10)),
+      () => tester.binding.handlePopRoute(),
+    ]) {
+      await tester.tap(find.text('Not at home'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('stays here as a draft'), findsOneWidget);
+      await leave();
+      await tester.pumpAndSettle();
+      expect(find.text('Log as not at home?'), findsNothing);
+      expect(find.text('She was leaving.'), findsOneWidget);
+      expect(records.visitCount, 0);
+    }
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    expect(records.lastVisit('mary')!.outcome, VisitOutcome.met);
+    await tidy(tester);
+  });
+
+  testWidgets('the not at home question fits', (tester) async {
+    setScreen(tester, width: 320, height: 1600, scale: 2);
+    for (final font in FontChoice.values) {
+      await pumpApp(tester, font: font, records: records, at: '/log/mary');
+      await tester.enterText(note(0), 'Words');
+      await tester.tap(find.text('Not at home'));
+      await tester.pumpAndSettle();
+      await expectReachable(tester);
+      expect(tester.takeException(), isNull);
+      // Lets the draft be written.
+      await tester.pump(const Duration(seconds: 1));
+    }
+  });
+
+  testWidgets('not at home saves once answered, and Undo puts it all back', (
     tester,
   ) async {
     await open(tester);
     await tester.enterText(note(0), 'She was leaving.');
-    await tester.tap(find.text('Not at home'));
-    await tester.pumpAndSettle();
+    await notAtHome(tester);
     expect(records.lastVisit('mary')!.outcome, VisitOutcome.notHome);
     expect(records.lastVisit('mary')!.discussed, '');
     expect(find.text('Not at home'), findsOneWidget);
@@ -169,8 +228,7 @@ void main() {
     );
     expect(find.text('Keep me'), findsOneWidget);
     records.failWith = SaveProblem.unknown;
-    await tester.tap(find.text('Not at home'));
-    await tester.pumpAndSettle();
+    await notAtHome(tester);
     expect(
       find.text('This did not save. Your words are still here. Try again.'),
       findsOneWidget,

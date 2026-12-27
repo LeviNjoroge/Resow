@@ -10,6 +10,7 @@ import '../../core/routing/routes.dart';
 import '../../core/routing/transitions.dart';
 import '../../core/theme/icons.g.dart';
 import '../../core/theme/look.dart';
+import '../../core/widgets/rs_ask.dart';
 import '../../core/widgets/rs_buttons.dart';
 import '../../core/widgets/rs_note_field.dart';
 import '../../core/widgets/rs_page.dart';
@@ -201,6 +202,21 @@ class _FormState extends ConsumerState<_Form> {
     });
   }
 
+  /// Asks before saving. No, Back and tapping outside leave everything as is.
+  Future<void> _askNotAtHome() async {
+    FocusManager.instance.primaryFocus?.unfocus();
+    final typed = '${_discussed.text}${_topic.text}'.trim().isNotEmpty;
+    final yes = await askFirst(
+      context,
+      title: 'Log as not at home?',
+      body:
+          'This counts as today\u2019s visit. Plans for later days stay.'
+          '${typed ? ' What you typed stays here as a draft.' : ''}',
+      yes: 'Not at home',
+    );
+    if (yes && mounted) await _save(VisitOutcome.notHome);
+  }
+
   Future<void> _save(VisitOutcome outcome) async {
     if (_saving) return;
     FocusManager.instance.primaryFocus?.unfocus();
@@ -341,7 +357,7 @@ class _FormState extends ConsumerState<_Form> {
                   onChosen: _saving
                       ? null
                       : (i) {
-                          if (i == 1) _save(VisitOutcome.notHome);
+                          if (i == 1) _askNotAtHome();
                         },
                 ),
                 const SizedBox(height: Space.s32),
