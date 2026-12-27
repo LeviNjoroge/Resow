@@ -29,16 +29,19 @@ class Reminder {
   final String personId;
   final ReminderOpens opens;
 
+  /// The random id of the plan.
+  String get plan => key.split('/').first;
+
   /// Kept with the scheduled reminder. Tells whether it is still the right one
   /// and what to open. Holds a number made from the words, never the words.
   String get payload =>
-      '$key|${at.millisecondsSinceEpoch}|${shortHash('$title\n$body')}|'
+      '$key|${at.millisecondsSinceEpoch}|${numberFor('$title\n$body')}|'
       '${opens.name}|$personId';
 }
 
 /// A positive number below 2^30, the same on every device and every run. Only
 /// for telling things apart, never for keeping something secret.
-int shortHash(String text) =>
+int numberFor(String text) =>
     text.codeUnits.fold(7, (hash, unit) => (hash * 31 + unit) & 0x3fffffff);
 
 /// Every reminder that should come after [now], soonest first.
