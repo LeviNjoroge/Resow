@@ -117,15 +117,19 @@ mixin MakesLink<T extends ConsumerStatefulWidget> on ConsumerState<T> {
     if (mounted) setState(() => making = false);
   }
 
-  /// The words above the button, and the button itself.
-  List<Widget> createLink({required bool ready, required VoidCallback onTap}) =>
-      ref.watch(sharingProvider) == null
+  /// What went wrong, the [tick] if there is one, and the button.
+  List<Widget> createLink({
+    Widget? tick,
+    required bool ready,
+    required VoidCallback onTap,
+  }) => ref.watch(sharingProvider) == null
       ? [const RsText(sharingOff)]
       : [
           if (problem != null) ...[
             RsAlert(problem!),
             const SizedBox(height: Space.s12),
           ],
+          if (tick != null) ...[tick, const SizedBox(height: Space.s12)],
           RsButton(
             making ? 'Making the link' : 'Create link',
             wide: true,

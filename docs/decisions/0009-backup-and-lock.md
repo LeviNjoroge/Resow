@@ -43,7 +43,15 @@ The content is a 4-byte length, that much JSON, then the pictures and recordings
 
 64 MiB of memory and 3 passes, the second choice of RFC 9106. The numbers are in the file, so a later version can raise them. A file may ask for at most 256 MiB, 10 passes and 512 MiB in all. Anything more is refused before any work, so a hostile file cannot fill the memory.
 
-MEASURED
+Measured on the build machine, which was busy with other work:
+
+| Work | Compiled Dart, as on Android | Headless Chrome |
+| --- | --- | --- |
+| Backup key, 64 MiB, 3 passes | About 0.6 s, worked out from the line below | 4.3 s |
+| PIN, 19 MiB, 2 passes | 0.11 s | 0.9 s |
+| Locking 2 MiB of content | About 0.07 s | 0.12 s |
+
+No phone was available. A slow phone may need several times as long, perhaps 15 seconds for the backup key in its browser. That is bearable for something done once a month with words and a line that say what is happening.
 
 On a phone the work runs away from the screen's thread. A browser has no second Dart thread, so the work is cut into pieces of a few milliseconds.
 

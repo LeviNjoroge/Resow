@@ -158,15 +158,15 @@ class _HandOverPageState extends ConsumerState<HandOverPage> with MakesLink {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                if (on && names.isNotEmpty) ...[
-                  RsTick(
-                    '${listed(names)} agreed that I can share these details.',
-                    ticked: _agreed,
-                    onChanged: (now) => setState(() => _agreed = now),
-                  ),
-                  const SizedBox(height: Space.s12),
-                ],
                 ...createLink(
+                  tick: names.isEmpty
+                      ? null
+                      : RsTick(
+                          '${listed(names)} agreed that I can share these '
+                          'details.',
+                          ticked: _agreed,
+                          onChanged: (now) => setState(() => _agreed = now),
+                        ),
                   ready: _agreed && names.isNotEmpty,
                   onTap: () => make(
                     (records) => records.packHandover(_chosen.toList()),

@@ -141,15 +141,12 @@ class _SharePageState extends ConsumerState<SharePage> with MakesLink {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (ref.watch(sharingProvider) != null) ...[
-            RsTick(
+          ...createLink(
+            tick: RsTick(
               '$who agreed that I can share these details.',
               ticked: _agreed,
               onChanged: (now) => setState(() => _agreed = now),
             ),
-            const SizedBox(height: Space.s12),
-          ],
-          ...createLink(
             ready: _agreed,
             onTap: () => make(
               (records) => records.packShare(widget.personId, parts),
