@@ -1,5 +1,5 @@
-// Checks the built site. `npm run check` builds and checks it twice: as it is, then with the release links and
-// the feedback form switched on (RESOW_CHECK=open), in a scratch folder.
+// Checks the built site. `npm run check` builds and checks it three times: as it is, with the release links and
+// the feedback form switched on (RESOW_CHECK=open), and with the Android file (RESOW_CHECK=apk).
 // `npm run check:launch` also fails while any blank is left in the legal pages.
 import { createHash } from 'node:crypto';
 import { existsSync } from 'node:fs';
@@ -10,7 +10,7 @@ import { parse } from 'node-html-parser';
 import sharp from 'sharp';
 import { pages } from '../src/lib/pages.mjs';
 import { redirects } from '../src/lib/redirects.mjs';
-import { feedback, release, site } from '../src/site.config.mjs';
+import { androidLink, apkPath, feedback, release, site } from '../src/site.config.mjs';
 import { start } from './serve.mjs';
 
 const root = path.resolve(import.meta.dirname, '..');
@@ -82,6 +82,7 @@ for (const [url, { raw, doc }] of docs) {
     if (/^https:\/\//.test(href)) continue;
     const [to, anchor] = href.split('#');
     const target = to === '' ? url : to;
+    if (target === apkPath) { ok(existsSync(path.join(dist, target)), url, 'the Android app is missing'); continue; }
     ok(docs.has(target) && !hidden.includes(target) || target === url, url, `broken link ${href}`);
     if (anchor && docs.has(target)) ok(docs.get(target).doc.querySelector(`[id="${anchor}"]`), url, `broken anchor ${href}`);
   }
@@ -132,7 +133,7 @@ for (const [url, { raw, doc }] of docs) {
     if (url === '/install') ok(types.includes('WebApplication'), url, 'structured data for the web app missing');
     const apps = data['@graph'].filter((n) => /Application$/.test(n['@type']));
     ok(apps.length === (p.kind === 'home' || url === '/install' ? 1 : 0), url, `${apps.length} apps in the structured data`);
-    ok(apps.every((n) => Boolean(n.creativeWorkStatus) === !(n['@type'] === 'WebApplication' ? release.webApp : release.android)), url, 'structured data must say whether the app is out');
+    ok(apps.every((n) => Boolean(n.creativeWorkStatus) === !(n['@type'] === 'WebApplication' ? release.webApp : androidLink)), url, 'structured data must say whether the app is out');
   } catch (e) { ok(false, url, `structured data does not parse: ${e.message}`); }
 
   if (p.kind === 'legal') {
@@ -157,18 +158,20 @@ for (const [url, { raw, doc }] of docs) {
 // What depends on the switches in src/site.config.mjs.
 const text = (u) => squash(docs.get(u).doc.text);
 const hrefs = (u, where) => docs.get(u).doc.querySelectorAll(`${where} a`).map((a) => a.getAttribute('href'));
-const allOut = Boolean(release.android && release.webApp);
+const allOut = Boolean(androidLink && release.webApp);
 for (const [url, { doc }] of docs) {
   ok(hrefs(url, 'header').includes('/install'), url, 'header needs the install button');
   ok(hrefs(url, 'footer').includes('/feedback') && hrefs(url, 'footer').includes('/install'), url, 'footer needs feedback and install');
+  ok(hrefs(url, 'footer').includes('https://linkedin.com/in/LeviNjorogeJr') && /Developed by Levi Njoroge Jr\./.test(squash(doc.querySelector('footer').text)), url, 'footer needs the developer');
   for (const b of doc.querySelectorAll('a.button')) ok(b.getAttribute('href') !== '#', url, 'a button that goes nowhere');
 }
 // Installing is the point of the site: on the first screen and at the end of the home page, and complete on /install.
 for (const [u, where] of [['/', '.hero'], ['/', '#install'], ['/install', 'main']]) {
   const to = hrefs(u, where);
-  ok(to.includes(release.android) === Boolean(release.android), `${u} ${where}`, 'the Android button differs from the switch');
+  const android = u === '/' && androidLink ? release.android ?? '/install#android' : androidLink;
+  ok(to.includes(android) === Boolean(androidLink), `${u} ${where}`, 'the Android button differs from the switch');
   ok(to.some((h) => h.startsWith('/install') || h === release.webApp || h === '#iphone'), `${u} ${where}`, 'no way to install');
-  ok(docs.get(u).doc.querySelector(`${where} .button`) ? release.android || release.webApp : !release.android && !release.webApp, `${u} ${where}`, 'a button before release, or none after');
+  ok(docs.get(u).doc.querySelector(`${where} .button`) ? androidLink || release.webApp : !androidLink && !release.webApp, `${u} ${where}`, 'a button before release, or none after');
   if (u === '/' && release.webApp) ok(to.includes('/install#iphone'), `${u} ${where}`, 'no iPhone button');
 }
 for (const u of ['/', '/install']) {
@@ -203,6 +206,16 @@ if (feedback.endpoint) {
   ok(open || /feedback/i.test(policyText), '/feedback', 'the form is on, but the privacy policy does not mention feedback');
 }
 
+if (release.apk) {
+  const steps = text('/install');
+  ok(/Allow from this source/.test(steps) && /Don’t uninstall Resow first/.test(steps) || release.android, '/install', 'the steps for the file are missing');
+  const policyText = await readFile(path.join(root, '../legal/privacy-policy.md'), 'utf8');
+  ok(!release.apk.from || /download[^.]*Android app from our website/i.test(policyText), '/install', 'the app can be downloaded here, but the privacy policy only mentions Google Play');
+  ok(/^([0-9A-F]{2}:){31}[0-9A-F]{2}$/.test(release.apk.signer), 'site', 'release.apk.signer is not a fingerprint');
+  ok(!release.apk.from || release.apk.from.startsWith('https://github.com/LeviNjoroge/Resow/releases/download/'), 'site', 'the Android app must come from our own releases');
+}
+ok(existsSync(path.join(dist, 'download')) === Boolean(release.apk), 'site', 'an Android app that the switch does not know, or none');
+
 // Sitemap and robots.
 const sitemap = await readFile(path.join(dist, 'sitemap.xml'), 'utf8');
 const listed = [...sitemap.matchAll(/<loc>([^<]+)<\/loc><lastmod>([^<]+)<\/lastmod>/g)].map((m) => `${m[1]} ${m[2]}`);
@@ -222,7 +235,7 @@ for (const u of ['/s', '/s/any-token_123', '/s/a/b']) {
   const r = await get(u);
   ok(r.headers.get('x-robots-tag') === 'noindex, nofollow', u, 'X-Robots-Tag');
   ok(r.headers.get('referrer-policy') === 'no-referrer', u, 'Referrer-Policy');
-  ok(r.headers.get('cache-control') === 'no-store', u, 'Cache-Control');
+  ok(r.headers.get('cache-control') === 'no-store, no-transform', u, 'Cache-Control');
 }
 ok(!/Mary|Grace|Daniel|Ruth/.test(words), '/s/*', 'shows a name');
 // Removed pages lead to one that exists, on every kind of host.
@@ -247,6 +260,11 @@ for (const u of ['/feedback/thanks', '/feedback/check', '/feedback/not-sent']) {
   ok(r.status === 200 && r.headers.get('x-robots-tag') === 'noindex, nofollow', u, 'must be served, and kept out of search');
 }
 ok(!(await get('/feedback')).headers.get('x-robots-tag'), '/feedback', 'must be allowed in search');
+if (release.apk) {
+  const r = await get(apkPath);
+  ok(r.status === 200 && r.headers.get('content-type') === 'application/vnd.android.package-archive', apkPath, 'must be served as an Android app');
+  ok((await get('/.well-known/assetlinks.json')).headers.get('content-type') === 'application/json', 'assetlinks.json', 'must be served as JSON');
+}
 ok(!front.headers.get('x-robots-tag'), '/', 'must be allowed in search');
 ok((await get('/nobody-here')).status === 404, '/nobody-here', 'should be 404');
 server.close();
@@ -264,4 +282,4 @@ if (problems.length) {
   console.error(`\n${problems.length} of ${count} checks failed:\n- ${problems.join('\n- ')}`);
   process.exit(1);
 }
-console.log(`\nAll ${count} checks passed on ${docs.size} pages${open ? ', with everything switched on' : ''}.`);
+console.log(`\nAll ${count} checks passed on ${docs.size} pages${open ? ', with everything switched on' : process.env.RESOW_CHECK === 'apk' ? ', with the Android file' : ''}.`);

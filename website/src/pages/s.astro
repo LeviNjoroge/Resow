@@ -1,7 +1,7 @@
 ---
 // Served for every shared link, /s/<token>#<key>. It has no script and no form, so it cannot read, log or send
 // the part after the #. Keep it that way. It never shows a name, because it does not know one.
-import { release } from '../site.config.mjs';
+import { androidLink, release } from '../site.config.mjs';
 import Layout from '../components/Layout.astro';
 ---
 <Layout title="Open this link in Resow" description="A link that opens in the Resow app." path="/s" noindex bare>
@@ -11,8 +11,8 @@ import Layout from '../components/Layout.astro';
       <p>Someone you know has shared a visit with you. Only the Resow app can open it, so this page can’t show you what’s inside.</p>
 
       <h2>On Android</h2>
-      {release.android
-        ? <p><a href={release.android}>Install Resow from Google Play</a>. Then go back to the message and tap the same link again.</p>
+      {androidLink
+        ? <p>No Resow yet? <a href={release.android ?? '/install#android'}>Install it</a>. Then go back to the message and tap the same link again.</p>
         : <p>Go back to the message and tap the link again. If you have Resow, choose to open it there. Resow isn’t in Google Play yet, so if you don’t have it, ask the person who sent the link.</p>}
 
       <h2>On iPhone</h2>

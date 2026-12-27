@@ -1,7 +1,23 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
+}
+
+// The app's own signing key, kept out of Git. docs/decisions/0011-android-download.md says how it is made and kept.
+val signing = Properties().apply {
+    val file = rootProject.file("key.properties")
+    if (file.exists()) file.inputStream().use { load(it) }
+}
+// The file people download from the website: -P website=true
+val forWebsite = project.hasProperty("website")
+if (forWebsite && signing.isEmpty) {
+    throw GradleException("The website's app must be signed with Resow's own key, and android/key.properties is missing.")
+}
+if (forWebsite && project.hasProperty("trial")) {
+    throw GradleException("The trial has invented people in it. It is not for the website.")
 }
 
 android {
@@ -39,15 +55,29 @@ android {
         }
     }
 
+    signingConfigs {
+        if (!signing.isEmpty) {
+            create("resow") {
+                storeFile = rootProject.file(signing.getProperty("storeFile"))
+                storePassword = signing.getProperty("storePassword")
+                keyAlias = signing.getProperty("keyAlias")
+                keyPassword = signing.getProperty("storePassword")
+            }
+        }
+    }
+
+    // Compressed, the website's one file is small enough to serve and to download on mobile data.
+    packaging.jniLibs.useLegacyPackaging = forWebsite
+    // Flutter puts no app in here for these processors, so a phone that chose this folder could not open Resow.
+    if (forWebsite) packaging.jniLibs.excludes += "lib/x86_64/**"
+
     buildTypes {
         release {
-            // NOT READY FOR GOOGLE PLAY. This signs with the debug key so that
-            // a release build can be tried on a phone. Before publishing, make
-            // an upload key, keep it out of Git with a safe copy elsewhere, and
-            // read it here from key.properties. An app signed with a different
-            // key cannot update this one, so testers would have to uninstall
-            // and lose their records: switch before anyone enters real people.
-            signingConfig = signingConfigs.getByName("debug")
+            // Without the key, the build is signed with this computer's debug key: fine for trying on
+            // your own phone, never for other people. Android refuses an update signed with a different
+            // key, so they would have to uninstall and lose their records.
+            val own = !signing.isEmpty && !project.hasProperty("trial")
+            signingConfig = signingConfigs.getByName(if (own) "resow" else "debug")
 
             // Leave out code and pictures that nothing uses.
             isMinifyEnabled = true

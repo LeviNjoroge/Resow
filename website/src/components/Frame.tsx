@@ -1,6 +1,6 @@
 import logo from '../../../brand/resow-logo.svg?raw';
 import { byKey } from '../lib/pages.mjs';
-import { release, donate } from '../site.config.mjs';
+import { androidLink, release, donate } from '../site.config.mjs';
 
 type Link = { path: string; short?: string };
 const foot = [
@@ -41,6 +41,7 @@ export function Footer({ here }: { here: string }) {
           Resow is unofficial. It is not affiliated with or endorsed by the Watch Tower Bible and Tract Society of Pennsylvania.
           The official website of Jehovah’s Witnesses is <a href="https://www.jw.org/">jw.org</a>.
         </p>
+        <p className="made">Developed by <a href="https://linkedin.com/in/LeviNjorogeJr" rel="author">Levi Njoroge Jr.</a></p>
       </div>
     </footer>
   );
@@ -54,18 +55,19 @@ export const Byline = ({ updated }: { updated: string }) => (
 );
 
 /** What is out: nothing, one of the two, or both. Every sentence about release comes from here. */
-export const released = Boolean(release.android || release.webApp);
+export const released = Boolean(androidLink || release.webApp);
 export const notOut = !released ? 'Resow isn’t out yet.'
-  : !release.android ? 'The Android app isn’t out yet.'
+  : !androidLink ? 'The Android app isn’t out yet.'
   : !release.webApp ? 'The web app for iPhone and computers isn’t out yet.' : null;
 
 /**
  * The install buttons. A button is shown only for what can really be installed today. The iPhone one goes to the steps,
- * because on an iPhone people must add Resow to the Home Screen before they save anyone.
+ * because on an iPhone people must add Resow to the Home Screen before they save anyone. So does the Android one while
+ * Resow is a file and not in Google Play, because Android asks a question first.
  */
 export const InstallButtons = () => (
   <div className="install-buttons">
-    {release.android && <a className="button big" href={release.android}>Install on Android</a>}
-    {release.webApp && <a className={release.android ? 'button big second' : 'button big'} href="/install#iphone">Install on iPhone</a>}
+    {androidLink && <a className="button big" href={release.android ?? '/install#android'}>Install on Android</a>}
+    {release.webApp && <a className={androidLink ? 'button big second' : 'button big'} href="/install#iphone">Install on iPhone</a>}
   </div>
 );

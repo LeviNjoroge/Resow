@@ -50,7 +50,7 @@ Resow asks only when you first use the feature, and you can say no.
 - **[MAP PROVIDER]** supplies the map. To draw it, your device sends the provider its network address and the area you are looking at.
 - **Cloudflare** delivers our website and web app, and keeps ordinary technical logs. When someone opens a shared link, these may include the link's address, but never the key.
 - **Your browser's notification service**, such as Google's, Apple's or Mozilla's, delivers web reminders.
-- **Google Play** handles installing and updating the Android app, under its own privacy policy.
+- You can download the Android app from our website, and Cloudflare delivers it. If you install Resow from **Google Play** instead, Google Play handles installing and updating it, under its own privacy policy.
 - **Buy Me a Coffee** handles donations, if you choose to give. We may see the name and message you leave there.
 
 Calling, messaging or asking for directions opens another app on your phone, which follows its own policy.

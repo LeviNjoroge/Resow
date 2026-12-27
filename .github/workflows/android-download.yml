@@ -1,0 +1,76 @@
+name: Android app for the website
+
+# Started by hand. Builds the signed app, puts it in a release, and prints the block to paste into
+# website/src/site.config.mjs. Nothing changes on the website until that block is merged.
+# docs/decisions/0011-android-download.md explains the two secrets.
+on: workflow_dispatch
+
+permissions:
+  contents: write
+
+concurrency: android-download
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Read the version, and stop if it is already out
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(sed -n 's/^version: \(.*\)+.*/\1/p' pubspec.yaml)
+          [[ $version =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          if gh release view "android-$version" >/dev/null 2>&1; then
+            echo "::error::$version is already out. Raise both numbers of 'version' in app/pubspec.yaml first."
+            exit 1
+          fi
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+
+      - name: Get Flutter
+        run: |
+          git clone -q --depth 1 --branch 3.50.4 https://github.com/flutter/flutter "$RUNNER_TEMP/flutter"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+          echo "JAVA_HOME=$JAVA_HOME_17_X64" >> "$GITHUB_ENV"
+
+      - name: Test
+        run: |
+          flutter pub get --enforce-lockfile
+          flutter analyze
+          flutter test
+
+      - name: Build, signed with Resow's key
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE" ] || [ -z "$PASSWORD" ]; then
+            echo "::error::Add the secrets ANDROID_KEYSTORE_BASE64 and ANDROID_KEYSTORE_PASSWORD first."
+            exit 1
+          fi
+          trap 'rm -f android/key.properties "$RUNNER_TEMP/resow.jks"' EXIT
+          umask 077
+          printf %s "$KEYSTORE" | base64 -d > "$RUNNER_TEMP/resow.jks"
+          printf 'storeFile=%s\nstorePassword=%s\nkeyAlias=resow\n' "$RUNNER_TEMP/resow.jks" "$PASSWORD" > android/key.properties
+          flutter build apk --release --target-platform android-arm,android-arm64 -P website=true \
+            --dart-define=SUPABASE_URL=https://rnhnawucpnsrezxbwqzz.supabase.co \
+            --dart-define=SUPABASE_PUBLISHABLE_KEY=sb_publishable_qheUT7G97S43l1jIslcX8Q_ImRHFQwK
+
+      - name: Release it, and print the block for the website
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          file="$RUNNER_TEMP/resow-$VERSION.apk"
+          cp build/app/outputs/flutter-apk/app-release.apk "$file"
+          bash tool/apk_block.sh "$file" "$VERSION" > "$RUNNER_TEMP/block.txt"
+          gh release create "android-$VERSION" "$file" --target "$GITHUB_SHA" --title "Resow $VERSION for Android" \
+            --notes "The Android app that resow.lensor.tech offers. Please install it from there."
+          { echo 'Paste this into `website/src/site.config.mjs`, in place of `apk: null,`:'; echo '```js'; cat "$RUNNER_TEMP/block.txt"; echo '```'; } | tee -a "$GITHUB_STEP_SUMMARY"
