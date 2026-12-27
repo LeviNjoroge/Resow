@@ -1,5 +1,5 @@
 // Runs after every build. Writes the same headers, redirects and rewrite for each kind of host, from one list:
-//   dist/_headers, dist/_redirects   Cloudflare Pages and Netlify read these as they are
+//   dist/_headers, dist/_redirects   Cloudflare and Netlify read these as they are
 //   .vercel/output                   for Vercel, which finds it there after the build
 //   hosting/nginx.conf               for your own server
 import { createHash } from 'node:crypto';
