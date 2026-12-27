@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="GroundWithBars" parent="Ground">
+        <item name="android:navigationBarColor">@color/ground</item>
+        <item name="android:windowLightNavigationBar">@bool/dark_bar_icons</item>
+    </style>
+    <style name="LaunchTheme" parent="GroundWithBars" />
+    <style name="NormalTheme" parent="GroundWithBars" />
+</resources>

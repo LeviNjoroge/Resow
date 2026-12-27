@@ -1,0 +1,26 @@
+---
+import Layout from '../components/Layout.astro';
+import { pages } from '../lib/pages.mjs';
+import { legal } from '../lib/legal';
+import { Home } from '../content/Home';
+import { ReturnVisits, Cover, Studies, Pioneer, Private, Help, WebApp } from '../content/Guides';
+import { Feedback } from '../content/Feedback';
+import { Legal } from '../content/Legal';
+
+export function getStaticPaths() {
+  return pages.map((page) => ({ params: { slug: page.path.slice(1) || undefined }, props: { page } }));
+}
+const { page } = Astro.props;
+---
+<Layout {...page}>
+  {page.key === 'home' && <Home />}
+  {page.key === 'return-visits' && <ReturnVisits />}
+  {page.key === 'cover' && <Cover />}
+  {page.key === 'studies' && <Studies />}
+  {page.key === 'pioneer' && <Pioneer />}
+  {page.key === 'private' && <Private />}
+  {page.key === 'web-app' && <WebApp />}
+  {page.key === 'feedback' && <Feedback />}
+  {page.key === 'help' && <Help />}
+  {page.kind === 'legal' && <Legal html={legal(page.file!)} updated={page.updated} file={page.file!} />}
+</Layout>

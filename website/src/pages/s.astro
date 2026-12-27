@@ -1,0 +1,32 @@
+---
+// Served for every shared link, /s/<token>#<key>. It has no script and no form, so it cannot read, log or send
+// the part after the #. Keep it that way. It never shows a name, because it does not know one.
+import { release } from '../site.config.mjs';
+import Layout from '../components/Layout.astro';
+---
+<Layout title="Open this link in Resow" description="A link that opens in the Resow app." path="/s" noindex bare>
+  <div class="wrap page">
+    <div class="prose">
+      <h1>Open this link in Resow</h1>
+      <p>Someone you know has shared a visit with you. Only the Resow app can open it, so this page can’t show you what’s inside.</p>
+
+      <h2>On Android</h2>
+      {release.android
+        ? <p><a href={release.android}>Install Resow from Google Play</a>. Then go back to the message and tap the same link again.</p>
+        : <p>Go back to the message and tap the link again. If you have Resow, choose to open it there. Resow isn’t in Google Play yet, so if you don’t have it, ask the person who sent the link.</p>}
+
+      <h2>On iPhone</h2>
+      <ol>
+        <li>Go back to the message. Press and hold the link, then choose <strong>Copy</strong>.</li>
+        <li>Open Resow from your Home Screen.</li>
+        <li>Go to <strong>More</strong> and tap <strong>Paste a share link</strong>.</li>
+      </ol>
+      {release.webApp && <p>No Resow on your iPhone yet? <a href="/web-app#iphone">Add it to your Home Screen first</a>.</p>}
+
+      <h2>Before you open it</h2>
+      <p>The link works once, within seven days of being sent. Anyone who has it can open it, so please don’t pass it on.</p>
+      <p>We can’t read what was shared. The last part of the link is the key, and your browser keeps that part to itself.</p>
+      <p>Not expecting this? You can ignore it, and it will stop working on its own.</p>
+    </div>
+  </div>
+</Layout>

@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Replaced by the value of --base-href in `flutter build web`. -->
+  <base href="$FLUTTER_BASE_HREF">
+
+  <meta charset="UTF-8">
+  <title>Resow</title>
+  <meta name="description" content="Remember the people you visit. Your records stay on this device.">
+  <!-- Only the website is meant to be found by search. -->
+  <meta name="robots" content="noindex, nofollow">
+
+  <!-- The app fills the screen and keeps its own content clear of the edges. -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <!-- Follows the device until the app has started. The app then keeps this
+       same tag, by its id, in step with the colours the reader chose. -->
+  <meta name="theme-color" id="flutterweb-theme" content="#F9FBF9">
+  <script>
+    if (matchMedia('(prefers-color-scheme: dark)').matches) {
+      document.getElementById('flutterweb-theme').content = '#0E100E';
+    }
+  </script>
+
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Resow">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon-180.png">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="manifest" href="manifest.json">
+
+  <!-- The same plain ground the app draws, so nothing flashes at the start. -->
+  <style>
+    html, body { margin: 0; background: #F9FBF9; }
+    @media (prefers-color-scheme: dark) { html, body { background: #0E100E; } }
+  </style>
+</head>
+<body>
+  <script src="flutter_bootstrap.js" async></script>
+</body>
+</html>

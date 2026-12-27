@@ -1,0 +1,69 @@
+# Resow website
+
+The site for https://resow.lensor.tech. React components, turned into plain HTML by [Astro](https://astro.build) when you build. Pages ship no JavaScript. Why it is built this way is in [docs/decisions/website.md](../docs/decisions/website.md).
+
+## Run it
+
+You need Node 22.12 or later.
+
+```bash
+npm install
+npm run dev            # edit with live reload
+npm run check          # build, then check every page, twice: as it is, and with everything switched on
+npm run preview        # serve the built site at http://localhost:4321, with the real headers
+npm run check:launch   # the same, but fails while a legal page still has a blank
+```
+
+The finished site is `dist/`. Always make it with `npm run build` or `npm run check`, never `astro build` alone, because the last step writes the security headers.
+
+## The switches
+
+Everything that changes at release is in [src/site.config.mjs](src/site.config.mjs).
+
+| Setting | While empty | Once set |
+| --- | --- | --- |
+| `release.android` | "Nothing to download yet" | "Get it on Android" on the home, web app and shared-link pages |
+| `release.webApp` | The same | "Open the web app" |
+| `feedback.endpoint` | "Feedback opens when Resow is released", and no form | The form on `/feedback` |
+| `donate` | Nothing | "Buy me a coffee" in the footer |
+
+**Before switching feedback on:**
+
+1. Add the approved feedback row to `legal/privacy-policy.md` and `compliance/data-register.md`. `npm run check` fails until the policy mentions feedback.
+2. Run the migration `supabase/migrations/20261227010000_feedback.sql`, and check that the hourly `purge_expired` job runs.
+3. Set a secret named `FEEDBACK_HASH_KEY`, at least 32 random characters.
+4. Add `[functions.submit-feedback]` with `verify_jwt = false` to `supabase/config.toml`, then deploy the function.
+5. Set `feedback.endpoint`, build, and send one real message from the site.
+
+To deal with a message, change its `status` to `handled`. The next hourly clean-up deletes it.
+
+## Change something
+
+- **Words:** `src/content/`. Titles, descriptions and dates: `src/lib/pages.mjs`. Change `updated` when you change a page.
+- **Legal pages:** edit `../legal/*.md`, never this folder. Then update the page's `updated` and `hash` in `src/lib/pages.mjs`. The check tells you if you forget.
+- **Pictures of the app:** replace `screens/<name>.png` and `<name>-dark.png` (1170 x 2532) and set `kind` to `screenshot` in `screens/screens.json`. The captions change by themselves.
+- **Colours:** they come from `../design-system/project/tokens.json`.
+- **Link previews:** `npm install --no-save playwright && npm run images`.
+
+## Put it online
+
+`npm run build` writes the same rules for three kinds of host. Only the local server has used them so far, so check the live headers after the first deployment.
+
+| Host | Uses |
+| --- | --- |
+| Cloudflare Pages, Netlify | `dist/_headers` and `dist/_redirects` |
+| Vercel | `hosting/vercel.json`, copied to the project root |
+| Your own server | `hosting/nginx.conf` |
+
+Any other host must do these four things:
+
+1. Serve `/privacy` from `privacy.html`, with no redirect, and `404.html` with status 404.
+2. Serve `s.html` for every address under `/s/`, without changing the address, and keep those requests out of the logs. The code after `#` never reaches a server.
+3. Send the headers in `dist/_headers`. The security policy changes with each build.
+4. Compress text, with Brotli if possible.
+
+Then:
+
+- `app.resow.lensor.tech` must send `X-Robots-Tag: noindex, nofollow` on every page. Do not block it in its `robots.txt`, or search engines will never see that header.
+- Android opens shared links in the app only if `/.well-known/assetlinks.json` exists. It needs the fingerprint of the app's signing key, so it is not here yet.
+- Submit `https://resow.lensor.tech/sitemap.xml` in Google Search Console.
