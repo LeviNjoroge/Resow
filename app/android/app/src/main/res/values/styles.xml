@@ -4,7 +4,8 @@
          nothing flashes. Light and dark come from the colours, not from here:
          a values-night copy would hide the newer versions in values-v27 and
          values-v31. -->
-    <style name="Ground" parent="@android:style/Theme.Light.NoTitleBar">
+    <!-- AppCompat, because the fingerprint question needs it before Android 9. -->
+    <style name="Ground" parent="Theme.AppCompat.Light.NoActionBar">
         <item name="android:windowBackground">@color/ground</item>
         <item name="android:statusBarColor">@color/ground</item>
         <item name="android:windowLightStatusBar">@bool/dark_bar_icons</item>

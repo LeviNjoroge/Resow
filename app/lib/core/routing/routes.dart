@@ -13,6 +13,10 @@ abstract final class Routes {
   static const search = '/people/search';
   static const withFriends = '/with-friends';
   static const pasteLink = '/paste';
+
+  /// Opens the shared link that has just arrived. The link itself never goes
+  /// into an address, where a browser would remember it.
+  static const openShared = '/s/open';
   static const plan = '/plan';
   static const summary = '/more/summary';
   static const reminders = '/more/reminders';

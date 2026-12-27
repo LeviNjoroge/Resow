@@ -34,6 +34,7 @@ import '../../features/sharing/share_page.dart';
 import '../../features/sharing/take_back_page.dart';
 import '../../features/sharing/with_friends_page.dart';
 import '../../features/web_app/install_page.dart';
+import '../../features/welcome/nudges.dart';
 import '../../features/welcome/welcome_page.dart';
 import '../../features/log_visit/log_visit_page.dart';
 import '../../features/today/today_page.dart';
@@ -126,15 +127,21 @@ final _pages = <(String, Widget Function(GoRouterState))>[
       : (latitude: latitude, longitude: longitude);
 }
 
-GoRouter createRouter({String initialLocation = Routes.today}) {
+GoRouter createRouter({
+  String initialLocation = Routes.today,
+
+  /// Sends an address somewhere else, or returns null.
+  String? Function(Uri address)? redirect,
+}) {
   // In a browser, Back then closes Log visit instead of leaving the app.
   GoRouter.optionURLReflectsImperativeAPIs = true;
   return GoRouter(
     initialLocation: initialLocation,
+    redirect: (_, state) => redirect?.call(state.uri),
     onException: (_, _, router) => router.go(Routes.today),
     routes: [
       StatefulShellRoute.indexedStack(
-        builder: (context, state, shell) => _Shell(shell),
+        builder: (context, state, shell) => Nudges(child: _Shell(shell)),
         branches: [
           for (final (path, _, page) in _tabs)
             StatefulShellBranch(

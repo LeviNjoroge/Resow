@@ -12,6 +12,7 @@ import 'database/database.dart';
 import 'database/tables.dart';
 import 'models.dart';
 import 'people_repository.dart';
+import 'safety.dart';
 
 part 'records/backup.dart';
 part 'records/people.dart';

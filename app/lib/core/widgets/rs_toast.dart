@@ -11,10 +11,18 @@ enum ToastPlace { tabs, page }
 
 @immutable
 class Toast {
-  const Toast(this.text, {this.place = ToastPlace.tabs, this.onUndo});
+  const Toast(
+    this.text, {
+    this.place = ToastPlace.tabs,
+    this.action = 'Undo',
+    this.onUndo,
+  });
 
   final String text;
   final ToastPlace place;
+
+  /// The word that does [onUndo].
+  final String action;
   final VoidCallback? onUndo;
 }
 
@@ -100,7 +108,7 @@ class RsToast extends ConsumerWidget {
                 RsText(toast.text, tone: Tone.ground),
                 if (toast.onUndo != null)
                   RsWordButton(
-                    'Undo',
+                    toast.action,
                     tone: Tone.ground,
                     underline: true,
                     onTap: () {

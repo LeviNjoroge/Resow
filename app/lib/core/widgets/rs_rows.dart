@@ -85,7 +85,9 @@ class RsChoiceRow extends StatelessWidget {
 
   final String label;
   final bool chosen;
-  final VoidCallback onTap;
+
+  /// Null for a choice that cannot be changed.
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) => RsTap(

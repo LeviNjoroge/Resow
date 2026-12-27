@@ -5,6 +5,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:resow/app.dart';
 import 'package:resow/core/data/memory_records.dart';
@@ -62,6 +63,7 @@ Future<void> pumpApp(
   String at = '/',
   DateTime Function() now = testNow,
   bool settle = true,
+  List<Override> overrides = const [],
 }) async {
   final repository = records ?? MemoryRecords.sample(now: now);
   await tester.pumpWidget(
@@ -74,6 +76,7 @@ Future<void> pumpApp(
         appearanceStoreProvider.overrideWithValue(
           MemoryAppearanceStore(Appearance(font: font, mode: mode)),
         ),
+        ...overrides,
       ],
       child: ResowApp(initialLocation: at),
     ),
@@ -106,6 +109,7 @@ Future<void> pumpPart(
 /// pieces of text touch. Overflow itself already fails a widget test.
 void expectTextFits(WidgetTester tester, {required String reason}) {
   final width = tester.view.physicalSize.width;
+  // A link inside a sentence belongs to it, so it may touch it.
   final placed = <(String, Rect)>[];
   for (final element in find.byType(RichText).evaluate()) {
     final paragraph = element.renderObject! as RenderParagraph;
@@ -126,7 +130,7 @@ void expectTextFits(WidgetTester tester, {required String reason}) {
       closeTo(paragraph.size.width, 0.5),
       reason: '$reason: "$text" was shrunk',
     );
-    for (final word in RegExp(r'[^\s\u00A0]+').allMatches(text)) {
+    for (final word in RegExp(r'[^\s\u00A0\u2060\uFFFC]+').allMatches(text)) {
       final tops = paragraph
           .getBoxesForSelection(
             TextSelection(baseOffset: word.start, extentOffset: word.end),
@@ -136,7 +140,9 @@ void expectTextFits(WidgetTester tester, {required String reason}) {
           .toSet();
       expect(tops, hasLength(1), reason: '$reason: "${word[0]}" is split');
     }
-    placed.add((text, rect));
+    if (element.findAncestorWidgetOfExactType<RichText>() == null) {
+      placed.add((text, rect));
+    }
   }
   for (var i = 0; i < placed.length; i++) {
     for (var j = i + 1; j < placed.length; j++) {

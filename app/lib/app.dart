@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -11,6 +13,10 @@ import 'core/theme/look.dart';
 import 'core/theme/palette.dart';
 import 'core/theme/palettes.g.dart';
 import 'core/theme/type.dart';
+import 'features/lock/lock_gate.dart';
+import 'features/sharing/arrivals.dart';
+import 'features/web_app/web_host.dart';
+import 'features/welcome/first_run.dart';
 
 class ResowApp extends ConsumerStatefulWidget {
   const ResowApp({super.key, this.initialLocation = Routes.today});
@@ -24,10 +30,34 @@ class ResowApp extends ConsumerStatefulWidget {
 class _ResowAppState extends ConsumerState<ResowApp> {
   late final GoRouter _router = createRouter(
     initialLocation: widget.initialLocation,
+    redirect: _redirect,
   );
+  late final StreamSubscription<Uri> _links;
+
+  @override
+  void initState() {
+    super.initState();
+    final arrivals = ref.read(arrivalsProvider);
+    if (ref.read(webHostProvider).takeLink() case final link?) {
+      arrivals.put(link);
+    }
+    _links = ref.read(incomingLinksProvider).listen((link) {
+      arrivals.put(link.toString());
+      _router.push(Routes.openShared);
+    });
+  }
+
+  String? _redirect(Uri address) =>
+      ref.read(arrivalsProvider).redirect(address) ??
+      firstStop(
+        ref.read(firstRunProvider),
+        ref.read(webHostProvider),
+        address.path,
+      );
 
   @override
   void dispose() {
+    _links.cancel();
     _router.dispose();
     super.dispose();
   }
@@ -65,7 +95,10 @@ class _ResowAppState extends ConsumerState<ResowApp> {
           palette: palette,
           font: appearance.font,
           scaler: MediaQuery.textScalerOf(context),
-          child: ColoredBox(color: palette.ground, child: child),
+          child: ColoredBox(
+            color: palette.ground,
+            child: LockGate(child: child!),
+          ),
         ),
       ),
     );
