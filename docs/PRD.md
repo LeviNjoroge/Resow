@@ -68,7 +68,7 @@ Items marked “proposed” fill a gap in the discussion and are open to change.
 | P4 | Log a visit with what was discussed, what to cover next and the next visit time | It takes one screen, and every field can be skipped |
 | P5 | Save sits at the bottom of the visit screen. Delete appears under it when editing a saved visit | Delete needs a long press, then a confirmation |
 | P6 | A menu on each person holds Do not call, Do not return, Hand over and Share this visit | Each action can be undone from the same menu, except a share already collected and notes removed by Do not call |
-| P7 | Log “Not at home” in one tap | Day and time are saved, and after three misses at similar times the app suggests another time (proposed) |
+| P7 | Log “Not at home” with one tap and a confirmation | Nothing is saved until it is confirmed. Day and time are saved, and after three misses at similar times the app suggests another time (proposed) |
 | P8 | Hold a button to record a voice note | The recording stays on the phone, attached to that visit |
 
 **Do not call** means the householder asked not to be visited. **Do not return** means the publisher has decided to stop. Both turn off reminders. Do not call keeps the pin and strips everything else after confirmation (proposed), so nobody returns by mistake.

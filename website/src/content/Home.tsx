@@ -46,7 +46,7 @@ export function Home() {
               <h2>Say goodbye first. Write it down after.</h2>
               <p>
                 What you talked about, what to cover next time, and when you’ll return. It’s one screen, and you can skip any part.
-                If nobody was home, <mark>one tap</mark> keeps the day and time.
+                If nobody was home, it <mark>keeps the day and time</mark>.
               </p>
               <Screen name="log-visit" />
             </section>
