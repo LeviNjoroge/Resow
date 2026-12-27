@@ -1,0 +1,14 @@
+// Cloudflare reads this when it runs `npx wrangler deploy`. Without it, Cloudflare guesses and changes the build.
+{
+  "name": "resow",
+  "compatibility_date": "2026-12-01",
+  "build": { "command": "npm run build" },
+  // Files only: there is no code to run, so nothing here can log a visit.
+  "assets": {
+    "directory": "./dist",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page"
+  },
+  "observability": { "enabled": false },
+  "send_metrics": false
+}

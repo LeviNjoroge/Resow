@@ -89,8 +89,6 @@ You also have the right to limit or object to how we use your information, and t
 
 We rely on these legal grounds: carrying out what you asked for (sharing), your consent (web reminders and device permissions), and our legitimate interest (keeping the service safe). Sharing notes that show someone's beliefs needs that person's clear consent, which is why Resow asks you to confirm it.
 
-Our representatives are [EU REPRESENTATIVE] in the EU and [UK REPRESENTATIVE] in the UK. You can contact them instead of us.
-
 ## If someone saved your details in Resow
 
 Please read [this page](if-someone-saved-your-details.md).

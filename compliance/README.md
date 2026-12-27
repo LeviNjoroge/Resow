@@ -7,7 +7,7 @@ These are working drafts, not legal advice. A Kenyan advocate who handles data p
 | Blank | Where it appears |
 | --- | --- |
 | [PRIVACY EMAIL] | All public pages, Play listing. Use an address you will read for years |
-| [EU REPRESENTATIVE], [UK REPRESENTATIVE] | Privacy policy. Remove that paragraph until Europe opens |
+| EU and UK representatives | Taken out of the privacy policy until Europe opens. Before then, add back: "Our representatives are … in the EU and … in the UK. You can contact them instead of us." |
 | [EFFECTIVE DATE] | The day the pages go live |
 | [MAP PROVIDER], [MAP PROVIDER'S REQUIRED CREDIT] | Privacy policy, data register, notices, Play answers |
 

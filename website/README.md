@@ -66,13 +66,18 @@ To deal with a message, change its `status` to `handled`. The next hourly clean-
 
 | Host | Uses | Tried so far |
 | --- | --- | --- |
-| Cloudflare Pages (recommended) | `dist/_headers` and `dist/_redirects` | In Cloudflare's local server, `wrangler pages dev` |
+| Cloudflare Workers (recommended) | `wrangler.jsonc`, `dist/_headers` and `dist/_redirects` | In Cloudflare's local server, `wrangler dev` |
+| Cloudflare Pages | `dist/_headers` and `dist/_redirects` | In Cloudflare's local server, `wrangler pages dev` |
 | Vercel | `vercel.json`, then `.vercel/output`, made by the build | The routes pass Vercel's validator. Never deployed |
 | Your own server | `hosting/nginx.conf` | No |
 
 Cloudflare is recommended because lensor.tech already uses its DNS. Vercel's free plan is only for personal or non-commercial use, may use what you upload to train AI unless you opt out, and keeps the address of each request, shared links included, in its logs for an hour. (Read on 27 December 2026.)
 
-**Cloudflare Pages settings:** production branch: the one to publish. Root directory `website`, build command `npm run build`, output directory `dist`, no framework preset. Then add the custom domain `resow.lensor.tech`. Cloudflare hides email addresses behind a script, which this site does not allow, so the build marks each email link to be left alone.
+**Cloudflare Workers settings:** name `resow`, production branch: the one to publish, root directory `website`, build command empty, deploy command `npx wrangler deploy`. `wrangler.jsonc` does the rest, and builds the site first. Keep that file: without it, Cloudflare guesses, adds its own Astro adapter, and the build fails.
+
+**Cloudflare Pages settings:** the same branch and root directory, build command `npm run build`, output directory `dist`, no framework preset.
+
+Then add the custom domain `resow.lensor.tech`. Cloudflare hides email addresses behind a script, which this site does not allow, so the build marks each email link to be left alone.
 
 **Vercel settings:** root directory `website`, and keep "Include source files outside of the Root Directory" on, because the build reads `legal/`, `brand/` and `design-system/`. The rest is in `vercel.json`.
 
