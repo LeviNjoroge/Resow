@@ -125,16 +125,18 @@ List<Reminder> wantedReminders({
   'Log it while it is fresh.',
 );
 
-/// "Mary" for "Mary Wanjiru", but all of "Mama Njeri at the fruit stall" and
-/// "Blue gate", where one word would say little.
+/// "Mary" for "Mary Wanjiru" and for "Mary, green door", but all of "Mama Njeri
+/// at the fruit stall" and "Blue gate", where one word would say little.
 String shortName(String name) {
-  final words = name.trim().split(RegExp(r'\s+'));
-  final isName = RegExp(r"^\p{Lu}[\p{L}'’-]+$", unicode: true);
-  return words.length <= 3 &&
-          words.every(isName.hasMatch) &&
-          !_titles.contains(words.first)
-      ? words.first
-      : name.trim();
+  final start = name.split(',').first.trim();
+  final words = start.split(RegExp(r'\s+'));
+  final isName = RegExp(r"^\p{Lu}[\p{L}'’-]*$", unicode: true);
+  final whole =
+      words.length > 3 ||
+      !words.every(isName.hasMatch) ||
+      _titles.contains(words.first);
+  if (!whole) return words.first;
+  return start.isEmpty ? name.trim() : start;
 }
 
 const _titles = {

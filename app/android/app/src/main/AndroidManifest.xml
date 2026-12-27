@@ -1,4 +1,14 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <!-- The map picture. Nothing is fetched until a map is chosen: see
+         docs/decisions/0007-map.md. -->
+    <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- Saving a pin and showing where the reader is, while the app is open.
+         Never add ACCESS_BACKGROUND_LOCATION. -->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
+    <!-- Tablets without GPS can still install the app. -->
+    <uses-feature android:name="android.hardware.location.gps" android:required="false"/>
     <application
         android:label="${appLabel}"
         android:name="${applicationName}"
@@ -31,6 +41,12 @@
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity>
+        <!-- The location plugin needs this service to exist, but Resow never
+             follows anyone in the background, so it may not run as one that
+             does. Removing the service itself stops positions altogether. -->
+        <service
+            android:name="com.baseflow.geolocator.GeolocatorLocationService"
+            tools:remove="android:foregroundServiceType" />
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
         <meta-data

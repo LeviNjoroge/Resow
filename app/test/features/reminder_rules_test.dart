@@ -228,8 +228,8 @@ void main() {
       ("Seán O'Brien", 'Seán'),
       ('Mama Njeri', 'Mama Njeri'),
       ('Mama Njeri at the fruit stall', 'Mama Njeri at the fruit stall'),
-      ('Blue gate, past the kiosk', 'Blue gate, past the kiosk'),
-      ('Mary, green door', 'Mary, green door'),
+      ('Blue gate, past the kiosk', 'Blue gate'),
+      ('Mary, green door', 'Mary'),
     ]) {
       expect(shortName(name), short);
     }
