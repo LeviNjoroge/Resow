@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'core/reminders/reminders.dart';
 import 'core/routing/router.dart';
 import 'core/routing/routes.dart';
 import 'core/theme/appearance.dart';
@@ -25,6 +28,22 @@ class _ResowAppState extends ConsumerState<ResowApp> {
   late final GoRouter _router = createRouter(
     initialLocation: widget.initialLocation,
   );
+
+  @override
+  void initState() {
+    super.initState();
+    // Both work for as long as the app is open, whatever screen shows.
+    ref
+      ..listenManual(reminderKeeperProvider, (_, _) {})
+      ..listenManual(tappedReminderProvider, (_, next) {
+        if (next.value case final route?) _open(route);
+      });
+  }
+
+  void _open(String route) {
+    if (route == Routes.today) return _router.go(route);
+    if (_router.state.uri.path != route) unawaited(_router.push(route));
+  }
 
   @override
   void dispose() {

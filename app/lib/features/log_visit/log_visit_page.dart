@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/data/models.dart';
 import '../../core/data/records_repository.dart';
+import '../../core/reminders/reminder_ask.dart';
 import '../../core/routing/routes.dart';
 import '../../core/routing/transitions.dart';
 import '../../core/theme/icons.g.dart';
@@ -234,7 +235,10 @@ class _FormState extends ConsumerState<_Form> {
             ? const Toast('Saved')
             : _notAtHome(toasts, GoRouter.of(context), records, visitId, id),
       );
+      final router = GoRouter.of(context);
+      final container = ProviderScope.containerOf(context, listen: false);
       leave(context);
+      if (met && !_decideLater) unawaited(offerReminders(router, container));
     } on Object catch (error) {
       _saving = false;
       _outcome = VisitOutcome.met;

@@ -5,7 +5,9 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:resow/app.dart';
 import 'package:resow/core/data/memory_records.dart';
 import 'package:resow/core/data/records_repository.dart';
@@ -62,6 +64,7 @@ Future<void> pumpApp(
   String at = '/',
   DateTime Function() now = testNow,
   bool settle = true,
+  List<Override> overrides = const [],
 }) async {
   final repository = records ?? MemoryRecords.sample(now: now);
   await tester.pumpWidget(
@@ -74,6 +77,7 @@ Future<void> pumpApp(
         appearanceStoreProvider.overrideWithValue(
           MemoryAppearanceStore(Appearance(font: font, mode: mode)),
         ),
+        ...overrides,
       ],
       child: ResowApp(initialLocation: at),
     ),
@@ -164,3 +168,7 @@ Future<void> expectReachable(WidgetTester tester) async {
   await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
   await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
 }
+
+/// Opens [route] as a link would, on top of nothing.
+void goTo(WidgetTester tester, String route) =>
+    GoRouter.of(tester.element(find.byType(RichText).first)).go(route);

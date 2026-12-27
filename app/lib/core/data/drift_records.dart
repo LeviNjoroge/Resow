@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:drift/drift.dart';
-import 'package:flutter/foundation.dart' show mapEquals;
+import 'package:flutter/foundation.dart' show Uint8List, mapEquals;
 import 'package:uuid/data.dart';
 import 'package:uuid/rng.dart';
 import 'package:uuid/uuid.dart';
@@ -12,6 +12,7 @@ import 'database/database.dart';
 import 'database/tables.dart';
 import 'models.dart';
 import 'people_repository.dart';
+import 'plans.dart';
 
 part 'records/backup.dart';
 part 'records/people.dart';
