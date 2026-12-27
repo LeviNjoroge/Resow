@@ -41,9 +41,10 @@
     addEventListener('appinstalled', () => { resow.install = null; });
     // A shared link holds the key to what it carries, so it must not stay in
     // the address or the history.
-    if (/^#\/s\/[^/]*#/.test(location.hash)) {
-      resow.link = location.href;
-      history.replaceState(null, '', '#/s/open');
+    const shared = location.href.match(/\/s\/([^/#?]+)\/?(#.*)?$/);
+    if (shared && shared[1] !== 'open') {
+      resow.link = 'https://resow.lensor.tech/s/' + shared[1] + (shared[2] ?? '');
+      history.replaceState(null, '', new URL('#/s/open', document.baseURI));
     }
   </script>
 

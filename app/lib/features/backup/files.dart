@@ -31,13 +31,15 @@ class DeviceFiles implements Files {
   bool get canSend => !kIsWeb;
 
   @override
-  Future<bool> save(String name, Uint8List bytes) async =>
-      await FilePicker.saveFile(
-        fileName: name,
-        bytes: bytes,
-        mimeType: _kind,
-      ) !=
-      null;
+  Future<bool> save(String name, Uint8List bytes) async {
+    final place = await FilePicker.saveFile(
+      fileName: name,
+      bytes: bytes,
+      mimeType: _kind,
+    );
+    // A browser never says where it put a download.
+    return kIsWeb || place != null;
+  }
 
   @override
   Future<bool> send(String name, Uint8List bytes) async {
