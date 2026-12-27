@@ -16,7 +16,9 @@ const dist = path.resolve(root, process.env.RESOW_DIST ?? 'dist');
 const styles = new Set();
 let all = '';
 for (const f of (await readdir(dist, { recursive: true })).filter((x) => x.endsWith('.html'))) {
-  const html = await readFile(path.join(dist, f), 'utf8');
+  // Cloudflare hides email addresses behind a script, and no script runs here. This comment tells it to leave them alone.
+  const html = (await readFile(path.join(dist, f), 'utf8')).replace(/<a [^>]*href="mailto:[^>]*>.*?<\/a>/gs, '<!--email_off-->$&<!--/email_off-->');
+  await writeFile(path.join(dist, f), html);
   all += html;
   for (const [, css] of html.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g))
     styles.add(`'sha256-${createHash('sha256').update(css).digest('base64')}'`);
