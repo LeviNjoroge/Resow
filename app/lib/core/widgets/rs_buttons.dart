@@ -101,10 +101,14 @@ class RsTool extends StatelessWidget {
     super.key,
     required this.name,
     required this.onTap,
+    this.tone = Tone.ink,
   });
 
   final Glyph glyph;
   final String name;
+
+  /// [Tone.accent] for the screen's main tool.
+  final Tone tone;
   final VoidCallback? onTap;
 
   @override
@@ -113,6 +117,6 @@ class RsTool extends StatelessWidget {
     label: name,
     radius: _round,
     align: Alignment.center,
-    child: RsIcon(glyph),
+    child: RsIcon(glyph, tone: tone),
   );
 }
