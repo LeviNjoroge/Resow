@@ -58,6 +58,8 @@ flutter:
   uses-material-design: false
   assets:
     - assets/licences/
+    # Copies of ../legal, word for word. A test keeps them the same.
+    - assets/legal/
     # Loaded only when the reader chooses them, so the first visit on the web
     # does not download fonts that nobody asked for. See core/theme/type.dart.
     - assets/fonts/Nunito.ttf

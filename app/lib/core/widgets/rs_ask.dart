@@ -11,7 +11,9 @@ Future<bool> askFirst(
   required String title,
   String? body,
   required String yes,
-  String no = 'Cancel',
+
+  /// Null when there is nothing to refuse.
+  String? no = 'Cancel',
 
   /// For what cannot be undone. The answer is then a word in the warning
   /// colour, never a filled button.
@@ -35,8 +37,10 @@ Future<bool> askFirst(
               )
             else
               RsButton(yes, onTap: () => Navigator.of(context).pop(true)),
-            const SizedBox(height: Space.s4),
-            RsWordButton(no, onTap: () => Navigator.of(context).pop(false)),
+            if (no != null) ...[
+              const SizedBox(height: Space.s4),
+              RsWordButton(no, onTap: () => Navigator.of(context).pop(false)),
+            ],
           ],
         ),
       ),

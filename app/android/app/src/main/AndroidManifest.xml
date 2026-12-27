@@ -2,8 +2,8 @@
     xmlns:tools="http://schemas.android.com/tools">
     <!-- For voice notes. Asked for the first time one is recorded. -->
     <uses-permission android:name="android.permission.RECORD_AUDIO"/>
-    <!-- The map picture. Nothing is fetched until a map is chosen: see
-         docs/decisions/0007-map.md. -->
+    <!-- The map picture, once a map is chosen, and the locked package of a
+         person someone chose to share. -->
     <uses-permission android:name="android.permission.INTERNET"/>
     <!-- Saving a pin and showing where the reader is, while the app is open.
          Never add ACCESS_BACKGROUND_LOCATION. -->
@@ -16,6 +16,8 @@
     <uses-feature android:name="android.hardware.location" android:required="false"/>
     <uses-feature android:name="android.hardware.location.gps" android:required="false"/>
     <uses-feature android:name="android.hardware.microphone" android:required="false"/>
+    <!-- For the app lock. Asks nothing of the reader when installing. -->
+    <uses-permission android:name="android.permission.USE_BIOMETRIC"/>
     <application
         android:label="${appLabel}"
         android:name="${applicationName}"
@@ -47,6 +49,20 @@
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
+            <!-- Shared links. They open here once the website carries the app's
+                 signing details in /.well-known/assetlinks.json. -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="https" android:host="resow.lensor.tech" android:pathPrefix="/s/"/>
+            </intent-filter>
+            <!-- app_links reads the links, so that the key in them never
+                 becomes an address inside the app. -->
+            <meta-data
+              android:name="flutter_deeplinking_enabled"
+              android:value="false"
+              />
         </activity>
         <!-- Shows a reminder at its time, and sets them again after a restart or
              an update of the app. -->

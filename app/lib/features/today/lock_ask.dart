@@ -7,7 +7,12 @@ import 'package:go_router/go_router.dart';
 import '../../core/data/drift_records.dart';
 import '../../core/routing/routes.dart';
 import '../../core/widgets/rs_ask.dart';
+import '../lock/app_lock.dart';
+import '../lock/lock_record.dart';
+import '../more/more_page.dart';
 import '../records.dart';
+import '../web_app/web_host.dart';
+import '../welcome/nudges.dart';
 
 /// How many people make a lock worth asking about.
 const _enough = 5;
@@ -37,7 +42,19 @@ class _LockAskState extends ConsumerState<LockAsk> {
   Future<void> _ask() async {
     if (_done || !mounted || !TickerMode.valuesOf(context).enabled) return;
     if (_isCovered()) return;
-    _done = true;
+    // A backup matters more, so that question goes first.
+    final question = ref.read(oneQuestionProvider);
+    final safety = ref.read(safetyProvider).value;
+    if (question.asked || safety == null) return;
+    if (ref.read(nudgesOnProvider) &&
+        backupIsDue(
+          safety,
+          web: ref.read(webHostProvider).isWeb,
+          now: ref.read(clockProvider)(),
+        )) {
+      return;
+    }
+    _done = question.asked = true;
     final records = await ref.read(localRecordsProvider.future);
     try {
       // First, so that it is never asked twice.
@@ -69,7 +86,11 @@ class _LockAskState extends ConsumerState<LockAsk> {
 
   @override
   Widget build(BuildContext context) {
-    final due = ref.watch(_dueProvider).value ?? false;
+    final due =
+        ref.watch(appLockProvider).kind == LockKind.off &&
+        (ref.watch(_dueProvider).value ?? false);
+    // Looks again once it is known whether a backup is due.
+    ref.watch(safetyProvider);
     if (due && !_done && TickerMode.valuesOf(context).enabled) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _ask());
     }

@@ -1,11 +1,13 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:drift/drift.dart';
-import 'package:flutter/foundation.dart' show Uint8List, mapEquals;
+import 'package:flutter/foundation.dart' show Uint8List, mapEquals, setEquals;
 import 'package:uuid/data.dart';
 import 'package:uuid/rng.dart';
 import 'package:uuid/uuid.dart';
 
+import 'backup.dart';
 import 'data_errors.dart';
 import 'database/converters.dart';
 import 'database/database.dart';
@@ -14,6 +16,8 @@ import 'models.dart';
 import 'people_repository.dart';
 import 'person_records.dart';
 import 'plans.dart';
+import 'safety.dart';
+import 'sharing.dart';
 
 part 'records/backup.dart';
 part 'records/people.dart';
@@ -233,6 +237,7 @@ WHERE p.id = ?1''',
               outcome: visit.outcome,
               discussed: Value(_text(visit.discussed)),
               nextTopic: Value(_text(visit.nextTopic)),
+              coverId: Value((await _covering(personId))?.id),
               createdAt: at,
               updatedAt: at,
             ),

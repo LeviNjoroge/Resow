@@ -171,3 +171,11 @@ TextStyle resolveType(FontChoice font, TextRole role, TextScaler scaler) {
         : null,
   );
 }
+
+/// The files in assets/licences for the fonts above, by the font's name.
+const fontLicences = {
+  'Atkinson Hyperlegible Next': 'AtkinsonHyperlegibleNext-OFL',
+  'Inter': 'Inter-OFL',
+  'Nunito': 'Nunito-OFL',
+  'Source Serif 4': 'SourceSerif4-OFL',
+};
