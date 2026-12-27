@@ -1,0 +1,233 @@
+// Checks the built site. `npm run check` builds and checks it twice: as it is, then with the release links and
+// the feedback form switched on (RESOW_CHECK=open), in a scratch folder.
+// `npm run check:launch` also fails while any blank is left in the legal pages.
+import { createHash } from 'node:crypto';
+import { existsSync } from 'node:fs';
+import { readdir, readFile } from 'node:fs/promises';
+import path from 'node:path';
+import { brotliCompressSync } from 'node:zlib';
+import { parse } from 'node-html-parser';
+import sharp from 'sharp';
+import { pages } from '../src/lib/pages.mjs';
+import { feedback, release, site } from '../src/site.config.mjs';
+import { start } from './serve.mjs';
+
+const root = path.resolve(import.meta.dirname, '..');
+const dist = path.resolve(root, process.env.RESOW_DIST ?? 'dist');
+const open = process.env.RESOW_CHECK === 'open';
+const launch = process.argv.includes('--launch');
+const problems = [];
+let count = 0;
+const ok = (good, where, what) => { count++; if (!good) problems.push(`${where}: ${what}`); };
+const squash = (s) => s.replace(/\s+/g, ' ').trim();
+
+const files = (await readdir(dist, { recursive: true })).filter((f) => f.endsWith('.html'));
+const addressOf = (f) => (f === 'index.html' ? '/' : '/' + f.replace('.html', ''));
+const docs = new Map();
+for (const f of files) {
+  const raw = await readFile(path.join(dist, f), 'utf8');
+  docs.set(addressOf(f), { raw, doc: parse(raw, { comment: true }) });
+}
+const hidden = ['/404', '/s', '/feedback/thanks', '/feedback/check', '/feedback/not-sent'];
+ok(docs.size === pages.length + hidden.length, 'site', `${docs.size} pages built, ${pages.length + hidden.length} expected`);
+
+const seen = { title: new Map(), description: new Map() };
+for (const [url, { raw, doc }] of docs) {
+  const p = pages.find((x) => x.path === url);
+  const metas = (k, v) => doc.querySelectorAll(`meta[${k}="${v}"]`).map((m) => m.getAttribute('content'));
+  const one = (k, v) => { const m = metas(k, v); ok(m.length === 1 && m[0], url, `needs exactly one ${v}`); return m[0] ?? ''; };
+
+  // On every page, hidden or not.
+  const titles = doc.querySelectorAll('head > title');
+  const title = titles[0]?.text ?? '';
+  const description = one('name', 'description');
+  ok(titles.length === 1 && title, url, 'needs exactly one title');
+  ok(doc.querySelectorAll('h1').length === 1, url, 'needs exactly one h1');
+  ok(doc.querySelector('html').getAttribute('lang') === 'en', url, 'language missing');
+  ok(!/<script(?! type="application\/ld\+json")/i.test(raw) && !/ on\w+="/i.test(raw), url, 'contains a script');
+  ok(!/<(iframe|object|embed)\b/i.test(raw), url, 'contains an iframe or embed');
+  ok(/<(form|input|textarea|button)\b/i.test(raw) === (url === '/feedback' && Boolean(feedback.endpoint)), url, 'a form is only for /feedback, and only once it has an address');
+  ok(!/ style="/.test(raw), url, 'inline style attribute, which the security policy blocks');
+  ok(/It is not affiliated with or endorsed by the Watch Tower Bible and Tract Society of Pennsylvania/.test(squash(doc.text)), url, 'unofficial notice missing');
+  ok(!/\bJW\b/.test(title + (doc.querySelector('h1')?.text ?? '') + url), url, '"JW" in a title, heading or address');
+  for (const w of doc.text.match(/Jehovah.{0,12}/g) ?? []) ok(/^Jehovah['’]s Witness/.test(w), url, `spelling: "${w}"`);
+  ok(!/!/.test(doc.querySelector('main').text), url, 'exclamation mark');
+
+  const levels = doc.querySelectorAll('h1,h2,h3,h4').map((h) => +h.tagName[1]);
+  ok(levels.every((l, i) => i === 0 || l <= levels[i - 1] + 1), url, 'a heading level is skipped');
+  const ids = doc.querySelectorAll('[id]').map((e) => e.id);
+  ok(new Set(ids).size === ids.length, url, 'the same id twice');
+
+  for (const img of doc.querySelectorAll('img')) {
+    ok((img.getAttribute('alt') ?? '').length > 20, url, 'an image needs useful alt text');
+    ok(img.getAttribute('width') && img.getAttribute('height'), url, 'an image needs width and height');
+  }
+
+  // Nothing is fetched from anywhere else, and everything fetched exists.
+  const fetched = [
+    ...doc.querySelectorAll('img[src],source[src]').map((e) => e.getAttribute('src')),
+    ...doc.querySelectorAll('img[srcset],source[srcset]').flatMap((e) => e.getAttribute('srcset').split(',').map((s) => s.trim().split(' ')[0])),
+    ...doc.querySelectorAll('link').filter((l) => l.getAttribute('rel') !== 'canonical').map((e) => e.getAttribute('href')),
+    ...[...raw.matchAll(/url\((['"]?)([^'")]+)\1\)/g)].map((m) => m[2]),
+  ];
+  for (const f of fetched) ok(/^\/(?!\/)/.test(f) && existsSync(path.join(dist, f)), url, `fetches ${f}`);
+
+  for (const a of doc.querySelectorAll('a')) {
+    const href = a.getAttribute('href') ?? '';
+    ok(squash(a.text) || a.getAttribute('aria-label'), url, `link with no words: ${href}`);
+    if (/^https:\/\//.test(href)) continue;
+    const [to, anchor] = href.split('#');
+    const target = to === '' ? url : to;
+    ok(docs.has(target) && !hidden.includes(target) || target === url, url, `broken link ${href}`);
+    if (anchor && docs.has(target)) ok(docs.get(target).doc.querySelector(`[id="${anchor}"]`), url, `broken anchor ${href}`);
+  }
+
+  if (hidden.includes(url)) {
+    ok(one('name', 'robots') === 'noindex, nofollow', url, 'must be noindex, nofollow');
+    ok(!doc.querySelector('link[rel=canonical]'), url, 'a hidden page has no canonical');
+    continue;
+  }
+
+  // On the pages people search for.
+  ok(p, url, 'is not in src/lib/pages.mjs');
+  if (!p) continue;
+  ok(title.length <= 60, url, `title is ${title.length} characters`);
+  ok(description.length >= 70 && description.length <= 165, url, `description is ${description.length} characters`);
+  for (const [k, v] of [['title', title], ['description', description]]) {
+    ok(!seen[k].has(v), url, `same ${k} as ${seen[k].get(v)}`);
+    seen[k].set(v, url);
+  }
+  ok(!metas('name', 'robots').length, url, 'must not carry a robots tag');
+  const canonical = doc.querySelectorAll('link[rel=canonical]').map((l) => l.getAttribute('href'));
+  ok(canonical.length === 1 && canonical[0] === site.url + url, url, `canonical is ${canonical}`);
+  ok(one('property', 'og:url') === site.url + url, url, 'og:url differs from the canonical');
+  ok(one('property', 'og:title') === title && one('name', 'twitter:title') === title, url, 'share title differs');
+  ok(one('property', 'og:description') === description && one('name', 'twitter:description') === description, url, 'share description differs');
+  one('property', 'og:type');
+  ok(one('name', 'twitter:card') === 'summary_large_image', url, 'twitter card');
+  const image = one('property', 'og:image');
+  ok(image === one('name', 'twitter:image') && image.startsWith(site.url + '/'), url, 'preview image address');
+  const file = path.join(dist, image.replace(site.url, ''));
+  ok(existsSync(file), url, 'preview image missing');
+  if (existsSync(file)) {
+    const m = await sharp(file).metadata();
+    ok(m.width === 1200 && m.height === 630, url, `preview image is ${m.width}x${m.height}`);
+  }
+  if (p.kind !== 'home') ok(doc.querySelector(`time[datetime="${p.updated}"]`), url, 'last-updated date missing');
+  ok(p.kind === 'legal' || /Resow/.test(description + doc.querySelector('main').text), url, 'never mentions Resow');
+
+  const blocks = doc.querySelectorAll('script[type="application/ld+json"]');
+  ok(blocks.length === 1, url, 'needs one block of structured data');
+  try {
+    const data = JSON.parse(blocks[0].text);
+    ok(data['@context'] === 'https://schema.org', url, 'structured data context');
+    const types = data['@graph'].map((n) => n['@type']);
+    const want = { home: ['WebSite', 'MobileApplication'], guide: ['BreadcrumbList', 'Article'], page: ['BreadcrumbList'], legal: ['BreadcrumbList'] }[p.kind];
+    ok(want.every((t) => types.includes(t)), url, `structured data has ${types}`);
+    ok(!/aggregateRating|"Review"|FAQPage/.test(blocks[0].text), url, 'claims a rating, a review or a FAQ');
+    if (url === '/web-app') ok(types.includes('WebApplication'), url, 'structured data for the web app missing');
+    const apps = data['@graph'].filter((n) => /Application$/.test(n['@type']));
+    ok(apps.every((n) => Boolean(n.creativeWorkStatus) === !release.android), url, 'structured data must say whether the app is out');
+    const article = data['@graph'].find((n) => n['@type'] === 'Article');
+    if (article) ok(article.dateModified === p.updated && article.headline === squash(doc.querySelector('h1').text), url, 'Article does not match the page');
+  } catch (e) { ok(false, url, `structured data does not parse: ${e.message}`); }
+
+  if (p.kind === 'legal') {
+    // The words of the source, with only the Markdown signs removed, must equal the words on the page.
+    const source = await readFile(path.join(root, '../legal', p.file), 'utf8');
+    ok(createHash('sha256').update(source).digest('hex').startsWith(p.hash), url, `legal/${p.file} changed: update its date and hash in src/lib/pages.mjs`);
+    const words = source
+      .replace(/^\|[\s|:-]+\|$/gm, '').replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').replace(/^#+ /gm, '')
+      .replace(/^- /gm, '').replace(/[|*]/g, ' ');
+    const plain = (s) => s.replace(/\s+/g, '');
+    const shown = doc.querySelector('[data-legal]').text;
+    ok(plain(words) === plain(shown), url, `words differ from legal/${p.file}`);
+    const blanks = [...new Set(source.match(/\[[A-Z][A-Z' ]+\]/g) ?? [])];
+    for (const b of blanks) ok(shown.includes(b), url, `blank ${b} is hidden`);
+    if (blanks.length) {
+      console.log(`${launch ? 'BLANK' : 'note '} ${url} still has ${blanks.join(', ')}`);
+      if (launch) ok(false, url, `blanks: ${blanks.join(', ')}`);
+    }
+  }
+}
+
+// What depends on the switches in src/site.config.mjs.
+const text = (u) => squash(docs.get(u).doc.text);
+const links = (u) => docs.get(u).doc.querySelectorAll('main a').map((a) => a.getAttribute('href'));
+for (const [url, { doc }] of docs) {
+  const footer = doc.querySelectorAll('footer a').map((a) => a.getAttribute('href'));
+  ok(footer.includes('/feedback') && footer.includes('/web-app'), url, 'footer needs feedback and the web app');
+}
+ok(links('/help').includes('/feedback') && links('/help').includes('/web-app'), '/help', 'must link to feedback and the web app');
+for (const u of ['/', '/web-app']) {
+  ok(links(u).includes(release.android) === Boolean(release.android) && links(u).includes(release.webApp) === Boolean(release.webApp), u, 'download buttons differ from the switch');
+  ok(/nothing to (download|open) yet/.test(text(u)) === !release.android, u, 'must say plainly whether the app is out');
+}
+ok(![...docs.values()].some(({ raw }) => /play\.google\.com\/store/.test(raw)) || release.android, 'site', 'links to a store before release');
+const formPage = docs.get('/feedback').doc;
+ok(/Feedback opens when Resow is released/.test(text('/feedback')) === !feedback.endpoint, '/feedback', 'must say when feedback opens');
+ok(formPage.querySelector('meta[name=referrer]').getAttribute('content') === (feedback.endpoint ? 'strict-origin' : 'no-referrer'), '/feedback', 'referrer policy');
+if (feedback.endpoint) {
+  const form = formPage.querySelector('form');
+  ok(form.getAttribute('method') === 'post' && form.getAttribute('action') === feedback.endpoint && /^https:/.test(feedback.endpoint), '/feedback', 'form address');
+  const named = form.querySelectorAll('input,textarea,select');
+  ok([...new Set(named.map((e) => e.getAttribute('name')))].join() === 'kind,message,email,website', '/feedback', 'form fields');
+  for (const e of named) ok(e.parentNode.tagName === 'LABEL' || form.querySelector(`label[for="${e.id}"]`), '/feedback', `no label for ${e.getAttribute('name')}`);
+  const m = form.querySelector('textarea');
+  ok(m.hasAttribute('required') && m.getAttribute('maxlength') === '2000', '/feedback', 'message is required, up to 2000');
+  ok(!form.querySelector('[name=email]').hasAttribute('required'), '/feedback', 'the email is optional');
+  ok(/include names, addresses or notes about people you visit/.test(squash(form.text)), '/feedback', 'privacy line missing');
+  const policyText = await readFile(path.join(root, '../legal/privacy-policy.md'), 'utf8');
+  ok(open || /feedback/i.test(policyText), '/feedback', 'the form is on, but the privacy policy does not mention feedback');
+}
+
+// Sitemap and robots.
+const sitemap = await readFile(path.join(dist, 'sitemap.xml'), 'utf8');
+const listed = [...sitemap.matchAll(/<loc>([^<]+)<\/loc><lastmod>([^<]+)<\/lastmod>/g)].map((m) => `${m[1]} ${m[2]}`);
+ok(listed.join() === pages.map((p) => `${site.url}${p.path} ${p.updated}`).join(), 'sitemap', 'differs from the pages');
+const today = new Date(Date.now() + 14 * 36e5).toISOString().slice(0, 10);
+ok(pages.every((p) => p.updated <= today), 'sitemap', 'a date is in the future');
+const robots = await readFile(path.join(dist, 'robots.txt'), 'utf8');
+ok(/^User-agent: \*\nAllow: \/\n\nSitemap: https:\/\/resow\.lensor\.tech\/sitemap\.xml\n$/.test(robots), 'robots.txt', 'differs from the README');
+
+// Headers and the rewrite, as a real request sees them.
+const server = await start(4399, dist);
+const get = (u) => fetch('http://127.0.0.1:4399' + u, { redirect: 'manual' });
+const token = await get('/s/any-token_123');
+const words = await token.text();
+ok(token.status === 200 && /Paste a share link/.test(words), '/s/*', 'does not serve the shared-link page');
+for (const u of ['/s', '/s/any-token_123', '/s/a/b']) {
+  const r = await get(u);
+  ok(r.headers.get('x-robots-tag') === 'noindex, nofollow', u, 'X-Robots-Tag');
+  ok(r.headers.get('referrer-policy') === 'no-referrer', u, 'Referrer-Policy');
+  ok(r.headers.get('cache-control') === 'no-store', u, 'Cache-Control');
+}
+ok(!/Mary|Grace|Daniel|Ruth/.test(words), '/s/*', 'shows a name');
+const front = await get('/');
+const policy = front.headers.get('content-security-policy');
+const allowed = feedback.endpoint ? `'self' ${new URL(feedback.endpoint).origin}` : "'none'";
+ok(policy.includes(`form-action ${allowed};`), '/', 'form-action');
+ok(/default-src 'none'/.test(policy) && !/script-src|unsafe|http/.test(policy.replace(`form-action ${allowed};`, '')), '/', 'security policy');
+for (const u of ['/feedback/thanks', '/feedback/check', '/feedback/not-sent']) {
+  const r = await get(u);
+  ok(r.status === 200 && r.headers.get('x-robots-tag') === 'noindex, nofollow', u, 'must be served, and kept out of search');
+}
+ok(!(await get('/feedback')).headers.get('x-robots-tag'), '/feedback', 'must be allowed in search');
+ok(!front.headers.get('x-robots-tag'), '/', 'must be allowed in search');
+ok((await get('/nobody-here')).status === 404, '/nobody-here', 'should be 404');
+server.close();
+
+const leftovers = (await readdir(path.join(dist, '_astro'))).filter((f) => /\.m?js$/.test(f));
+ok(!leftovers.length, 'site', `JavaScript in the build: ${leftovers}`);
+
+console.log('\nPage                                   HTML, compressed');
+for (const [url, { raw }] of docs) {
+  const kb = brotliCompressSync(raw).length / 1024;
+  ok(kb < 20, url, `HTML is ${kb.toFixed(1)} KB compressed`);
+  console.log(`${url.padEnd(38)} ${kb.toFixed(1)} KB`);
+}
+if (problems.length) {
+  console.error(`\n${problems.length} of ${count} checks failed:\n- ${problems.join('\n- ')}`);
+  process.exit(1);
+}
+console.log(`\nAll ${count} checks passed on ${docs.size} pages${open ? ', with everything switched on' : ''}.`);
