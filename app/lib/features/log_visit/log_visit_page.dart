@@ -4,23 +4,31 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/data/drift_records.dart';
 import '../../core/data/models.dart';
+import '../../core/data/person_records.dart';
 import '../../core/data/records_repository.dart';
+import '../../core/device/voice_recorder.dart';
 import '../../core/routing/routes.dart';
 import '../../core/routing/transitions.dart';
 import '../../core/theme/icons.g.dart';
 import '../../core/theme/look.dart';
+import '../../core/widgets/rs_ask.dart';
 import '../../core/widgets/rs_buttons.dart';
 import '../../core/widgets/rs_note_field.dart';
 import '../../core/widgets/rs_page.dart';
 import '../../core/widgets/rs_rows.dart';
 import '../../core/widgets/rs_switch.dart';
 import '../../core/widgets/rs_toast.dart';
+import '../people/people_providers.dart';
+import '../people/person_words.dart';
 import '../records.dart';
 import '../when.dart';
 import 'choose_when_page.dart';
 import 'draft_keeper.dart';
 import 'next_visit_sheet.dart';
+import 'voice_button.dart';
+import 'voice_sheet.dart';
 
 /// Logging a visit, one-handed, while walking away.
 class LogVisitPage extends ConsumerWidget {
@@ -108,6 +116,10 @@ class _FormState extends ConsumerState<_Form> {
   late final DraftKeeper _drafts;
   late final AppLifecycleListener _lifecycle;
   final _problemKey = GlobalKey();
+  final _voice = GlobalKey<VoiceButtonState>();
+
+  /// Recordings that could not be stored yet. Save tries again.
+  final _unkept = <Recording>[];
 
   /// Null while the suggestion stands.
   LocalSlot? _next;
@@ -166,9 +178,49 @@ class _FormState extends ConsumerState<_Form> {
     ),
   );
 
+  Future<void> _recorded(Recording recording) async {
+    _unkept.add(recording);
+    try {
+      await _keepRecordings();
+    } catch (error) {
+      _showProblem(error is SaveFailed ? error.problem : SaveProblem.unknown);
+    }
+  }
+
+  Future<void>? _keeping;
+
+  /// Stores what was recorded, one at a time and never twice.
+  Future<void> _keepRecordings() =>
+      _keeping ??= _storeRecordings().whenComplete(() {
+        _keeping = null;
+      });
+
+  Future<void> _storeRecordings() async {
+    final records = widget.records;
+    while (_unkept.isNotEmpty) {
+      if (records is! DriftRecords) throw const SaveFailed(SaveProblem.unknown);
+      final next = _unkept.first;
+      await records.keepRecording(
+        _about.personId,
+        next.bytes,
+        seconds: next.length.inSeconds,
+        ending: next.ending,
+      );
+      _unkept.remove(next);
+      if (mounted) setState(() {});
+    }
+  }
+
   Future<void> _close() async {
     if (_saving) return;
-    if (!await _drafts.flush() && !_draftWarned) {
+    await _voice.currentState?.finish();
+    var kept = await _drafts.flush();
+    try {
+      await _keepRecordings();
+    } catch (_) {
+      kept = false;
+    }
+    if (!kept && !_draftWarned) {
       // Say so once. Closing again then means it.
       _draftWarned = true;
       _showProblem(SaveProblem.unknown);
@@ -201,6 +253,24 @@ class _FormState extends ConsumerState<_Form> {
     });
   }
 
+  /// Asks before saving. No, Back and tapping outside leave everything as is.
+  Future<void> _askNotAtHome() async {
+    FocusManager.instance.primaryFocus?.unfocus();
+    final kept = ref.read(draftRecordingsProvider(_about.personId)).value;
+    final typed =
+        '${_discussed.text}${_topic.text}'.trim().isNotEmpty ||
+        (kept ?? const []).isNotEmpty;
+    final yes = await askFirst(
+      context,
+      title: 'Log as not at home?',
+      body:
+          'This counts as today\u2019s visit. Plans for later days stay.'
+          '${typed ? ' What you wrote or recorded stays here as a draft.' : ''}',
+      yes: 'Not at home',
+    );
+    if (yes && mounted) await _save(VisitOutcome.notHome);
+  }
+
   Future<void> _save(VisitOutcome outcome) async {
     if (_saving) return;
     FocusManager.instance.primaryFocus?.unfocus();
@@ -215,6 +285,7 @@ class _FormState extends ConsumerState<_Form> {
     if (!met) await _drafts.flush();
     await _drafts.pause();
     try {
+      await _keepRecordings();
       final visitId = await records.logVisit(
         met
             ? NewVisit(
@@ -227,14 +298,31 @@ class _FormState extends ConsumerState<_Form> {
             : NewVisit(personId: id, outcome: outcome),
       );
       _saved = true;
+      final misses = met || records is! DriftRecords
+          ? null
+          : await _misses(records, id);
       if (!mounted) return;
       final toasts = ref.read(toastProvider.notifier);
+      final router = GoRouter.of(context);
+      final navigator = Navigator.of(context, rootNavigator: true);
+      leave(context);
+      if (misses != null) {
+        final when = When.of(navigator.context, ref.read(clockProvider)());
+        final plan = await askFirst(
+          navigator.context,
+          title: 'Try ${shortName(misses.name)} at another time?',
+          body: when.misses(misses),
+          yes: 'Plan a visit',
+          no: 'Not now',
+        );
+        if (plan) unawaited(router.push(Routes.planFor(id)));
+      }
+      final place = _placeOfToast(router);
       toasts.show(
         met
-            ? const Toast('Saved')
-            : _notAtHome(toasts, GoRouter.of(context), records, visitId, id),
+            ? Toast('Saved', place: place)
+            : _notAtHome(toasts, router, records, visitId, id, place),
       );
-      leave(context);
     } on Object catch (error) {
       _saving = false;
       _outcome = VisitOutcome.met;
@@ -242,6 +330,22 @@ class _FormState extends ConsumerState<_Form> {
       _showProblem(error is SaveFailed ? error.problem : SaveProblem.unknown);
     }
   }
+
+  /// The visit is stored, so a hint that cannot be read is only left out.
+  static Future<Misses?> _misses(DriftRecords records, String id) async {
+    try {
+      return await records.missesInARow(id);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// Log visit opens from a tab, a person or a reminder. The message belongs
+  /// where it leads back to.
+  static ToastPlace _placeOfToast(GoRouter router) =>
+      router.state.uri.path.startsWith('/person/')
+      ? ToastPlace.page
+      : ToastPlace.tabs;
 
   /// Undo puts the plan back and returns to where the slip was made. It has to
   /// work after this screen is gone, so it holds nothing from it.
@@ -251,17 +355,20 @@ class _FormState extends ConsumerState<_Form> {
     RecordsRepository records,
     String visitId,
     String personId,
+    ToastPlace place,
   ) {
     Future<void> undo() async {
       try {
         await records.undoLogVisit(visitId);
         unawaited(router.push(Routes.logVisit(personId)));
       } on Object {
-        toasts.show(Toast('This was not undone. Try again.', onUndo: undo));
+        toasts.show(
+          Toast('This was not undone. Try again.', place: place, onUndo: undo),
+        );
       }
     }
 
-    return Toast('Not at home', onUndo: undo);
+    return Toast('Not at home', place: place, onUndo: undo);
   }
 
   Future<void> _chooseNext() async {
@@ -307,6 +414,8 @@ class _FormState extends ConsumerState<_Form> {
   @override
   Widget build(BuildContext context) {
     final when = When.of(context, ref.read(clockProvider)());
+    final kept =
+        ref.watch(draftRecordingsProvider(_about.personId)).value ?? const [];
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) {
@@ -315,15 +424,7 @@ class _FormState extends ConsumerState<_Form> {
       child: RsPage(
         tools: (
           RsTool(Glyph.x, name: 'Close and keep a draft', onTap: _close),
-          RsTool(
-            Glyph.mic,
-            name: 'Hold to record a voice note',
-            onTap: () => ref
-                .read(toastProvider.notifier)
-                .show(
-                  const Toast('Voice notes come later', place: ToastPlace.page),
-                ),
-          ),
+          VoiceButton(key: _voice, onRecorded: _recorded),
         ),
         toast: const ToastHost(ToastPlace.page),
         slivers: [
@@ -341,7 +442,7 @@ class _FormState extends ConsumerState<_Form> {
                   onChosen: _saving
                       ? null
                       : (i) {
-                          if (i == 1) _save(VisitOutcome.notHome);
+                          if (i == 1) _askNotAtHome();
                         },
                 ),
                 const SizedBox(height: Space.s32),
@@ -359,6 +460,23 @@ class _FormState extends ConsumerState<_Form> {
                       : when.planned(_next ?? _about.suggestedNext),
                   onTap: _saving ? null : _chooseNext,
                 ),
+                for (final note in kept)
+                  RsSettingRow(
+                    label: 'Voice note',
+                    value: length(note.seconds),
+                    onTap: () => showVoiceSheet(
+                      context,
+                      media: note.media,
+                      seconds: note.seconds,
+                      onDelete: (records) => records.dropRecording(note.media),
+                    ),
+                  ),
+                for (final note in _unkept)
+                  RsSettingRow(
+                    label: 'Voice note',
+                    value: '${length(note.length.inSeconds)}, not stored yet',
+                    onTap: null,
+                  ),
               ],
             ),
           ),

@@ -12,6 +12,7 @@ class RsMonth extends StatelessWidget {
     super.key,
     required this.month,
     this.from,
+    this.until,
     this.marked = const {},
     required this.chosen,
     required this.onChosen,
@@ -21,6 +22,9 @@ class RsMonth extends StatelessWidget {
 
   /// Days before this one cannot be chosen.
   final DateTime? from;
+
+  /// Days after this one cannot be chosen.
+  final DateTime? until;
 
   /// Days of the month with a dot under them.
   final Set<int> marked;
@@ -73,7 +77,11 @@ class RsMonth extends StatelessWidget {
     day: day,
     chosen: day == chosen,
     marked: marked.contains(day.day),
-    onTap: from != null && day.isBefore(from!) ? null : () => onChosen(day),
+    onTap:
+        (from != null && day.isBefore(from!)) ||
+            (until != null && day.isAfter(until!))
+        ? null
+        : () => onChosen(day),
   );
 }
 

@@ -5,6 +5,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:resow/app.dart';
 import 'package:resow/core/data/memory_records.dart';
@@ -62,6 +63,7 @@ Future<void> pumpApp(
   String at = '/',
   DateTime Function() now = testNow,
   bool settle = true,
+  List<Override> overrides = const [],
 }) async {
   final repository = records ?? MemoryRecords.sample(now: now);
   await tester.pumpWidget(
@@ -74,6 +76,7 @@ Future<void> pumpApp(
         appearanceStoreProvider.overrideWithValue(
           MemoryAppearanceStore(Appearance(font: font, mode: mode)),
         ),
+        ...overrides,
       ],
       child: ResowApp(initialLocation: at),
     ),
