@@ -4,4 +4,20 @@
   Cross-Origin-Embedder-Policy: require-corp
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin
+  Content-Security-Policy: frame-ancestors 'none'
+  Cache-Control: no-cache, no-transform
+/*.wasm
+  ! Cache-Control
+  Cache-Control: no-cache
+/*.js
+  ! Cache-Control
+  Cache-Control: no-cache
+/*.mjs
+  ! Cache-Control
+  Cache-Control: no-cache
+/*.json
+  ! Cache-Control
+  Cache-Control: no-cache
+/*.ttf
+  ! Cache-Control
   Cache-Control: no-cache
