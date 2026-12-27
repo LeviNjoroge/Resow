@@ -3,6 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:resow/core/data/drift_records.dart';
 import 'package:resow/core/data/models.dart';
 
+import 'package:resow/features/log_visit/voice_button.dart';
+
 import '../widgets/devices.dart';
 import '../widgets/harness.dart';
 import '../widgets/real_app.dart';
@@ -17,9 +19,16 @@ void main() {
   late String mary;
   setUp(() => device = FakeDevice()..allowed = true);
 
-  Future<void> open(WidgetTester tester) async {
+  Future<void> open(WidgetTester tester, {bool tap = false}) async {
     setScreen(tester);
-    records = await pumpReal(tester, sample: true, overrides: device.overrides);
+    records = await pumpReal(
+      tester,
+      sample: true,
+      overrides: [
+        ...device.overrides,
+        if (tap) tapToRecordProvider.overrideWithValue(true),
+      ],
+    );
     mary = await idOf(records, 'Mary');
     await tester.tapText('Not now');
     await tester.tapText('Log visit');
@@ -104,10 +113,21 @@ void main() {
     await tidy(tester);
   });
 
-  testWidgets('a tap offers start and stop, for who cannot hold', (
+  testWidgets('a tap records nothing while the policy says hold', (
     tester,
   ) async {
     await open(tester);
+    await tester.tapNamed(_mic);
+    expect(find.text('Start recording'), findsNothing);
+    expect(find.text('Hold the microphone to record.'), findsOneWidget);
+    expect(device.recording, isFalse);
+    await tidy(tester);
+  });
+
+  testWidgets('a tap offers start and stop, for who cannot hold', (
+    tester,
+  ) async {
+    await open(tester, tap: true);
     await tester.tapNamed(_mic);
     expect(device.recording, isFalse);
     await tester.tapText('Start recording');

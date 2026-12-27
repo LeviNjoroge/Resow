@@ -27,3 +27,7 @@ Each sits behind a small provider in `lib/core/device/`, so tests use a stand-in
 ## Other apps
 
 Call and Message pass on only the number. Directions passes on only the pin, or the words about the place when there is no pin, and never a name. In a browser it opens Google Maps, or Apple Maps on an iPhone, so that company then learns the place. It happens only when someone taps Directions.
+
+## Tap to record is off
+
+Holding a button is hard or impossible for some people, so a tap can start and stop a recording instead. It is built and tested but off (`tapToRecordProvider`), because the privacy policy and the microphone question both say that Resow records only while the button is held. Turn it on once those words are changed.

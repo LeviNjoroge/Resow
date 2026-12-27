@@ -14,8 +14,13 @@ import '../../core/widgets/rs_column.dart';
 import '../../core/widgets/rs_toast.dart';
 import '../people/person_words.dart';
 
-/// The microphone. Hold it to record and let go to stop. A tap instead offers
-/// a button to start and one to stop, for people who cannot hold.
+/// Whether a tap may start a recording, for people who cannot hold a button.
+/// Off, because the privacy policy and the microphone question say that Resow
+/// records only while the button is held. Change those words first.
+final tapToRecordProvider = Provider((_) => false);
+
+/// The microphone. Hold it to record and let go to stop. With
+/// [tapToRecordProvider], a tap offers buttons to start and stop.
 class VoiceButton extends ConsumerStatefulWidget {
   const VoiceButton({super.key, required this.onRecorded});
 
@@ -107,6 +112,10 @@ class VoiceButtonState extends ConsumerState<VoiceButton> {
       return;
     }
     if (!mounted) return;
+    if (!ref.read(tapToRecordProvider)) {
+      _say('Hold the microphone to record.');
+      return;
+    }
     final start = await askFirst(
       context,
       title: 'Record a voice note',
