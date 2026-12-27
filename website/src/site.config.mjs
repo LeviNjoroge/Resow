@@ -9,8 +9,8 @@ export const release = {
   webApp: null,
   // The Android app as a file, for as long as it isn't in Google Play. The GitHub workflow "Android app for the
   // website" makes the file and prints this block, ready to paste. The build fetches the file, checks it and serves it.
-  //   apk: { version: '0.1.0', bytes: 22000000, sha256: '…', signer: 'AB:CD:…',
-  //          from: 'https://github.com/LeviNjoroge/Resow/releases/download/android-0.1.0/resow-0.1.0.apk' }
+  //   apk: { version: '1.0.0', bytes: 22000000, sha256: '…', signer: 'AB:CD:…',
+  //          from: 'https://github.com/LeviNjoroge/Resow/releases/download/android-1.0.0/resow-1.0.0.apk' }
   apk: null,
 };
 
