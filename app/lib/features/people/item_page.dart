@@ -26,11 +26,27 @@ class ItemPage extends ConsumerStatefulWidget {
 class _ItemPageState extends ConsumerState<ItemPage> {
   late final _title = TextEditingController(text: widget.item.title);
   late final _covered = TextEditingController(text: widget.item.covered);
+  late final Unsaved _unsaved = ref.read(unsavedProvider);
+  late final _page = 'item ${widget.item.id}';
   var _saving = false;
+  var _left = false;
   String? _problem;
 
   @override
+  void initState() {
+    super.initState();
+    if (_unsaved.take<(String, String)>(_page) case (
+      final title,
+      final covered,
+    )) {
+      _title.text = title;
+      _covered.text = covered;
+    }
+  }
+
+  @override
   void dispose() {
+    if (_changed()) _unsaved.keep(_page, (_title.text, _covered.text));
     _title.dispose();
     _covered.dispose();
     super.dispose();
@@ -38,6 +54,7 @@ class _ItemPageState extends ConsumerState<ItemPage> {
 
   bool _changed() =>
       !_saving &&
+      !_left &&
       (_title.text != widget.item.title ||
           _covered.text != (widget.item.covered ?? ''));
 
@@ -81,15 +98,18 @@ class _ItemPageState extends ConsumerState<ItemPage> {
     setState(() => _problem = 'No app here can open this link.');
   }
 
+  void _leave() => _left = true;
+
   @override
   Widget build(BuildContext context) => KeepWords(
     changed: _changed,
+    onLeave: _leave,
     child: RsPage(
       tools: (
         RsTool(
           Glyph.x,
           name: 'Close',
-          onTap: () => KeepWords.leave(context, _changed),
+          onTap: () => KeepWords.leave(context, _changed, _leave),
         ),
         null,
       ),

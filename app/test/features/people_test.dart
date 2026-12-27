@@ -422,6 +422,27 @@ void main() {
       await closeReal(tester, records);
     });
 
+    testWidgets('typed words outlive a browser going back unasked', (
+      tester,
+    ) async {
+      await openVisit(tester, 'Mary Wanjiru', '19\u00A0December');
+      await tester.write('For next time', 'Ask about hope');
+      final router = GoRouter.of(tester.element(find.byType(RsPage).last));
+      final page = where(tester);
+      router.go('/people');
+      await tester.pumpAndSettle();
+      router.go(page);
+      await tester.pumpAndSettle();
+      expect(find.text('Ask about hope'), findsOneWidget);
+
+      await tester.tapNamed('Close');
+      await tester.tapText('Leave');
+      router.go(page);
+      await tester.pumpAndSettle();
+      expect(find.text('Ask about hope'), findsNothing);
+      await closeReal(tester, records);
+    });
+
     testWidgets('is held, then asked, before it goes', (tester) async {
       await openVisit(tester, 'Mary Wanjiru', '19\u00A0December');
       await tester.holdToDelete();

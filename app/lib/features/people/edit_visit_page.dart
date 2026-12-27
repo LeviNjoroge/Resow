@@ -65,10 +65,15 @@ class _EditState extends ConsumerState<_Edit> {
   late VisitOutcome _outcome;
   late final Object _before;
   var _saving = false;
+  var _left = false;
   String? _problem;
 
-  Object _all() => (_discussed.text, _topic.text, _outcome);
-  bool _changed() => !_saving && _all() != _before;
+  late final Unsaved _unsaved = ref.read(unsavedProvider);
+  late final _page = 'visit ${widget.visit.id}';
+
+  (String, String, VisitOutcome) _all() =>
+      (_discussed.text, _topic.text, _outcome);
+  bool _changed() => !_saving && !_left && _all() != _before;
 
   @override
   void initState() {
@@ -77,10 +82,20 @@ class _EditState extends ConsumerState<_Edit> {
     _topic = TextEditingController(text: widget.visit.nextTopic);
     _outcome = widget.visit.outcome;
     _before = _all();
+    if (_unsaved.take<(String, String, VisitOutcome)>(_page) case (
+      final discussed,
+      final topic,
+      final outcome,
+    )) {
+      _discussed.text = discussed;
+      _topic.text = topic;
+      _outcome = outcome;
+    }
   }
 
   @override
   void dispose() {
+    if (_changed()) _unsaved.keep(_page, _all());
     _discussed.dispose();
     _topic.dispose();
     super.dispose();
@@ -89,13 +104,15 @@ class _EditState extends ConsumerState<_Edit> {
   Future<void> _run(Future<void> Function(DriftRecords records) change) async {
     if (_saving) return;
     FocusManager.instance.primaryFocus?.unfocus();
+    // A deleted visit takes this page's state with it before it can close.
+    final router = GoRouter.of(context);
     setState(() {
       _saving = true;
       _problem = null;
     });
     try {
       await change(await ref.read(localRecordsProvider.future));
-      if (mounted) backToPeople(context);
+      router.canPop() ? router.pop() : router.go(Routes.people);
     } catch (error) {
       if (!mounted) return;
       setState(() {
@@ -128,6 +145,8 @@ class _EditState extends ConsumerState<_Edit> {
     }
   }
 
+  void _leave() => _left = true;
+
   @override
   Widget build(BuildContext context) {
     final when = When.of(context, ref.read(clockProvider)());
@@ -137,12 +156,13 @@ class _EditState extends ConsumerState<_Edit> {
     final friend = widget.visit.authorName;
     return KeepWords(
       changed: _changed,
+      onLeave: _leave,
       child: RsPage(
         tools: (
           RsTool(
             Glyph.x,
             name: 'Close',
-            onTap: () => KeepWords.leave(context, _changed),
+            onTap: () => KeepWords.leave(context, _changed, _leave),
           ),
           null,
         ),

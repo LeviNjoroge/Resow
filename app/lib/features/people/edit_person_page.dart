@@ -45,9 +45,9 @@ class _Edit extends ConsumerStatefulWidget {
 
 class _EditState extends ConsumerState<_Edit> {
   late final PersonForm _form;
-  late final Map<String, PersonForm> _waiting;
-  var _handedOver = false;
+  late final Unsaved _unsaved = ref.read(unsavedProvider);
   var _saving = false;
+  var _left = false;
   String? _problem;
 
   String get _id => widget.person.summary.id;
@@ -55,24 +55,29 @@ class _EditState extends ConsumerState<_Edit> {
   @override
   void initState() {
     super.initState();
-    _waiting = ref.read(waitingFormsProvider);
     final fresh = PersonForm(
       original: widget.person.details,
       stage: widget.person.summary.stage,
     );
-    final waited = _waiting.remove(_id);
+    final waited = _unsaved.take<PersonForm>('edit $_id');
     if (waited == null) {
       _form = fresh;
     } else {
+      _form = waited;
       // The map stores a pin itself, so the one in the records is newer.
-      _form = waited..pin = fresh.pin;
+      if (waited.onMap) waited.pin = fresh.pin;
+      waited.onMap = false;
       fresh.dispose();
     }
   }
 
   @override
   void dispose() {
-    if (!_handedOver) _form.dispose();
+    if (_form.onMap || _changed()) {
+      _unsaved.keep('edit $_id', _form);
+    } else {
+      _form.dispose();
+    }
     super.dispose();
   }
 
@@ -125,17 +130,20 @@ class _EditState extends ConsumerState<_Edit> {
     }
   }
 
-  bool _changed() => !_saving && _form.isChanged;
+  bool _changed() => !_saving && !_left && _form.isChanged;
+
+  void _leave() => _left = true;
 
   @override
   Widget build(BuildContext context) => KeepWords(
     changed: _changed,
+    onLeave: _leave,
     child: RsPage(
       tools: (
         RsTool(
           Glyph.x,
           name: 'Close',
-          onTap: () => KeepWords.leave(context, _changed),
+          onTap: () => KeepWords.leave(context, _changed, _leave),
         ),
         null,
       ),
@@ -153,10 +161,6 @@ class _EditState extends ConsumerState<_Edit> {
                 editing: true,
                 onChanged: () {
                   if (mounted) setState(() {});
-                },
-                onLeaveForMap: () {
-                  _handedOver = true;
-                  _waiting[_id] = _form;
                 },
                 onProblem: (words) {
                   if (mounted) setState(() => _problem = words);

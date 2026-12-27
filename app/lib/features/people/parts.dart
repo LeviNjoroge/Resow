@@ -168,17 +168,41 @@ class Waiting extends ConsumerWidget {
   }
 }
 
-/// Asks before typed words are thrown away, however the page is left. [changed]
-/// is asked at that moment.
+/// What was typed on a page that closed without being saved or thrown away. A
+/// browser's Back button does that without asking. Kept in memory only, until
+/// the page is opened again.
+final unsavedProvider = Provider((ref) => Unsaved());
+
+class Unsaved {
+  final _kept = <String, Object>{};
+
+  void keep(String page, Object typed) => _kept[page] = typed;
+
+  T? take<T extends Object>(String page) => switch (_kept.remove(page)) {
+    final T typed => typed,
+    _ => null,
+  };
+}
+
+/// Asks before typed words are thrown away. [changed] is asked at that moment.
 class KeepWords extends StatelessWidget {
-  const KeepWords({super.key, required this.changed, required this.child});
+  const KeepWords({
+    super.key,
+    required this.changed,
+    required this.onLeave,
+    required this.child,
+  });
 
   final bool Function() changed;
+
+  /// Called when the words may go.
+  final VoidCallback onLeave;
   final Widget child;
 
   static Future<void> leave(
     BuildContext context,
     bool Function() changed,
+    VoidCallback onLeave,
   ) async {
     if (changed()) {
       final sure = await askFirst(
@@ -191,6 +215,7 @@ class KeepWords extends StatelessWidget {
       );
       if (!sure || !context.mounted) return;
     }
+    onLeave();
     backToPeople(context);
   }
 
@@ -198,7 +223,7 @@ class KeepWords extends StatelessWidget {
   Widget build(BuildContext context) => PopScope(
     canPop: false,
     onPopInvokedWithResult: (didPop, _) {
-      if (!didPop) leave(context, changed);
+      if (!didPop) leave(context, changed, onLeave);
     },
     child: child,
   );

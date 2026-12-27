@@ -47,26 +47,29 @@ class _Add extends ConsumerStatefulWidget {
 
 class _AddState extends ConsumerState<_Add> {
   late final PersonForm _form;
-
-  /// Kept, because it is needed after this page has gone.
-  late final Map<String, PersonForm> _waiting;
-  late final String _key = widget.restore?.summary.id ?? '';
-  var _handedOver = false;
+  late final Unsaved _unsaved = ref.read(unsavedProvider);
+  late final _page = 'add ${widget.restore?.summary.id ?? ''}';
   var _saving = false;
+  var _left = false;
   String? _problem;
 
   @override
   void initState() {
     super.initState();
-    _waiting = ref.read(waitingFormsProvider);
     _form =
-        _waiting.remove(_key) ?? PersonForm(original: widget.restore?.details);
+        _unsaved.take<PersonForm>(_page) ??
+        PersonForm(original: widget.restore?.details);
+    _form.onMap = false;
     if (widget.pin != null) _form.pin = widget.pin;
   }
 
   @override
   void dispose() {
-    if (!_handedOver) _form.dispose();
+    if (_form.onMap || _changed()) {
+      _unsaved.keep(_page, _form);
+    } else {
+      _form.dispose();
+    }
     super.dispose();
   }
 
@@ -109,22 +112,25 @@ class _AddState extends ConsumerState<_Add> {
   }
 
   // Someone who opens the page and changes their mind is not asked.
-  bool _changed() => !_saving && (_form.isChanged && _typed);
+  bool _changed() => !_saving && !_left && _form.isChanged && _typed;
   bool get _typed =>
       _form.name.text.trim().isNotEmpty ||
       _form.place.text.trim().isNotEmpty ||
       _form.phone.text.trim().isNotEmpty ||
       _form.picture != null;
 
+  void _leave() => _left = true;
+
   @override
   Widget build(BuildContext context) => KeepWords(
     changed: _changed,
+    onLeave: _leave,
     child: RsPage(
       tools: (
         RsTool(
           Glyph.x,
           name: 'Close',
-          onTap: () => KeepWords.leave(context, _changed),
+          onTap: () => KeepWords.leave(context, _changed, _leave),
         ),
         null,
       ),
@@ -141,10 +147,6 @@ class _AddState extends ConsumerState<_Add> {
                 editing: false,
                 onChanged: () {
                   if (mounted) setState(() {});
-                },
-                onLeaveForMap: () {
-                  _handedOver = true;
-                  _waiting[_key] = _form;
                 },
                 onProblem: (words) {
                   if (mounted) setState(() => _problem = words);

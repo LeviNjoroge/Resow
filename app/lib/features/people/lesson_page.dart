@@ -54,7 +54,17 @@ class _LessonState extends ConsumerState<_Lesson> {
   late final _progress = TextEditingController(text: widget.study.progress);
   late final _before = _words();
   var _saving = false;
+  var _left = false;
   String? _problem;
+
+  late final Unsaved _unsaved = ref.read(unsavedProvider);
+  late final _page = 'lesson ${widget.person.id}';
+
+  Study _typed() => Study(
+    publication: _publication.text,
+    lesson: _lesson.text,
+    progress: _progress.text,
+  );
 
   Object _words() => (_publication.text, _lesson.text, _progress.text);
 
@@ -62,10 +72,16 @@ class _LessonState extends ConsumerState<_Lesson> {
   void initState() {
     super.initState();
     _before; // Read now, before anything is typed.
+    if (_unsaved.take<Study>(_page) case final typed?) {
+      _publication.text = typed.publication;
+      _lesson.text = typed.lesson;
+      _progress.text = typed.progress;
+    }
   }
 
   @override
   void dispose() {
+    if (_changed()) _unsaved.keep(_page, _typed());
     _publication.dispose();
     _lesson.dispose();
     _progress.dispose();
@@ -81,14 +97,7 @@ class _LessonState extends ConsumerState<_Lesson> {
     });
     try {
       final records = await ref.read(localRecordsProvider.future);
-      await records.saveStudy(
-        widget.person.id,
-        Study(
-          publication: _publication.text,
-          lesson: _lesson.text,
-          progress: _progress.text,
-        ),
-      );
+      await records.saveStudy(widget.person.id, _typed());
       if (mounted) backToPeople(context);
     } catch (error) {
       if (!mounted) return;
@@ -99,17 +108,20 @@ class _LessonState extends ConsumerState<_Lesson> {
     }
   }
 
-  bool _changed() => !_saving && _words() != _before;
+  bool _changed() => !_saving && !_left && _words() != _before;
+
+  void _leave() => _left = true;
 
   @override
   Widget build(BuildContext context) => KeepWords(
     changed: _changed,
+    onLeave: _leave,
     child: RsPage(
       tools: (
         RsTool(
           Glyph.x,
           name: 'Close',
-          onTap: () => KeepWords.leave(context, _changed),
+          onTap: () => KeepWords.leave(context, _changed, _leave),
         ),
         null,
       ),

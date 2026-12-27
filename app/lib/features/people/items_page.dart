@@ -31,10 +31,19 @@ class ItemsPage extends ConsumerStatefulWidget {
 
 class _ItemsPageState extends ConsumerState<ItemsPage> {
   final _typed = TextEditingController();
+  late final Unsaved _unsaved = ref.read(unsavedProvider);
+  late final _page = 'items ${widget.visitId}';
   var _saving = false;
 
   @override
+  void initState() {
+    super.initState();
+    _typed.text = _unsaved.take<String>(_page) ?? '';
+  }
+
+  @override
   void dispose() {
+    if (_typed.text.trim().isNotEmpty) _unsaved.keep(_page, _typed.text);
     _typed.dispose();
     super.dispose();
   }

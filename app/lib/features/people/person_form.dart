@@ -54,6 +54,9 @@ class PersonForm {
   Gender? gender;
   Stage stage;
 
+  /// Left for the map, to choose a place.
+  var onMap = false;
+
   /// Whether Add person shows more than the name, picture and place.
   var full = false;
 
@@ -92,10 +95,6 @@ class PersonForm {
   }
 }
 
-/// Forms left for the map to choose a place, by person, or by an empty id for
-/// someone new. Kept in memory only.
-final waitingFormsProvider = Provider((ref) => <String, PersonForm>{});
-
 /// Every field of the form, in the order of the drawings.
 class PersonFields extends ConsumerWidget {
   const PersonFields({
@@ -103,7 +102,6 @@ class PersonFields extends ConsumerWidget {
     required this.form,
     required this.editing,
     required this.onChanged,
-    required this.onLeaveForMap,
     required this.onProblem,
   });
 
@@ -111,8 +109,6 @@ class PersonFields extends ConsumerWidget {
   final bool editing;
   final VoidCallback onChanged;
 
-  /// Called before the map opens, so the page can hand its form over.
-  final VoidCallback onLeaveForMap;
   final ValueChanged<String> onProblem;
 
   @override
@@ -248,7 +244,7 @@ class PersonFields extends ConsumerWidget {
     }
     if (!move) return _set(() => form.pin = null);
     // The map places pins, then comes back here with one.
-    onLeaveForMap();
+    form.onMap = true;
     context.go(Routes.map);
   }
 
