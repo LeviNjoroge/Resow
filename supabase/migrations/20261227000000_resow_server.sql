@@ -5,7 +5,6 @@ create table public.shares (
   id uuid primary key default gen_random_uuid(),
   lookup_hash text not null unique check (lookup_hash ~ '^[0-9a-f]{64}$'),
   manage_hash text not null check (manage_hash ~ '^[0-9a-f]{64}$'),
-  owner_id uuid references auth.users (id) on delete cascade,
   kind text not null check (kind in ('share', 'handover', 'hand_back')),
   status text not null default 'waiting'
     check (status in ('waiting', 'claimed', 'collected', 'cancelled')),
@@ -17,20 +16,17 @@ create table public.shares (
   check (expires_at <= created_at + interval '7 days'),
   check ((status in ('waiting', 'claimed')) = (ciphertext is not null))
 );
-create index shares_owner_idx on public.shares (owner_id) where owner_id is not null;
 create index shares_expiry_idx on public.shares (expires_at);
 
 create table public.push_devices (
   id uuid primary key default gen_random_uuid(),
   manage_hash text not null check (manage_hash ~ '^[0-9a-f]{64}$'),
-  owner_id uuid references auth.users (id) on delete cascade,
   endpoint text not null unique check (length(endpoint) <= 2048 and endpoint like 'https://%'),
   p256dh text not null check (length(p256dh) <= 200),
   auth_secret text not null check (length(auth_secret) <= 100),
   created_at timestamptz not null default now(),
   last_seen_at timestamptz not null default now()
 );
-create index push_devices_owner_idx on public.push_devices (owner_id) where owner_id is not null;
 
 create table public.push_reminders (
   id uuid primary key default gen_random_uuid(),
@@ -91,8 +87,8 @@ language sql volatile set search_path = '' as $$
   select exists (select 1 from done);
 $$;
 
--- Works with the phone's private token, or for the signed-in owner.
-create function public.cancel_share(p_id uuid, p_manage_hash text, p_owner uuid)
+-- Works only with the private token kept on the phone that created the share.
+create function public.cancel_share(p_id uuid, p_manage_hash text)
 returns boolean
 language sql volatile set search_path = '' as $$
   with done as (
@@ -100,7 +96,7 @@ language sql volatile set search_path = '' as $$
        set status = 'cancelled', ciphertext = null,
            claim_hash = null, claim_expires_at = null
      where s.id = p_id and s.status in ('waiting', 'claimed')
-       and (s.manage_hash = p_manage_hash or s.owner_id = p_owner)
+       and s.manage_hash = p_manage_hash
     returning 1)
   select exists (select 1 from done);
 $$;
@@ -146,11 +142,11 @@ $$;
 
 revoke execute on function
   public.claim_share(text, text), public.confirm_share(text, text),
-  public.cancel_share(uuid, text, uuid), public.take_due_reminders(integer),
+  public.cancel_share(uuid, text), public.take_due_reminders(integer),
   public.hit_rate_limit(text, integer), public.purge_expired()
   from public, anon, authenticated;
 grant execute on function
   public.claim_share(text, text), public.confirm_share(text, text),
-  public.cancel_share(uuid, text, uuid), public.take_due_reminders(integer),
+  public.cancel_share(uuid, text), public.take_due_reminders(integer),
   public.hit_rate_limit(text, integer), public.purge_expired()
   to service_role;

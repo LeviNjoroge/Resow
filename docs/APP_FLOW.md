@@ -1,6 +1,6 @@
 # App flow
 
-A new user reaches a working app in two taps and never has to log in. The main loop is plan, visit, log, and return.
+A new user reaches a working app in two taps, and there is no login. The main loop is plan, visit, log, and return.
 
 ## Main loop
 
@@ -28,7 +28,7 @@ flowchart TD
 | People | List, search, person, edit person, study |
 | Map | Pins, person preview, pin this spot |
 | Schedule | Calendar, day, plan a visit, ministry hours |
-| More | Monthly summary, backup, app lock, reminders, account, help, about |
+| More | Monthly summary, backup, app lock, reminders, appearance, help, about |
 
 ## Key flows
 
@@ -37,7 +37,7 @@ flowchart TD
 1. One welcome screen says what Resow does and that records stay on the phone.
 2. **Start** opens Today. **Import a backup** sits below it.
 3. Today is empty and offers **Add your first person**.
-4. No permission or login appears here.
+4. No permission request appears here.
 
 On iPhone, the web app shows how to add Resow to the Home Screen before anyone can be added.
 
@@ -94,12 +94,10 @@ sequenceDiagram
 - If the friend has no app, the page points to the store and says to tap the link again.
 - On iPhone, the user copies the link and taps **Paste a share link** in the app.
 
-### Optional login
+### Appearance
 
-1. More, then **Account**. The screen lists what an account does, and states that it does not back up records.
-2. Enter an email address, then the code from the email.
-3. Pending shares and reminder devices appear.
-4. **Sign out** keeps all records. **Delete account** removes the account, pending shares and web reminders, but not records on the phone.
+1. More, then **Appearance**. Mode is System, Light or Dark. Colour is Green, Brown, Blue, Purple or Pink.
+2. Each choice applies at once and stays on the phone. There is no Save button.
 
 ### Backup
 

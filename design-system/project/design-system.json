@@ -1,0 +1,70 @@
+{
+ "v": 3,
+ "layout": "files",
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-27T05:10:00Z"
+ },
+ "title": "Resow",
+ "namespace": "Resow",
+ "libraries": [],
+ "sections": {},
+ "groups": [
+  "Logo"
+ ],
+ "assetGroups": {
+  "Logo": {
+   "name": "Logo",
+   "tile": "l",
+   "order": [
+    "resow-logo.svg",
+    "resow-logo-on-dark.svg",
+    "resow-mark.svg",
+    "resow-mark-on-dark.svg",
+    "app-icon.svg"
+   ],
+   "files": {
+    "resow-logo.svg": {
+     "name": "resow-logo.svg",
+     "blob": "c7087328240577da01e35679500203ce",
+     "size": 4512,
+     "type": "image/svg+xml"
+    },
+    "resow-logo-on-dark.svg": {
+     "name": "resow-logo-on-dark.svg",
+     "blob": "dfdfb0259c01de1f0e69edb899aa8eb3",
+     "size": 4512,
+     "type": "image/svg+xml"
+    },
+    "resow-mark.svg": {
+     "name": "resow-mark.svg",
+     "blob": "92b47e2fd7e460b4a8b72c4971d9e753",
+     "size": 1442,
+     "type": "image/svg+xml"
+    },
+    "resow-mark-on-dark.svg": {
+     "name": "resow-mark-on-dark.svg",
+     "blob": "8e91b230302fc8a267a0cef27b134047",
+     "size": 1442,
+     "type": "image/svg+xml"
+    },
+    "app-icon.svg": {
+     "name": "app-icon.svg",
+     "blob": "6520b7aa3973c4dd977260a7fc9389ca",
+     "size": 1691,
+     "type": "image/svg+xml"
+    }
+   }
+  }
+ },
+ "blobs": {},
+ "docs": {
+  "sections": []
+ },
+ "lastChange": {
+  "by": "Dev",
+  "at": "2026-12-27T05:07:39Z",
+  "via": "Claude",
+  "note": "Added People, Person, Map, Schedule and More"
+ }
+}

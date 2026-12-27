@@ -4,7 +4,7 @@ Dec 25, 2026 · @Dev
 
 ## Summary
 
-Resow is a free ministry app that helps Jehovah’s Witnesses remember the people they visit, without writing notes at the door. Records live on the phone, login is optional, and it opens ready to use.
+Resow is a free ministry app that helps Jehovah’s Witnesses remember the people they visit, without writing notes at the door. Records live on the phone, there is no login, and it opens ready to use.
 
 **The problem.** Many publishers keep return visits in a notebook. Writing in front of a householder can make that person feel watched, and a notebook cannot remind anyone to go back.
 
@@ -44,9 +44,11 @@ Resow collects no usage analytics, so the pilot is judged by talking to testers.
 - Not-at-home logging and voice notes
 - Sharing, cover and hand back
 - Export, import and an optional app lock
+- Five colour themes, each in light and dark
 
 **After launch**
 
+- Login (version 2): an optional email code to manage pending shares and web reminders from another device. It would not back up records
 - An App Store version, once the yearly Apple fee is affordable
 - Voice notes turned into text on the phone
 - Cloud backup, only if users ask for it. For now, no records are stored in the cloud
@@ -65,7 +67,7 @@ Items marked “proposed” fill a gap in the discussion and are open to change.
 | P3 | Give each person an avatar: emoji, custom emoji or uploaded photo | An emoji is the default, and the avatar shows on the map |
 | P4 | Log a visit with what was discussed, what to cover next and the next visit time | It takes one screen, and every field can be skipped |
 | P5 | Save and Delete sit at the bottom of the visit screen | Delete needs a long press, then a confirmation |
-| P6 | A menu on each person holds Do not call, Do not return, Hand over and Share this visit | Each action can be undone from the same menu, except a share already collected |
+| P6 | A menu on each person holds Do not call, Do not return, Hand over and Share this visit | Each action can be undone from the same menu, except a share already collected and notes removed by Do not call |
 | P7 | Log “Not at home” in one tap | Day and time are saved, and after three misses at similar times the app suggests another time (proposed) |
 | P8 | Hold a button to record a voice note | The recording stays on the phone, attached to that visit |
 
@@ -111,7 +113,6 @@ Items marked “proposed” fill a gap in the discussion and are open to change.
 | B1 | Export everything to one file, saved wherever the user chooses | The file is locked with a passphrase, and the app warns that a lost passphrase cannot be recovered |
 | B2 | Import a backup | The user chooses merge or replace, and a failed import changes nothing |
 | B3 | Lock the app with a PIN or fingerprint | It is optional, under More |
-| B4 | Offer optional login with an email code, to manage pending shares and web reminders from another device | Every other feature works signed out, the screen says an account does not back up records, and the account can be deleted |
 
 ## Privacy and platform rules
 
@@ -141,14 +142,16 @@ Keeping data on the phone lowers the risk but does not remove legal duties. The 
 Resow should feel like a well-made Apple app: quiet, modern and minimal, with content first and decoration last.
 
 - **Layout:** generous white space, large screen titles, grouped lists, few dividing lines.
-- **Colour:** one accent on neutrals from a single hue. Overdue, covered and do not call always carry a word, never colour alone.
+- **Colour:** five themes to choose from (Green by default, Brown, Blue, Purple and Pink), each in light and dark. Within a theme, one accent sits on neutrals of the same hue. The app icon and website stay green. Overdue, covered and do not call always carry a word, never colour alone.
 - **Type:** Inter. Apple licenses its own San Francisco font [for Apple platforms only](https://fontalternatives.com/blog/sf-pro-font-license-free-alternatives/), so it cannot ship on Android.
 - **Icons:** one open-licensed outline set. Apple’s SF Symbols carry a similar limit.
 - **Motion:** short and smooth, with a reduced-motion option.
 - **Respect for the phone:** Android’s back gesture, text scaling and share sheet work as Android users expect.
 - **Access:** large tap targets, visible focus, readable text in light and dark mode.
 
-Use Apple’s own apps as a reference for spacing and calm, not as screens to copy. The seedling idea, where a pin grows with each visit, is optional and can wait.
+Use Apple’s own apps as a reference for spacing and calm, not as screens to copy. The seed idea now has a simple form: each person’s visits appear as seeds in a row, as a memory aid and never a score.
+
+The [Resow design system](https://claude.ai/artifact/8GLf4KvaegEyNUUU1CoaFC) holds the colours, type, spacing and first components. Where it differs from this page, it wins.
 
 ### Data model
 
@@ -298,13 +301,12 @@ MCP servers let an AI coding assistant use outside tools. Start with the first t
 | [Dart and Flutter MCP](https://docs.flutter.dev/ai/mcp-server) | Finds code errors, runs tests, inspects the running app | Official, from the Dart team | None listed |
 | [Figma MCP](https://developers.figma.com/docs/figma-mcp-server/remote-server-installation) | Reads the real design while coding | Official, and used in a published Flutter workflow | [About 20 calls a month](https://brightdata.com/blog/ai/best-mcp-servers-for-developers) on the free plan |
 | [Maestro](https://verygood.ventures/blog/pixel-perfect-flutter-designs-with-figma-and-maestro/) | Taps through the app and checks each screen | Completes that same workflow | Check before use |
-| [Mobbin MCP](https://www.paralect.com/mcp/top-design-mcp-servers) | Searches 600,000+ real app screens for reference | The most recommended design reference in the lists checked | Needs a paid plan, and covers iPhone and web, not Android |
 | [Context7](https://brightdata.com/blog/ai/best-mcp-servers-for-developers) | Supplies current package documentation | A regular pick in developer lists | 1,000 free calls a month |
 | 21st.dev MCP | Supplies React components for the marketing website | Chosen for the website. In the Flutter apps it is a visual reference only | Needs an API key. Check current limits |
 
 Very Good Ventures, a Flutter consultancy, published a [workflow that joins Figma, Maestro and Dart](https://verygood.ventures/blog/pixel-perfect-flutter-designs-with-figma-and-maestro/).
 
-These picks rest on published recommendations, not side-by-side tests. One [designer’s review](https://griffinwooldridge.com/blog/mcp-servers-for-designers) says to install Mobbin first, but its author may earn a commission from it. Mobbin is now planned for the design phase, if you take the paid plan.
+These picks rest on published recommendations, not side-by-side tests. One [designer’s review](https://griffinwooldridge.com/blog/mcp-servers-for-designers) says to install Mobbin first, but its author may earn a commission from it. Mobbin needs a paid plan, so the design phase uses free references and Resow’s own design system instead.
 
 ### Slash-command plugins
 

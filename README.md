@@ -24,18 +24,20 @@ resow/
 │   │   └── main.dart
 │   ├── test/         unit and widget tests
 │   └── maestro/      screen-by-screen test flows
-├── supabase/         migrations and Edge Functions for shares, web push and login
+├── supabase/         migrations and Edge Functions for shares and web push
+├── design-system/    colours, type, spacing, fonts and components
+├── brand/            logo, app icons and browser icons
 ├── website/          marketing site: React, statically generated
 ├── docs/
 │   ├── PRD.md                   what to build
 │   ├── TRD.md                   how it is built
 │   ├── APP_FLOW.md              screens, flows and errors
-│   ├── UI_UX_BRIEF.md           look, colours, type, design research
+│   ├── UI_UX_BRIEF.md           principles, screens, references
 │   ├── BACKEND_SCHEMA.md        phone and Supabase databases
 │   ├── IMPLEMENTATION_PLAN.md   order of work and gates
 │   └── decisions/    one short note per major decision
 ├── PROMPT.md         build prompt for an AI coding assistant
-├── PROMPT-UPDATE.md  later changes: Supabase, login, Mobbin, 21st.dev
+├── PROMPT-UPDATE.md  later changes: Supabase, design system, 21st.dev
 └── README.md
 ```
 
@@ -44,7 +46,8 @@ resow/
 Resow should feel like a well-made Apple app: calm, modern and premium, with nothing on screen that does not earn its place.
 
 - Five tabs, and one main action per screen.
-- One accent colour on neutrals from a single hue.
+- Follow the [Resow design system](https://claude.ai/artifact/8GLf4KvaegEyNUUU1CoaFC), also saved in `design-system/`.
+- One accent colour at a time, on neutrals of the same hue. Users can choose Green, Brown, Blue, Purple or Pink, in light or dark.
 - Generous space, few dividing lines and no decoration for its own sake.
 - Optional fields stay hidden until the user wants them.
 - Before adding anything to a screen, ask what can be removed instead.
@@ -52,7 +55,7 @@ Resow should feel like a well-made Apple app: calm, modern and premium, with not
 ## Rules that must not break
 
 1. Records leave the device only when the user shares or exports them.
-2. Login is optional and never backs up records. There is no advertising and no usage analytics.
+2. There is no login at launch; it is planned for version 2. There is no advertising and no usage analytics.
 3. The relay never receives a decryption key or readable personal data.
 4. The web push service stores a delivery address and a time, never a name.
 5. Crash logs never contain personal details. Notifications may show a name, looked up on the device, but never an address or notes. A setting hides names.
@@ -79,7 +82,7 @@ Run the web version with `flutter run -d chrome`. Notifications and install beha
 | --- | --- |
 | `resow.lensor.tech` | Marketing website and shared links |
 | `app.resow.lensor.tech` | Web app (proposed) |
-| Standard Supabase project address | Sharing, web push and login. A custom address is a paid extra |
+| Standard Supabase project address | Sharing and web push. A custom address is a paid extra |
 
 Add a DNS record for the first two where lensor.tech is managed, and serve them all over HTTPS.
 
@@ -131,11 +134,10 @@ Inside a session, type `/plugin` to manage plugins and `/` to see available comm
 ### Design and server tools
 
 ```bash
-claude mcp add mobbin --scope user --transport http https://api.mobbin.com/mcp
 npx @21st-dev/cli@latest init --client claude
 ```
 
-Mobbin needs a paid plan and 21st.dev needs an API key. Follow [Mobbin's setup page](https://mobbin.com/mcp) and [21st.dev's setup page](https://21st.dev/mcp.md) if a command has changed. For Supabase, use its [MCP guide](https://supabase.com/docs/guides/getting-started/mcp) and connect the test project only.
+21st.dev needs an API key. Follow its [setup page](https://21st.dev/mcp.md) if the command has changed. For Supabase, use its [MCP guide](https://supabase.com/docs/guides/getting-started/mcp) and connect the test project only.
 
 ### MCP servers
 
@@ -147,7 +149,6 @@ Use this list with other AI tools, or for servers the plugins do not include. Ad
 | Figma MCP | Reading the agreed design |
 | Maestro | Tapping through the app to check it works |
 | Context7 (optional) | Current package documentation |
-| Mobbin MCP (optional, paid) | Real iPhone and web screens for reference |
 
 A client that takes a standard MCP configuration can start the Dart server like this:
 
@@ -272,8 +273,7 @@ Before each release, check these by hand:
 | Apple Developer Program | US$99 a year, only for an App Store version |
 | Web address | No extra cost: subdomains of lensor.tech, which must stay renewed |
 | Supabase | Free for development. From US$25 a month for launch, because free projects pause after a week without activity |
-| Mobbin | Paid plan needed for its MCP |
-| Email service for login codes, and map provider | To be priced once chosen |
+| Map provider | To be priced once chosen |
 
 Prices were checked in December 2026.
 

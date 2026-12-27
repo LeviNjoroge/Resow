@@ -47,7 +47,7 @@ Built with Drift and SQLite. Every table also has `created_at`, `updated_at` and
 | push_reminders | Device, random reference, time | When sent, or 2 hours after it was due |
 | rate_limits | Scrambled caller reference, hourly count | After 1 day |
 
-Supabase Auth keeps the email address of anyone who chooses to log in. There is no separate profile table.
+There are no user accounts at launch, so Supabase holds no email addresses.
 
 ### Edge Functions
 
@@ -56,22 +56,23 @@ Supabase Auth keeps the email address of anyone who chooses to log in. There is 
 | create-share | App | Checks size and rate, stores the locked package |
 | claim-share | App | Reserves and returns the package for ten minutes |
 | confirm-share | App | Erases the package after it is saved |
-| cancel-share | App | Cancels with the phone's token or the signed-in owner |
-| list-shares | Signed-in app | Lists that person's pending shares, without packages |
+| cancel-share | App | Cancels, using the private token on the phone that made the share |
 | register-push | Web app | Saves, refreshes or removes a push address |
 | sync-reminders | Web app | Replaces that device's list of times |
 | send-reminders | Cron only | Sends due reminders and removes them |
-| delete-account | Signed-in app | Deletes the account and everything linked to it |
 
-- Calls that work without login use the `publishable` mode from the [Supabase function guide](https://supabase.com/docs/guides/functions/auth). That key is public, so each function also checks its private token and the rate limit.
-- `list-shares` and `delete-account` use the `user` mode. `send-reminders` uses the `secret` mode.
-- `cancel-share` accepts either mode, and takes the owner's id only from a verified login, never from the request.
+- Calls from the apps use the `publishable` mode from the [Supabase function guide](https://supabase.com/docs/guides/functions/auth). That key is public, so each function also checks its private token and the rate limit.
+- `send-reminders` uses the `secret` mode.
 - Failed claims all return the same answer, so nobody can learn whether a link exists.
 - Rate limits use a keyed hash of the caller's address, never the address itself.
 
+### Version 2: login
+
+Login would add a nullable `owner_id` to `shares` and `push_devices` in a new migration, plus functions to list a person's shares and delete an account. Leave it out until then.
+
 ### Migration
 
-This migration passed 28 checks on a test Postgres database. They covered one-time collection, cancelling, expiry, reminders, blocked direct access and account deletion. It has not been run on Supabase itself yet.
+This migration passed 27 checks on a test Postgres database. They covered one-time collection, cancelling, expiry, reminders, blocked direct access and device removal. It has not been run on Supabase itself yet.
 
 ```sql
 -- Resow server schema. Holds locked packages, push addresses and times only.
@@ -81,7 +82,6 @@ create table public.shares (
   id uuid primary key default gen_random_uuid(),
   lookup_hash text not null unique check (lookup_hash ~ '^[0-9a-f]{64}$'),
   manage_hash text not null check (manage_hash ~ '^[0-9a-f]{64}$'),
-  owner_id uuid references auth.users (id) on delete cascade,
   kind text not null check (kind in ('share', 'handover', 'hand_back')),
   status text not null default 'waiting'
     check (status in ('waiting', 'claimed', 'collected', 'cancelled')),
@@ -93,20 +93,17 @@ create table public.shares (
   check (expires_at <= created_at + interval '7 days'),
   check ((status in ('waiting', 'claimed')) = (ciphertext is not null))
 );
-create index shares_owner_idx on public.shares (owner_id) where owner_id is not null;
 create index shares_expiry_idx on public.shares (expires_at);
 
 create table public.push_devices (
   id uuid primary key default gen_random_uuid(),
   manage_hash text not null check (manage_hash ~ '^[0-9a-f]{64}$'),
-  owner_id uuid references auth.users (id) on delete cascade,
   endpoint text not null unique check (length(endpoint) <= 2048 and endpoint like 'https://%'),
   p256dh text not null check (length(p256dh) <= 200),
   auth_secret text not null check (length(auth_secret) <= 100),
   created_at timestamptz not null default now(),
   last_seen_at timestamptz not null default now()
 );
-create index push_devices_owner_idx on public.push_devices (owner_id) where owner_id is not null;
 
 create table public.push_reminders (
   id uuid primary key default gen_random_uuid(),
@@ -167,8 +164,8 @@ language sql volatile set search_path = '' as $$
   select exists (select 1 from done);
 $$;
 
--- Works with the phone's private token, or for the signed-in owner.
-create function public.cancel_share(p_id uuid, p_manage_hash text, p_owner uuid)
+-- Works only with the private token kept on the phone that created the share.
+create function public.cancel_share(p_id uuid, p_manage_hash text)
 returns boolean
 language sql volatile set search_path = '' as $$
   with done as (
@@ -176,7 +173,7 @@ language sql volatile set search_path = '' as $$
        set status = 'cancelled', ciphertext = null,
            claim_hash = null, claim_expires_at = null
      where s.id = p_id and s.status in ('waiting', 'claimed')
-       and (s.manage_hash = p_manage_hash or s.owner_id = p_owner)
+       and s.manage_hash = p_manage_hash
     returning 1)
   select exists (select 1 from done);
 $$;
@@ -222,12 +219,12 @@ $$;
 
 revoke execute on function
   public.claim_share(text, text), public.confirm_share(text, text),
-  public.cancel_share(uuid, text, uuid), public.take_due_reminders(integer),
+  public.cancel_share(uuid, text), public.take_due_reminders(integer),
   public.hit_rate_limit(text, integer), public.purge_expired()
   from public, anon, authenticated;
 grant execute on function
   public.claim_share(text, text), public.confirm_share(text, text),
-  public.cancel_share(uuid, text, uuid), public.take_due_reminders(integer),
+  public.cancel_share(uuid, text), public.take_due_reminders(integer),
   public.hit_rate_limit(text, integer), public.purge_expired()
   to service_role;
 ```

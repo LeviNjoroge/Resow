@@ -8,10 +8,10 @@ Resow is a Flutter app whose records stay on the phone. Supabase is only a relay
 | --- | --- |
 | App | Flutter, one codebase for Android and the web app |
 | Records | Encrypted SQLite on the phone. No records in the cloud |
-| Login | Optional. Everything works without it |
-| Server | Supabase: Postgres, Edge Functions, Auth and Cron |
+| Login | None at launch. Planned for version 2 |
+| Server | Supabase: Postgres, Edge Functions and Cron |
 | Marketing website | React, statically generated, using 21st.dev components |
-| Design research | Mobbin MCP for patterns, Figma for the agreed screens |
+| Design research | Free reference sites for patterns, the Resow design system for values |
 
 ## How the parts fit
 
@@ -42,7 +42,7 @@ flowchart LR
 | Key storage | Database key on Android | flutter_secure_storage |
 | Reminders | Android notifications | flutter_local_notifications |
 | Location | One-time position for a pin | geolocator |
-| Server | Function calls and optional login | supabase_flutter |
+| Server | Function calls | supabase_flutter |
 
 Before adding any package, check on pub.dev that it is maintained, supports Android and web, and has a suitable licence. Record replacements in `docs/decisions/`.
 
@@ -52,7 +52,7 @@ Screens never call the database, encryption or Supabase directly. They go throug
 
 | ID | Requirement |
 | --- | --- |
-| TR1 | Every PRD feature except sharing, login and web push works in airplane mode |
+| TR1 | Every PRD feature except sharing and web push works in airplane mode |
 | TR2 | A save finishes on the phone before the screen confirms it |
 | TR3 | Database changes use numbered migrations, tested from every released version |
 | TR4 | Every record has a random UUID and a last-changed time, so imports and hand backs merge without duplicates |
@@ -72,21 +72,17 @@ Screens never call the database, encryption or Supabase directly. They go throug
 
 The limit is about 1 MB per package. Hand back uses the same steps with new visits only.
 
-## Optional login
+## Login is version 2
 
-Login adds two things at launch: seeing and cancelling your pending shares from another device, and managing web reminder devices. It does **not** back up records, and the app must say so on the login screen.
+There are no accounts at launch. The phone that creates a share keeps a private token, and that token is how it cancels or tracks the share. If the phone is lost, unused shares still expire after seven days.
 
-- Sign in with a one-time code sent by email. There is no password.
-- An account stores the email address and links to pending shares and reminder devices.
-- Signing out leaves every record on the phone.
-- Google Play requires a way to [delete the account](https://support.google.com/googleplay/android-developer/answer/13327111?hl=en) in the app and from a web page.
-- Supabase's built-in email sender is [limited to two messages an hour and to your own team](https://supabase.com/docs/guides/auth/auth-smtp), so a separate email service is needed before testers can log in.
+When login is built, it needs an email service, because Supabase's built-in sender is [limited to two messages an hour and to your own team](https://supabase.com/docs/guides/auth/auth-smtp). Google Play will also require [account deletion](https://support.google.com/googleplay/android-developer/answer/13327111?hl=en) in the app and on a web page. Login must never become a condition for using the app.
 
 ## Security
 
 | Threat | Protection |
 | --- | --- |
-| Someone breaks into Supabase | Only locked packages, hashes, email addresses, push addresses and times are there |
+| Someone breaks into Supabase | Only locked packages, hashes, push addresses and times are there |
 | A shared link is forwarded | It works once, expires, and can be cancelled |
 | A chat app previews the link | Previewing never collects the package |
 | Someone guesses links | Tokens are random 256-bit values, and requests are rate limited |

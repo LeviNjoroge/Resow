@@ -13,7 +13,7 @@ You are the lead engineer and product designer for Resow, a free ministry app fo
 1. A Flutter app for Android.
 2. The same Flutter code as a progressive web app, which also serves iPhone users.
 3. A small static marketing website.
-4. A Supabase project for encrypted shares, opt-in web push and optional login.
+4. A Supabase project for encrypted shares and opt-in web push. There is no login; it is planned for version 2.
 
 The website lives at `resow.lensor.tech`. The README lists the other addresses and the Android package ID. Confirm them with me before Phase 2, because the web app's address and the package ID are hard to change later.
 
@@ -29,7 +29,7 @@ The website lives at `resow.lensor.tech`. The README lists the other addresses a
 
 ### Privacy rules
 
-- Keep records on the device. Login is optional. No advertising or analytics.
+- Keep records on the device. There is no login. No advertising or analytics.
 - Encrypt the Android database and keep its key in the phone's secure storage. The web app cannot offer the same protection, so never claim that it does.
 - Encrypt shares on the device with established, reviewed cryptography. Do not invent a scheme. Keep the key after the `#` in the link so it never reaches the relay.
 - Never write names, addresses, notes or share links to logs.
@@ -42,7 +42,7 @@ The website lives at `resow.lensor.tech`. The README lists the other addresses a
 - Aim for the feel of a well-made Apple app: minimal, calm, modern and premium. Minimalism is the rule that settles design arguments: if a screen works without something, leave it out.
 - Use the name as a verb where it reads naturally, such as "Resow" on the main button and "Time to resow with Mary" in a reminder.
 - Use five bottom tabs: Today, People, Map, Schedule, More. Give each screen one main action.
-- Use one accent colour on neutrals from a single hue, generous space, large titles, grouped lists and few dividing lines.
+- Offer five colour themes (Green by default, Brown, Blue, Purple and Pink), each in light and dark. Within a theme, use one accent on neutrals of the same hue, generous space, large titles, grouped lists and few dividing lines.
 - Use Inter and one open-licensed outline icon set. Do not bundle Apple's San Francisco font or SF Symbols.
 - Never use thin weights for small text. Never let button text wrap.
 - Show status in words as well as colour.
@@ -69,7 +69,7 @@ Start by reading the documents. Then give me your questions, the main technical 
 
 ### Phase 1: Design
 
-Design the Today, People, Map, Schedule and More tabs, a person's page and the Log visit screen. Include empty, loading, error, overdue, covered and do-not-call states, in light and dark mode. Show me two directions for Today and Log visit before designing the rest. Then write the theme values.
+Design the Today, People, Map, Schedule and More tabs, a person's page and the Log visit screen. Include empty, loading, error, overdue, covered and do-not-call states, in light and dark mode. Follow `design-system/project/README.md` and turn `design-system/project/tokens.json` into the Flutter theme without changing a value. Build Today and Log visit first and show them to me before the rest.
 
 ### Phase 2: iPhone web check
 
@@ -101,7 +101,7 @@ Add offline support, an iPhone install guide, a persistent-storage request, stro
 
 ### Phase 9: Marketing website
 
-Build a fast static site with the pages listed under "Search and discovery" in the PRD, plus the shared-link page. Follow my design system; ask me for it if it is not in the project. Then apply these rules:
+Build a fast static site with the pages listed under "Search and discovery" in the PRD, plus the shared-link page. Follow the design system in `design-system/project/`, using the green theme and the logo in `brand/`. Then apply these rules:
 
 - Add meta tags and a preview image.
 - Use few alignment lines, one hue for all shades and eased gradients.
