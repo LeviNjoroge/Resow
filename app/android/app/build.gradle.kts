@@ -6,7 +6,9 @@ plugins {
 
 android {
     namespace = "tech.lensor.resow"
-    compileSdk = flutter.compileSdkVersion
+    // Newer than Flutter asks for, because flutter_local_notifications needs it.
+    // It changes nothing about which phones can install the app.
+    compileSdk = 37
     ndkVersion = flutter.ndkVersion
 
     compileOptions {

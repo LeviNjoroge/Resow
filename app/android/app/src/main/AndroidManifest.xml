@@ -12,8 +12,10 @@
     <!-- Sets waiting reminders again after the phone restarts. The question
          for notifications themselves comes with flutter_local_notifications. -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
-    <!-- Tablets without GPS can still install the app. -->
+    <!-- Devices without these can still install the app. -->
+    <uses-feature android:name="android.hardware.location" android:required="false"/>
     <uses-feature android:name="android.hardware.location.gps" android:required="false"/>
+    <uses-feature android:name="android.hardware.microphone" android:required="false"/>
     <application
         android:label="${appLabel}"
         android:name="${applicationName}"
