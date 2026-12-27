@@ -1,0 +1,60 @@
+# Reminders and hour goals
+
+**Decided, 27 December 2026.** Not yet tried on a real phone or a real iPhone.
+
+## How reminders are kept right
+
+`lib/core/reminders/reminders.dart` is the only place that schedules. It works out every reminder there should be, compares that with what is scheduled, and changes only the difference. It does so when a plan, a person or a choice changes, when the app opens and when it comes back.
+
+- One day and one hour before a visit, unless the reader chose others. "Did you visit Mary?" comes one or two hours after, if it was not logged, moved or cancelled.
+- A visit is a time on the wall. 2:00 pm stays 2:00 pm in another time zone, and "1 day before" is the same time the day before, also when the clocks change that night.
+- Nobody handed over, deleted or marked Do not call is ever in the list.
+- 200 at most, soonest first. Some phones allow an app 500 alarms.
+
+## On Android: `flutter_local_notifications`
+
+BSD licence, version 23.2.0, maintained. `flutter_timezone` (Apache 2.0) and `timezone` (BSD) were in the app already. Nothing goes through a server.
+
+**No exact alarms.** A reminder an hour before a visit may be some minutes late. In return the app needs no special permission: Android 14 no longer gives the exact one by itself, and Google Play expects a clock or a calendar behind it. When the phone sleeps, Android decides the moment.
+
+Permissions: the notification question (`POST_NOTIFICATIONS`), and `RECEIVE_BOOT_COMPLETED`, so that reminders survive a restart. After a restart they come back as they were. If the time zone changed too, they are put right when Resow is next opened.
+
+**Words outside the encrypted records.** The plugin keeps the text of waiting reminders, a first name and a time, in the app's private storage, so that Android can show them while Resow is closed. That file is not encrypted by us. No address, note or full name is ever in it. **Show names** off takes the names out at once. `legal/privacy-policy.md` should say this before launch.
+
+## In the web app: push messages
+
+A browser cannot wake itself, so our server does it.
+
+1. The browser gives an address for messages. `register-push` keeps it with a hash of a token that only this browser has.
+2. `sync-reminders` keeps a list of times, each with a random ref.
+3. Every minute `send-reminders` sends what is due. The message holds the ref and nothing else.
+4. `web/sw.js` finds the words for that ref in this browser and shows them. If there are none, for example because the visit was cancelled without internet, it says "Open Resow to see your visits.", since browsers insist that something is shown.
+
+The words are in the browser's own storage (IndexedDB), which is **not encrypted**. They go when reminders are turned off.
+
+`web-push` 4.0.0 (Mozilla Public License 2.0, maintained by people at Mozilla) locks and signs the messages. Nothing about that is our own work. `supabase/tests/push_message.test.ts` opens a message without the library, following RFC 8291 and RFC 8292.
+
+The server only calls the push services of Chrome, Edge, Samsung Internet, Firefox and Safari. Otherwise a stranger could make it call any address.
+
+### Turning it on
+
+It is off until all of this is done:
+
+1. `npx web-push generate-vapid-keys`, once. Changing the keys later turns reminders off for everyone.
+2. Secrets in Supabase: `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, and `PUSH_HASH_KEY` (at least 32 random characters).
+3. Deploy the three functions with `verify_jwt = false`, and set the schedule in `docs/BACKEND_SCHEMA.md`.
+4. Build the web app with `--dart-define` for `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` and `PUSH_PUBLIC_KEY` (the same public key).
+
+An iPhone allows this only after Resow was added to the Home Screen.
+
+## Hour goals
+
+Every goal can be changed or left empty. The app never calls one official.
+
+| | Suggested | Found on 27 December 2026 |
+|---|---|---|
+| Regular | 50 a month | jw.org, [Style and Terminology Guide](https://www.jw.org/en/global-communications/terminology-guide/): 600 hours a year, 50 a month |
+| Auxiliary | Nothing | Same page: 15 or 30 hours a month |
+| Special campaign | Nothing | No figure found |
+
+These come from search results, not from the pages themselves, which could not be opened. An older page there, [on pioneers](https://www.jw.org/en/library/brochures/jehovahs-will/jw-pioneer/), still says 70 hours for regular pioneers. **The owner should confirm the 50.**
