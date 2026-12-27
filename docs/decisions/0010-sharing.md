@@ -56,7 +56,11 @@ Four functions, `create-share`, `claim-share`, `confirm-share` and `cancel-share
 
 ## Before it can be switched on
 
-- The Supabase project, both migrations, the four functions with `verify_jwt = false`, and the secret `SHARE_HASH_KEY`.
-- The build settings `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY`. Without them the sharing screens say it is not switched on.
+- Done on 27 December 2026: the Supabase project (Ireland), its tables, the four functions and the secret. A person was shared between two browsers through it.
+- Every build that should share needs these settings. Neither value is secret. Without them the sharing screens say it is not switched on.
+
+  ```bash
+  --dart-define=SUPABASE_URL=https://rnhnawucpnsrezxbwqzz.supabase.co --dart-define=SUPABASE_PUBLISHABLE_KEY=sb_publishable_qheUT7G97S43l1jIslcX8Q_ImRHFQwK
+  ```
 - For links to open the Android app: `/.well-known/assetlinks.json` on resow.lensor.tech, with the SHA-256 of Google Play's signing key.
 - A page at `/s/` on the website, for phones without Resow. It must not load anything from elsewhere or keep the address.
