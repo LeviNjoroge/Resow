@@ -9,8 +9,6 @@ These are working drafts, not legal advice. A Kenyan advocate who handles data p
 | [PRIVACY EMAIL] | All public pages, Play listing. Use an address you will read for years |
 | [EU REPRESENTATIVE], [UK REPRESENTATIVE] | Privacy policy. Remove that paragraph until Europe opens |
 | [EFFECTIVE DATE] | The day the pages go live |
-| [SUPABASE REGION] | Privacy policy, data register, impact assessment, letter |
-| [WEBSITE HOST] | Privacy policy, data register |
 | [MAP PROVIDER], [MAP PROVIDER'S REQUIRED CREDIT] | Privacy policy, data register, notices, Play answers |
 
 Your name (Levi Njoroge Jr) and Kericho County are filled in. Check that the name matches your ID and your Google Play account exactly. The letter also needs a date, staff number and turnover.

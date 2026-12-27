@@ -54,6 +54,13 @@ void main() {
       );
     });
 
+    test('from version 1 keeps every record', () async {
+      final db = ResowDatabase(old.newConnection());
+      addTearDown(db.close);
+      expect((await db.select(db.people).get()).single.name, 'Amara');
+      expect(await db.select(db.media).get(), isEmpty);
+    });
+
     test('keeps every record', () async {
       final db = NextVersion(old.newConnection());
       addTearDown(db.close);

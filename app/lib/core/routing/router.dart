@@ -1,9 +1,43 @@
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../features/backup/backup_page.dart';
+import '../../features/backup/import_page.dart';
+import '../../features/lock/app_lock_page.dart';
 import '../../features/log_visit/log_visit_page.dart';
-import '../../features/placeholder/placeholder_page.dart';
+import '../../features/map/map_page.dart';
+import '../../features/more/about_page.dart';
+import '../../features/more/appearance_page.dart';
+import '../../features/more/document_page.dart';
+import '../../features/more/help_page.dart';
+import '../../features/more/more_page.dart';
+import '../../features/more/pioneer_page.dart';
+import '../../features/more/reminders_page.dart';
+import '../../features/more/summary_page.dart';
+import '../../features/people/add_person_page.dart';
+import '../../features/people/all_visits_page.dart';
+import '../../features/people/edit_person_page.dart';
+import '../../features/people/edit_visit_page.dart';
+import '../../features/people/items_page.dart';
+import '../../features/people/lesson_page.dart';
+import '../../features/people/people_page.dart';
+import '../../features/people/person_page.dart';
+import '../../features/people/search_page.dart';
+import '../../features/schedule/add_hours_page.dart';
+import '../../features/schedule/plan_when_page.dart';
+import '../../features/schedule/plan_who_page.dart';
+import '../../features/schedule/schedule_page.dart';
+import '../../features/sharing/accept_page.dart';
+import '../../features/sharing/hand_back_page.dart';
+import '../../features/sharing/hand_over_page.dart';
+import '../../features/sharing/paste_link_page.dart';
+import '../../features/sharing/share_page.dart';
+import '../../features/sharing/take_back_page.dart';
+import '../../features/sharing/with_friends_page.dart';
 import '../../features/today/today_page.dart';
+import '../../features/web_app/install_page.dart';
+import '../../features/welcome/nudges.dart';
+import '../../features/welcome/welcome_page.dart';
 import '../theme/icons.g.dart';
 import '../theme/look.dart';
 import '../widgets/rs_column.dart';
@@ -14,25 +48,100 @@ import 'transitions.dart';
 
 const _tabs = [
   (Routes.today, RsTab('Today', Glyph.sun), TodayPage()),
-  (Routes.people, RsTab('People', Glyph.users), PlaceholderPage('People')),
-  (Routes.map, RsTab('Map', Glyph.map), PlaceholderPage('Map')),
-  (
-    Routes.schedule,
-    RsTab('Schedule', Glyph.calendar),
-    PlaceholderPage('Schedule'),
-  ),
-  (Routes.more, RsTab('More', Glyph.ellipsis), PlaceholderPage('More')),
+  (Routes.people, RsTab('People', Glyph.users), PeoplePage()),
+  (Routes.map, RsTab('Map', Glyph.map), MapPage()),
+  (Routes.schedule, RsTab('Schedule', Glyph.calendar), SchedulePage()),
+  (Routes.more, RsTab('More', Glyph.ellipsis), MorePage()),
 ];
 
-GoRouter createRouter({String initialLocation = Routes.today}) {
+final _pages = <(String, Widget Function(GoRouterState))>[
+  ('/log/:id', (s) => LogVisitPage(personId: s.pathParameters['id']!)),
+  ('/people/search', (s) => const SearchPage()),
+  (
+    '/people/add',
+    (s) =>
+        AddPersonPage(pin: _pin(s), restore: s.uri.queryParameters['restore']),
+  ),
+  ('/person/:id', (s) => PersonPage(personId: s.pathParameters['id']!)),
+  (
+    '/person/:id/edit',
+    (s) => EditPersonPage(personId: s.pathParameters['id']!),
+  ),
+  (
+    '/person/:id/visits',
+    (s) => AllVisitsPage(personId: s.pathParameters['id']!),
+  ),
+  (
+    '/person/:id/visit/:visit',
+    (s) => EditVisitPage(
+      personId: s.pathParameters['id']!,
+      visitId: s.pathParameters['visit']!,
+    ),
+  ),
+  (
+    '/person/:id/visit/:visit/items',
+    (s) => ItemsPage(
+      personId: s.pathParameters['id']!,
+      visitId: s.pathParameters['visit']!,
+    ),
+  ),
+  ('/person/:id/lesson', (s) => LessonPage(personId: s.pathParameters['id']!)),
+  ('/person/:id/share', (s) => SharePage(personId: s.pathParameters['id']!)),
+  (
+    '/person/:id/hand-back',
+    (s) => HandBackPage(personId: s.pathParameters['id']!),
+  ),
+  (
+    '/hand-over',
+    (s) => HandOverPage(personId: s.uri.queryParameters['person']),
+  ),
+  (
+    '/person/:id/take-back',
+    (s) => TakeBackPage(personId: s.pathParameters['id']!),
+  ),
+  ('/with-friends', (s) => const WithFriendsPage()),
+  (Routes.openShared, (s) => const AcceptPage()),
+  ('/paste', (s) => const PasteLinkPage()),
+  ('/plan', (s) => const PlanWhoPage()),
+  ('/plan/:id', (s) => PlanWhenPage(personId: s.pathParameters['id']!)),
+  ('/hours/:date', (s) => AddHoursPage(date: s.pathParameters['date']!)),
+  ('/more/summary', (s) => const SummaryPage()),
+  ('/more/reminders', (s) => const RemindersPage()),
+  ('/more/pioneer', (s) => const PioneerPage()),
+  ('/more/appearance', (s) => const AppearancePage()),
+  ('/more/help', (s) => const HelpPage()),
+  ('/more/about', (s) => const AboutPage()),
+  ('/more/about/:doc', (s) => DocumentPage(name: s.pathParameters['doc']!)),
+  ('/more/backup', (s) => const BackupPage()),
+  ('/more/import', (s) => const ImportPage()),
+  ('/more/lock', (s) => const AppLockPage()),
+  ('/welcome', (s) => const WelcomePage()),
+  ('/install', (s) => const InstallPage()),
+];
+
+({double latitude, double longitude})? _pin(GoRouterState state) {
+  final latitude = double.tryParse(state.uri.queryParameters['lat'] ?? '');
+  final longitude = double.tryParse(state.uri.queryParameters['lng'] ?? '');
+  return latitude == null || longitude == null
+      ? null
+      : (latitude: latitude, longitude: longitude);
+}
+
+GoRouter createRouter({
+  String initialLocation = Routes.today,
+
+  /// Sends an address somewhere else, or returns null.
+  String? Function(Uri address)? redirect,
+}) {
   // In a browser, Back then closes Log visit instead of leaving the app.
   GoRouter.optionURLReflectsImperativeAPIs = true;
   return GoRouter(
     initialLocation: initialLocation,
+    redirect: (_, state) => redirect?.call(state.uri),
     onException: (_, _, router) => router.go(Routes.today),
     routes: [
       StatefulShellRoute.indexedStack(
-        builder: (context, state, shell) => _Shell(shell),
+        builder: (context, state, shell) => Nudges(child: _Shell(shell)),
         branches: [
           for (final (path, _, page) in _tabs)
             StatefulShellBranch(
@@ -46,22 +155,12 @@ GoRouter createRouter({String initialLocation = Routes.today}) {
             ),
         ],
       ),
-      GoRoute(
-        path: '/log/:id',
-        pageBuilder: (context, state) => risingPage(
-          context,
-          state,
-          LogVisitPage(personId: state.pathParameters['id']!),
+      for (final (path, build) in _pages)
+        GoRoute(
+          path: path,
+          pageBuilder: (context, state) =>
+              risingPage(context, state, build(state)),
         ),
-      ),
-      GoRoute(
-        path: '/person/:id',
-        pageBuilder: (context, state) => risingPage(
-          context,
-          state,
-          const PlaceholderPage('Person', back: true),
-        ),
-      ),
     ],
   );
 }

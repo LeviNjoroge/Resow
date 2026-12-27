@@ -37,19 +37,25 @@ class RsButton extends StatelessWidget {
     super.key,
     required this.onTap,
     this.wide = false,
+    this.off = false,
   });
 
   final String label;
   final VoidCallback? onTap;
   final bool wide;
 
+  /// Pale, and does nothing, until something else on the screen is done.
+  final bool off;
+
   @override
   Widget build(BuildContext context) => RsTap(
-    onTap: onTap,
+    onTap: off ? null : onTap,
     radius: _round,
     child: DecoratedBox(
       decoration: ShapeDecoration(
-        color: Look.of(context).palette.accent,
+        color: off
+            ? Look.of(context).palette.surfaceTint
+            : Look.of(context).palette.accent,
         shape: const StadiumBorder(),
       ),
       child: ConstrainedBox(
@@ -62,7 +68,7 @@ class RsButton extends StatelessWidget {
           child: Align(
             widthFactor: 1,
             heightFactor: 1,
-            child: _Label(label, Tone.onAccent),
+            child: _Label(label, off ? Tone.soft : Tone.onAccent),
           ),
         ),
       ),
@@ -101,10 +107,14 @@ class RsTool extends StatelessWidget {
     super.key,
     required this.name,
     required this.onTap,
+    this.tone = Tone.ink,
   });
 
   final Glyph glyph;
   final String name;
+
+  /// [Tone.accent] for the screen's main tool.
+  final Tone tone;
   final VoidCallback? onTap;
 
   @override
@@ -113,6 +123,6 @@ class RsTool extends StatelessWidget {
     label: name,
     radius: _round,
     align: Alignment.center,
-    child: RsIcon(glyph),
+    child: RsIcon(glyph, tone: tone),
   );
 }

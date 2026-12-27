@@ -1,17 +1,29 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:drift/drift.dart';
-import 'package:flutter/foundation.dart' show mapEquals;
+import 'package:flutter/foundation.dart' show Uint8List, mapEquals, setEquals;
 import 'package:uuid/data.dart';
 import 'package:uuid/rng.dart';
 import 'package:uuid/uuid.dart';
 
+import 'backup.dart';
 import 'data_errors.dart';
 import 'database/converters.dart';
 import 'database/database.dart';
 import 'database/tables.dart';
 import 'models.dart';
 import 'people_repository.dart';
+import 'person_records.dart';
+import 'plans.dart';
+import 'safety.dart';
+import 'sharing.dart';
+
+part 'records/backup.dart';
+part 'records/people.dart';
+part 'records/plans.dart';
+part 'records/settings.dart';
+part 'records/sharing.dart';
 
 final _uuid = Uuid(goptions: GlobalOptions(CryptoRNG()));
 
@@ -225,6 +237,7 @@ WHERE p.id = ?1''',
               outcome: visit.outcome,
               discussed: Value(_text(visit.discussed)),
               nextTopic: Value(_text(visit.nextTopic)),
+              coverId: Value((await _covering(personId))?.id),
               createdAt: at,
               updatedAt: at,
             ),
@@ -285,6 +298,7 @@ WHERE p.id = ?1''',
         if (draft != null) {
           await _delete(_db.drafts, (d) => d.personId.equals(personId));
         }
+        await _moveRecordings(personId, id);
       }
       return (id, _Undo(id, before, after, draft));
     });
@@ -309,6 +323,7 @@ WHERE p.id = ?1''',
       }
 
       await _delete(_db.visits, (v) => v.id.equals(visitId));
+      await _dropUnusedMedia();
       final old = {for (final plan in undo.before) plan.id: plan};
       for (final plan in undo.after) {
         final was = old[plan.id];
@@ -340,10 +355,11 @@ WHERE p.id = ?1''',
           "$column LIKE ?$i ESCAPE '\\'",
     ].join(' OR ');
 
+    final kind = _kindOf(search, _date(_today));
     final where = patterns.isEmpty
         ? ''
         : '''
-WHERE ${matches(['p.name', 'p.address', 'p.location_notes'])}
+WHERE ${kind == null ? '' : '$kind OR '}${matches(['p.name', 'p.address', 'p.location_notes'])}
   OR p.id IN (SELECT n.person_id FROM visits n
     WHERE ${matches(['n.discussed', 'n.next_topic'])})
   OR p.id IN (SELECT s.person_id FROM studies s
@@ -482,7 +498,10 @@ WHERE ${matches(['p.name', 'p.address', 'p.location_notes'])}
 
   @override
   Future<void> deleteVisit(String visitId) async {
-    await _save(() => _delete(_db.visits, (v) => v.id.equals(visitId)));
+    await _save(() async {
+      await _delete(_db.visits, (v) => v.id.equals(visitId));
+      await _dropUnusedMedia();
+    });
     await _eraseTraces();
   }
 
@@ -498,6 +517,7 @@ WHERE ${matches(['p.name', 'p.address', 'p.location_notes'])}
             DeletedPeopleCompanion.insert(id: personId),
             mode: InsertMode.insertOrIgnore,
           );
+      await _dropUnusedMedia();
       _db.markTablesUpdated(_db.allTables);
     });
     _undo.remove(personId);
@@ -533,6 +553,7 @@ WHERE ${matches(['p.name', 'p.address', 'p.location_notes'])}
       await _delete(_db.studies, (t) => t.personId.equals(personId));
       await _delete(_db.covers, (t) => t.personId.equals(personId));
       await _delete(_db.drafts, (t) => t.personId.equals(personId));
+      await _dropUnusedMedia();
     });
     _undo.remove(personId);
     await _eraseTraces();
@@ -681,6 +702,19 @@ WHERE ${matches(['p.name', 'p.address', 'p.location_notes'])}
     TableInfo<T, R> table,
     Expression<bool> Function(T) where,
   ) => (_db.delete(table)..where(where)).go();
+
+  /// Removes pictures and recordings that nothing points at any more. Call it
+  /// inside the save that removed or replaced what did. A recording that waits
+  /// for its visit is named after its person, and goes when they go.
+  Future<void> _dropUnusedMedia() => _db.customUpdate(
+    'DELETE FROM media WHERE name NOT IN (SELECT file_name FROM voice_notes) '
+    'AND name NOT IN (SELECT avatar_value FROM people '
+    'WHERE avatar_value IS NOT NULL) '
+    "AND NOT (name LIKE 'draft.%' AND substr(name, 7, 36) IN "
+    "(SELECT id FROM people WHERE status <> 'do_not_call'))",
+    updates: {_db.media},
+    updateKind: UpdateKind.delete,
+  );
 
   /// Deleted words can linger in the write-ahead log. This empties it.
   Future<void> _eraseTraces() async {
@@ -834,6 +868,22 @@ bool _sameRows(List<QueryRow> a, List<QueryRow> b) {
     if (!mapEquals(a[i].data, b[i].data)) return false;
   }
   return true;
+}
+
+/// Someone who types "study" or "overdue" is looking for those people too.
+String? _kindOf(String search, String today) {
+  final typed = search.trim().toLowerCase();
+  if (typed.length < 4) return null;
+  for (final (words, condition) in [
+    ('study', "p.stage = 'study'"),
+    ('bible study', "p.stage = 'study'"),
+    ('overdue', "v.local_date < '$today'"),
+    ('do not call', "p.status = 'do_not_call'"),
+    ('do not return', "p.status = 'do_not_return'"),
+  ]) {
+    if (words.startsWith(typed)) return '($condition)';
+  }
+  return null;
 }
 
 /// What to look for. SQLite ignores case only in plain English letters, so

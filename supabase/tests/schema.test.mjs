@@ -4,7 +4,7 @@ const q=async(s,p)=>(await db.query(s,p)).rows;
 const ok=(l,c)=>{n++;if(!c)bad++;console.log(c?'ok  ':'FAIL',l)};
 const fails=async(l,s,p)=>{let e=false;try{await db.query(s,p)}catch{e=true}ok(l,e)};
 await db.exec(`create role anon;create role authenticated;create role service_role bypassrls;`);
-await db.exec(fs.readFileSync('../migrations/20261227000000_resow_server.sql','utf8'));
+await db.exec(fs.readFileSync('../migrations/20261227174326_resow_server.sql','utf8'));
 const h=c=>c.repeat(64);
 await db.exec('set role service_role');
 const add=(l,m)=>q(`insert into shares(lookup_hash,manage_hash,kind,ciphertext) values($1,$2,'share','x') returning id`,[l,m]);

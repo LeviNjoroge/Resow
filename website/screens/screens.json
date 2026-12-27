@@ -1,14 +1,5 @@
 {
-  "accept": { "kind": "drawing", "alt": "A screen that says: Daniel wants to share Grace's details with you. Please look after them as you would your own notes. The choices are Accept and No thanks." },
-  "covering": { "kind": "drawing", "alt": "Grace Achieng's page on a friend's phone: Today, 4:30 pm, for Daniel. Below are Log visit, Call, Directions and Hand back, then short notes from two earlier visits." },
-  "hand-back": { "kind": "drawing", "alt": "A screen titled Hand Grace back to Daniel. It says two visits go along with Ruth's name on them, and that her copy stays grey for 14 days, then deletes itself." },
-  "share": { "kind": "drawing", "alt": "A screen titled Share Mary. Name and place, phone and next visit are ticked, notes from visits are not. A box confirms that Mary agreed, above a Create link button." },
-  "log-visit": { "kind": "drawing", "alt": "The Log visit screen for Mary Wanjiru: Met or Not at home, what you talked about, something for next time, the next visit on Saturday at 2:00 pm, and Save." },
-  "today": { "kind": "drawing", "alt": "The Today screen. Mary Wanjiru is next at 2:00 pm, with the note Pick up at why we can trust the Bible. Below her are Grace, for Daniel, and Peter, overdue since Tuesday." },
-  "person": { "kind": "drawing", "alt": "Mary Wanjiru's page: green door behind the pharmacy, next visit today at 2:00 pm, and her last three visits with a short note for each." },
-  "study": { "kind": "drawing", "alt": "James Mwangi's study page: Wednesday at 6:00 pm, Lesson 8 from question 3, then notes on how lesson 7 went." },
-  "schedule": { "kind": "drawing", "alt": "The Schedule screen: a December calendar with dots on days that have visits, and two visits listed for the 27th." },
-  "install-iphone": { "kind": "drawing", "alt": "A guide titled Add Resow to your Home Screen: tap Share, choose Add to Home Screen, then open Resow from its new icon." },
-  "backup": { "kind": "drawing", "alt": "The Back up screen, with a passphrase typed twice and the warning that nobody can open the file without it." },
-  "welcome-web": { "kind": "drawing", "alt": "The web app's first screen: Remember the people you visit. Your records stay in this browser, so keep this device locked. Below are Start and Import a backup." }
+  "today": {"kind": "screenshot", "alt": "The Today screen. Mary Wanjiru is next at 2:00 pm, with the note Pick up at why we can trust the Bible. Below her are Grace at 4:30 pm and Peter, overdue since Friday."},
+  "log-visit": {"kind": "screenshot", "alt": "The Log visit screen for Mary Wanjiru: Met or Not at home, what you talked about, something for next time, the next visit on Wednesday 6 January at 2:00 pm, and Save."},
+  "covering": {"kind": "screenshot", "alt": "Esther Naliaka’s page on a friend’s phone: Thursday, 11:00 am, for Daniel. Below are Log visit, Call, Message, Directions and Hand back, then a short note from an earlier visit."}
 }

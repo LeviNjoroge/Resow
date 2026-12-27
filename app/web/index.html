@@ -30,6 +30,24 @@
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="manifest" href="manifest.json">
 
+  <script>
+    // Both happen before Flutter starts. See lib/features/web_app/web_host.dart.
+    window.resow = { install: null, link: null };
+    addEventListener('beforeinstallprompt', (event) => {
+      event.preventDefault(); // Resow asks on its own screen.
+      resow.install = event;
+      dispatchEvent(new Event('resow-install'));
+    });
+    addEventListener('appinstalled', () => { resow.install = null; });
+    // A shared link holds the key to what it carries, so it must not stay in
+    // the address or the history.
+    const shared = location.href.match(/\/s\/([^/#?]+)\/?(#.*)?$/);
+    if (shared && shared[1] !== 'open') {
+      resow.link = 'https://resow.lensor.tech/s/' + shared[1] + (shared[2] ?? '');
+      history.replaceState(null, '', new URL('#/s/open', document.baseURI));
+    }
+  </script>
+
   <!-- The same plain ground the app draws, so nothing flashes at the start. -->
   <style>
     html, body { margin: 0; background: #F9FBF9; }

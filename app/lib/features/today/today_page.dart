@@ -3,15 +3,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/data/models.dart';
+import '../../core/reminders/reminders.dart';
 import '../../core/routing/routes.dart';
 import '../../core/theme/look.dart';
 import '../../core/theme/type.dart';
 import '../../core/widgets/rs_buttons.dart';
 import '../../core/widgets/rs_page.dart';
 import '../../core/widgets/rs_rows.dart';
-import '../../core/widgets/rs_toast.dart';
 import '../records.dart';
 import '../when.dart';
+import 'lock_ask.dart';
 
 /// Who to visit next, then who else is due.
 class TodayPage extends ConsumerStatefulWidget {
@@ -54,14 +55,16 @@ class _TodayPageState extends ConsumerState<TodayPage> {
   Widget build(BuildContext context) {
     final today = ref.watch(todayProvider);
     final view = today.value;
-    return switch ((today.hasError, view)) {
-      (true, _) => _page([
-        _Failed(ref.watch(recordsProblemProvider), onRetry: _retry),
-      ]),
-      (_, null) => _page(const []),
-      (_, final view?) when !view.hasPeople => _page([const _Nobody()]),
-      (_, final view?) => _due(view),
-    };
+    return LockAsk(
+      child: switch ((today.hasError, view)) {
+        (true, _) => _page([
+          _Failed(ref.watch(recordsProblemProvider), onRetry: _retry),
+        ]),
+        (_, null) => _page(const []),
+        (_, final view?) when !view.hasPeople => _page([const _Nobody()]),
+        (_, final view?) => _due(view),
+      },
+    );
   }
 
   void _retry() => ref
@@ -108,12 +111,15 @@ class _TodayPageState extends ConsumerState<TodayPage> {
           },
         ),
       ],
-      bottom: next == null
+      bottom:
+          next == null &&
+              const {
+                RemindersState.off,
+                RemindersState.blocked,
+              }.contains(ref.watch(remindersStateProvider).value)
           ? RsWordButton(
               'Turn on reminders',
-              onTap: () => ref
-                  .read(toastProvider.notifier)
-                  .show(const Toast('Reminders come later')),
+              onTap: () => context.push(Routes.reminders),
             )
           : null,
     );
@@ -186,11 +192,11 @@ class _Next extends StatelessWidget {
   );
 }
 
-class _Nobody extends ConsumerWidget {
+class _Nobody extends StatelessWidget {
   const _Nobody();
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) => ConstrainedBox(
+  Widget build(BuildContext context) => ConstrainedBox(
     constraints: const BoxConstraints(maxWidth: 300),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -202,12 +208,7 @@ class _Nobody extends ConsumerWidget {
           tone: Tone.soft,
         ),
         const SizedBox(height: Space.s20),
-        RsButton(
-          'Add person',
-          onTap: () => ref
-              .read(toastProvider.notifier)
-              .show(const Toast('Adding people comes later')),
-        ),
+        RsButton('Add person', onTap: () => context.push(Routes.addPerson())),
       ],
     ),
   );

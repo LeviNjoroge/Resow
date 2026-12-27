@@ -9,6 +9,9 @@ import 'rs_column.dart';
 Future<T?> showRsSheet<T>(
   BuildContext context, {
   required String title,
+
+  /// False when the choices speak for themselves. The title is still spoken.
+  bool showTitle = true,
   required WidgetBuilder builder,
 }) {
   final ground = Look.of(context).palette;
@@ -16,6 +19,7 @@ Future<T?> showRsSheet<T>(
   return Navigator.of(context, rootNavigator: true).push(
     _SheetRoute<T>(
       title: title,
+      showTitle: showTitle,
       builder: builder,
       // Tinted with the theme's own ink in light, black in dark.
       barrier: dark
@@ -29,12 +33,14 @@ Future<T?> showRsSheet<T>(
 class _SheetRoute<T> extends PopupRoute<T> {
   _SheetRoute({
     required this.title,
+    required this.showTitle,
     required this.builder,
     required this.barrier,
     required this.duration,
   });
 
   final String title;
+  final bool showTitle;
   final WidgetBuilder builder;
   final Color barrier;
   final Duration duration;
@@ -74,14 +80,18 @@ class _SheetRoute<T> extends PopupRoute<T> {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: Space.s20),
-                    child: Semantics(
-                      header: true,
-                      child: RsText(title, role: TextRole.title),
+                  if (showTitle) ...[
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: Space.s20,
+                      ),
+                      child: Semantics(
+                        header: true,
+                        child: RsText(title, role: TextRole.title),
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: Space.s8),
+                    const SizedBox(height: Space.s8),
+                  ],
                   Flexible(child: Builder(builder: builder)),
                 ],
               ),

@@ -4,7 +4,7 @@
 import 'dart:io';
 
 final _attribute = RegExp(r'([\w-]+)="([^"]*)"');
-final _shape = RegExp(r'<(path|circle|rect)\s([^>]*?)/?>', dotAll: true);
+final _shape = RegExp(r'<(path|circle|rect|line)\s([^>]*?)/?>', dotAll: true);
 final _token = RegExp(r'[a-zA-Z]|-?(?:\d+\.?\d*|\.\d+)');
 
 /// Writes every command with absolute coordinates, tracking the pen.
@@ -64,6 +64,7 @@ String _draw(String kind, Map<String, String> a) => switch (kind) {
   'circle' =>
     '..addOval(Rect.fromCircle(center: const Offset(${a['cx']}, ${a['cy']}), '
         'radius: ${a['r']}))',
+  'line' => '..moveTo(${a['x1']}, ${a['y1']})..lineTo(${a['x2']}, ${a['y2']})',
   _ =>
     '..addRRect(RRect.fromRectAndRadius('
         'const Rect.fromLTWH(${a['x']}, ${a['y']}, ${a['width']}, ${a['height']}), '

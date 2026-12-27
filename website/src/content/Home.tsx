@@ -1,176 +1,150 @@
-import { Screen } from '../components/Screen';
-import { screens } from '../lib/screens';
-import { GetResow, released } from '../components/Frame';
+import { Screen, pictureNote } from '../components/Screen';
+import { InstallButtons, notOut, released } from '../components/Frame';
+import { donate, feedback, release } from '../site.config.mjs';
 
-const notes: Record<string, string> = {
-  drawing: 'Design drawings of the app we’re building. The people are invented.',
-  screenshot: 'Screenshots of Resow, with invented people.',
-};
+const Where = () => (
+  <>It will be free in Google Play for Android, and a web app for iPhone, iPad and computers.</>
+);
 
 export function Home() {
   return (
     <>
-      <section className="hero hero-back">
+      <section className="hero">
         <div className="wrap">
           <div className="copy">
-            <h1>The return visit app that lets a friend cover for you</h1>
+            <h1>Remember the people you visit</h1>
             <p className="lead">
-              Resow is a free return visit app for Jehovah’s Witnesses. Hand someone over while you’re away,
-              and your friend’s notes come home when you do.
+              Resow is a free return visit app for Jehovah’s Witnesses. Write a few lines after you leave,
+              and it tells you when to go back and where you stopped.
             </p>
-            {!released && (
-              <p className="status soft">
-                It’s being built now, for Android and as a <a href="/web-app">web app</a> for iPhone and any browser. There is nothing to download yet.
-              </p>
+            {released ? (
+              <>
+                <InstallButtons />
+                <p className="under">
+                  {notOut && <>{notOut} </>}
+                  {release.webApp && <>On a computer? <a href={release.webApp}>Open the web app</a></>}
+                  {!release.webApp && <a href="/install">How to install it</a>}
+                </p>
+              </>
+            ) : (
+              <div className="soon">
+                <p><strong>{notOut}</strong> We’re still building what you see here. <Where /></p>
+                <p><a className="more" href="/install">How you’ll install it</a></p>
+              </div>
             )}
-            <div className="actions">
-              <GetResow><a className="button" href="/share-a-return-visit">Cover a visit</a></GetResow>
-              <a className="more" href="/private-ministry-app">What stays private</a>
-            </div>
           </div>
-          <div className="rise">
-            <Screen name="covering" caption={false} first />
-          </div>
+          <div className="rise"><Screen name="today" first /></div>
         </div>
         <svg className="hill" viewBox="0 0 1440 140" preserveAspectRatio="none" aria-hidden="true"><path d="M0 140V96C260 22 560 0 860 14c240 11 430 48 580 92v34Z" /></svg>
       </section>
 
       <div className="ground">
-        <div className="wrap"><p className="note">{notes[screens.covering.kind]}</p></div>
-        <section className="section cover">
-          <div className="wrap pair">
-            <div className="text">
-              <h2>Daniel is away for three weeks. Grace still gets her visit.</h2>
-              <ol className="steps">
-                <li>
-                  <h3>Daniel chooses what to share</h3>
-                  <p>Her name and where she lives, perhaps her phone number and the next visit. Only what he ticks is sent, and only once he confirms that Grace agreed.</p>
-                </li>
-                <li>
-                  <h3>Ruth visits</h3>
-                  <p>Grace appears in Ruth’s list, marked “for Daniel”. Ruth can move the time to suit them both. Daniel’s phone goes quiet about it.</p>
-                </li>
-                <li>
-                  <h3>Ruth hands Grace back</h3>
-                  <p>Her new visits join Daniel’s notes with her name on them. He knows exactly where to pick up. Ruth’s copy deletes itself 14 days later.</p>
-                </li>
-              </ol>
-              <p className="actions"><a className="more" href="/share-a-return-visit">How to share a return visit</a></p>
-            </div>
-            <div className="phones">
-              <Screen name="accept" caption="Ruth is asked first." />
-              <Screen name="hand-back" caption="Only the new visits go home." />
-            </div>
+        <div className="wrap">
+          <p className="note">{pictureNote(['today', 'log-visit', 'covering'])}</p>
+          <div className="two">
+            <section id="after">
+              <h2>Say goodbye first. Write it down after.</h2>
+              <p>
+                What you talked about, what to cover next time, and when you’ll return. It’s one screen, and you can skip any part.
+                If nobody was home, it <mark>keeps the day and time</mark>.
+              </p>
+              <Screen name="log-visit" />
+            </section>
+            <section id="cover">
+              <h2>A friend can cover while you’re away</h2>
+              <p>
+                Ask the person first, then send your friend a private link. They visit while you’re gone, and hand the person back
+                with their new notes when you’re home.
+              </p>
+              <Screen name="covering" />
+            </section>
           </div>
-        </section>
+        </div>
       </div>
       <div className="fade" />
 
-      <section className="section">
-        <div className="wrap pair flip">
-          <div className="text">
-            <h2>Say goodbye first. Write it down after.</h2>
-            <p>
-              A notebook at the door can make a person feel watched. Resow is made for the walk back to the gate:
-              what you talked about, what to cover next time, and when you’ll return.
-            </p>
-            <p>
-              It’s one screen, and you can skip any part of it. If nobody was home, <mark>one tap</mark> keeps the day and time.
-            </p>
-            <p className="actions"><a className="more" href="/how-to-keep-track-of-return-visits">What’s worth writing down</a></p>
-          </div>
-          <Screen name="log-visit" caption={false} />
-        </div>
-      </section>
-
-      <section className="section">
-        <div className="wrap pair">
-          <div className="text">
-            <p className="quote">Time to resow with Mary.</p>
-            <p className="after-quote">
-              To resow is to sow seed again. Here it means going back to someone to carry on a Bible conversation.
-            </p>
-            <p>
-              Resow is made to remind you the day before a visit and again an hour before, with the thread of your last
-              talk beside the name. An hour after, it asks how things went. On Android this works with no internet.
-            </p>
-          </div>
-          <Screen name="today" caption={false} />
-        </div>
-      </section>
-
-      <section className="deep">
+      <section className="section" id="more">
         <div className="wrap">
-          <div className="wide">
-            <h2>We can’t read your notes, because we never have them.</h2>
-            <div className="columns">
-            <p>
-              There is no account, no advertising and no tracking. Your records stay on your phone or in your browser.
-              If you share someone, their details are locked on your device first, and the key never reaches us.
-            </p>
-            <p>
-              On Android your records are made to be encrypted as well. A browser protects them less well, so on iPhone it matters more that you keep
-              the phone locked.
-            </p>
-            </div>
-            <p className="actions"><a className="more" href="/private-ministry-app">What is stored, and where</a></p>
-          </div>
+          <h2>And a few more things</h2>
+          <p className="big">
+            Resow reminds you the day before a visit, and again an hour before. It keeps the lesson and the exact place where each Bible
+            study stopped. It puts people on a map, even where there’s no address. It counts pioneer hours, only if you want it to.
+            And your notes open with no signal.
+          </p>
         </div>
       </section>
 
-      <section className="section">
-        <div className="wrap pair flip">
-          <div className="text">
-            <h2>On an iPhone, it opens in the browser</h2>
+      <section className="section" id="private">
+        <div className="wrap">
+          <h2>We can’t read your notes</h2>
+          <div className="columns">
             <p>
-              Resow comes in two forms: an app for Android, and a web app for iPhone, iPad and computers. The web app needs no app store.
-              You add it to your Home Screen and open it from its own icon.
+              No account, no adverts, no tracking. Your notes stay on your phone or in your browser. When you share a person, the details
+              are locked on your device before they leave it, and we have no key.
             </p>
             <p>
-              They aren’t equal, and you should know that first. The web app keeps your records in the browser, where Resow doesn’t encrypt
-              them, and <mark>clearing the browser’s data can remove them.</mark> Keep the phone locked and back up often.
+              On Android, Resow encrypts your notes. A browser protects them less, so on an iPhone or a computer keep the device
+              locked. Clearing the browser’s data can also remove them.
             </p>
-            {released && <p className="actions"><GetResow /></p>}
-            <p className="actions"><a className="more" href="/web-app">How the web app works</a></p>
           </div>
-          <Screen name="install-iphone" caption={false} />
+          <p><a className="more" href="/privacy">Read the privacy policy</a></p>
         </div>
       </section>
 
-      <section className="section">
-        <div className="wrap pair top-align">
-          <div className="text">
-            <h2>Useful today, even on paper</h2>
-            <p>These guides don’t need the app.</p>
-            <ul className="list">
-              <li><a href="/how-to-keep-track-of-return-visits">How to keep track of return visits</a><p>Five things to note, and a weekly look back.</p></li>
-              <li><a href="/bible-study-tracker">Keeping a Bible study on track</a><p>Where you stopped, and what was left open.</p></li>
-              <li><a href="/pioneer-hours">Planning pioneer hours</a><p>A steady pace, with room for a slow week.</p></li>
-            </ul>
-          </div>
-          <div className="text">
-            <h2>Fair questions</h2>
-            <div className="answers">
-              <div>
-                <h3>Is Resow an official JW app?</h3>
-                <p>No. It’s an independent project, not made or approved by Jehovah’s Witnesses or any related organisation.</p>
-              </div>
-              <div>
-                <h3>What does it cost?</h3>
-                <p>Nothing. There are no paid features. Donations will be voluntary and unlock nothing.</p>
-              </div>
-              {!released && (
-                <div>
-                  <h3>When can I use it?</h3>
-                  <p>There’s no date yet. When it’s ready, the links will be on this page.</p>
-                </div>
-              )}
-              <div>
-                <h3>Will it work on an iPhone?</h3>
-                <p>Yes, as a web app you add to the Home Screen. An App Store version may come later. <a href="/web-app#iphone">How to install it</a></p>
-              </div>
+      <section className="section" id="questions">
+        <div className="wrap">
+          <h2>Questions</h2>
+          <div className="columns answers">
+            <div>
+              <h3>Is Resow an official JW app?</h3>
+              <p>No. It’s an independent project, not made or approved by Jehovah’s Witnesses or any related organisation.</p>
+            </div>
+            <div>
+              <h3>What does it cost?</h3>
+              <p>
+                Nothing. There are no paid features.
+                {donate && <> If you’d like to help, you can give through <a href={donate}>Buy Me a Coffee</a>. It unlocks nothing.</>}
+              </p>
+            </div>
+            <div>
+              <h3>What if I lose or change my phone?</h3>
+              <p>
+                Make a backup under <strong>More</strong>, <strong>Back up</strong>, and import it on the new phone. It’s locked with a
+                passphrase you choose. We have no copy and can’t reset the passphrase, so keep both safe.
+              </p>
+            </div>
+            <div>
+              <h3>How do I delete what I saved?</h3>
+              <p>
+                You can delete anyone from their own page. To delete everything, uninstall the Android app or clear the web app’s
+                data. If somebody saved notes about you, <a href="/your-details">read this</a>.
+              </p>
             </div>
           </div>
+          <p className="aside">
+            Is yours missing, or do you have an idea?{' '}
+            {feedback.endpoint
+              ? <a href="/feedback">Send us feedback</a>
+              : <><a href="/feedback">Feedback</a> opens when Resow is released.</>}
+          </p>
+        </div>
+      </section>
+
+      <section className="deep" id="install">
+        <div className="wrap">
+          <h2>{released ? 'Put Resow on your phone' : 'Coming to your phone'}</h2>
+          {released ? (
+            <>
+              <p>It’s free, and it opens ready to use.{notOut && <> {notOut}</>}</p>
+              <InstallButtons />
+              <p className="under"><a href="/install">Steps for every phone and computer</a></p>
+            </>
+          ) : (
+            <>
+              <p>{notOut} <Where /> There’s no date yet. When it’s ready, the install buttons will be right here.</p>
+              <p><a className="more" href="/install">How you’ll install it</a></p>
+            </>
+          )}
         </div>
       </section>
     </>

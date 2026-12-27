@@ -66,6 +66,7 @@ There are no user accounts at launch, so Supabase holds no email addresses.
 - `send-reminders` uses the `secret` mode.
 - Failed claims all return the same answer, so nobody can learn whether a link exists.
 - Rate limits use a keyed hash of the caller's address, never the address itself.
+- The three reminder functions are written and tested here, and not deployed. Their secrets and settings are in `docs/decisions/0008-reminders-and-hour-goals.md`.
 
 ### Version 2: login
 
@@ -232,7 +233,7 @@ grant execute on function
 
 ### Schedule
 
-Run this once per project after the functions are deployed. It has not been tested, because it needs a real Supabase project. Store the two secrets in Vault first, as the [scheduling guide](https://supabase.com/docs/guides/functions/schedule-functions) shows.
+The hourly clean-up is a migration and runs in the live project (Ireland, eu-west-1). Sending web reminders is not scheduled yet: `register-push`, `sync-reminders` and `send-reminders` are not deployed, and need `PUSH_HASH_KEY` and the two VAPID keys. When they are, run the second half of this once. It has not been tested. Store the two secrets in Vault first, as the [scheduling guide](https://supabase.com/docs/guides/functions/schedule-functions) shows.
 
 ```sql
 create extension if not exists pg_cron;

@@ -5,3 +5,5 @@ src/generated/
 public/favicon.svg
 public/apple-touch-icon.png
 .check
+.vercel
+.wrangler

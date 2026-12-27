@@ -52,6 +52,21 @@ class PersonDetails {
   /// 1 is Monday and 7 is Sunday, as in [DateTime.weekday].
   final int? bestDay;
   final ({int hour, int minute})? bestTime;
+
+  PersonDetails withAvatar(({AvatarKind kind, String value})? avatar) =>
+      PersonDetails(
+        name: name,
+        gender: gender,
+        phone: phone,
+        email: email,
+        address: address,
+        locationNotes: locationNotes,
+        pin: pin,
+        avatar: avatar,
+        firstVisitOn: firstVisitOn,
+        bestDay: bestDay,
+        bestTime: bestTime,
+      );
 }
 
 /// One line of the People list.

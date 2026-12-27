@@ -5,7 +5,9 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:resow/app.dart';
 import 'package:resow/core/data/memory_records.dart';
 import 'package:resow/core/data/records_repository.dart';
@@ -62,6 +64,7 @@ Future<void> pumpApp(
   String at = '/',
   DateTime Function() now = testNow,
   bool settle = true,
+  List<Override> overrides = const [],
 }) async {
   final repository = records ?? MemoryRecords.sample(now: now);
   await tester.pumpWidget(
@@ -74,6 +77,7 @@ Future<void> pumpApp(
         appearanceStoreProvider.overrideWithValue(
           MemoryAppearanceStore(Appearance(font: font, mode: mode)),
         ),
+        ...overrides,
       ],
       child: ResowApp(initialLocation: at),
     ),
@@ -104,8 +108,16 @@ Future<void> pumpPart(
 
 /// Every word on the screen is whole, on one line and inside the edges; no two
 /// pieces of text touch. Overflow itself already fails a widget test.
-void expectTextFits(WidgetTester tester, {required String reason}) {
+///
+/// [shrunk] are button words that are wider than the phone at this text size.
+/// They never wrap, so they are drawn smaller.
+void expectTextFits(
+  WidgetTester tester, {
+  required String reason,
+  Set<String> shrunk = const {},
+}) {
   final width = tester.view.physicalSize.width;
+  // A link inside a sentence belongs to it, so it may touch it.
   final placed = <(String, Rect)>[];
   for (final element in find.byType(RichText).evaluate()) {
     final paragraph = element.renderObject! as RenderParagraph;
@@ -121,12 +133,14 @@ void expectTextFits(WidgetTester tester, {required String reason}) {
       lessThanOrEqualTo(width + 0.01),
       reason: '$reason: $text',
     );
-    expect(
-      rect.width,
-      closeTo(paragraph.size.width, 0.5),
-      reason: '$reason: "$text" was shrunk',
-    );
-    for (final word in RegExp(r'[^\s\u00A0]+').allMatches(text)) {
+    if (!shrunk.contains(text)) {
+      expect(
+        rect.width,
+        closeTo(paragraph.size.width, 0.5),
+        reason: '$reason: "$text" was shrunk',
+      );
+    }
+    for (final word in RegExp(r'[^\s\u00A0\u2060\uFFFC]+').allMatches(text)) {
       final tops = paragraph
           .getBoxesForSelection(
             TextSelection(baseOffset: word.start, extentOffset: word.end),
@@ -136,7 +150,9 @@ void expectTextFits(WidgetTester tester, {required String reason}) {
           .toSet();
       expect(tops, hasLength(1), reason: '$reason: "${word[0]}" is split');
     }
-    placed.add((text, rect));
+    if (element.findAncestorWidgetOfExactType<RichText>() == null) {
+      placed.add((text, rect));
+    }
   }
   for (var i = 0; i < placed.length; i++) {
     for (var j = i + 1; j < placed.length; j++) {
@@ -164,3 +180,7 @@ Future<void> expectReachable(WidgetTester tester) async {
   await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
   await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
 }
+
+/// Opens [route] as a link would, on top of nothing.
+void goTo(WidgetTester tester, String route) =>
+    GoRouter.of(tester.element(find.byType(RichText).first)).go(route);

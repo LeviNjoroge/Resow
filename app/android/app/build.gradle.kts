@@ -6,12 +6,16 @@ plugins {
 
 android {
     namespace = "tech.lensor.resow"
-    compileSdk = flutter.compileSdkVersion
+    // Newer than Flutter asks for, because flutter_local_notifications needs it.
+    // It changes nothing about which phones can install the app.
+    compileSdk = 37
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
+        // flutter_local_notifications uses newer date classes than old phones have.
+        isCoreLibraryDesugaringEnabled = true
     }
 
     defaultConfig {
@@ -56,6 +60,10 @@ kotlin {
     compilerOptions {
         jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
     }
+}
+
+dependencies {
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
 }
 
 flutter {

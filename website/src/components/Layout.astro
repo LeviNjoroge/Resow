@@ -4,13 +4,12 @@ import { Header, Footer } from './Frame';
 import { site, release, feedback } from '../site.config.mjs';
 
 interface Props {
-  title: string; description: string; path: string; preview?: string; h1?: string;
-  kind?: string; updated?: string; short?: string; noindex?: boolean; bare?: boolean; key?: string;
+  title: string; description: string; path: string; preview?: string; h1?: string; previewText?: string;
+  kind?: string; short?: string; noindex?: boolean; bare?: boolean; key?: string;
 }
-const { title, description, path, preview = '/preview.png', h1, kind, updated, short, noindex = false, bare = false, key } = Astro.props;
+const { title, description, path, preview = '/preview.png', h1, previewText, kind, short, noindex = false, bare = false, key } = Astro.props;
 const url = site.url + path;
 const home = site.url + '/';
-const org = { '@type': 'Organization', name: site.author, url: home };
 
 // A form sent with no referrer carries "Origin: null", which the feedback function refuses. So that one page
 // tells the function which site it came from, and nothing more.
@@ -40,18 +39,12 @@ if (!noindex) {
       ],
     });
   }
-  if (key === 'web-app') {
+  if (key === 'install') {
     graph.push({
       '@type': 'WebApplication', name: 'Resow web app', url: release.webApp ?? url, ...app,
       operatingSystem: 'iOS, Android, macOS, Windows',
       browserRequirements: 'Runs in a web browser. Can be added to the Home Screen or Dock.',
       ...(release.webApp ? {} : { creativeWorkStatus: notYet }),
-    });
-  }
-  if (kind === 'guide') {
-    graph.push({
-      '@type': 'Article', headline: h1, description, image: site.url + preview, dateModified: updated,
-      author: org, publisher: org, mainEntityOfPage: url, inLanguage: 'en',
     });
   }
 }
@@ -80,9 +73,9 @@ if (!noindex) {
         <meta property="og:image" content={site.url + preview} />
         <meta property="og:image:width" content="1200" />
         <meta property="og:image:height" content="630" />
-        <meta property="og:image:alt" content={`The Resow logo and the words: ${title.replace(' | Resow', '')}`} />
+        <meta property="og:image:alt" content={`The Resow logo and the words: ${previewText ?? h1}`} />
         <meta property="og:url" content={url} />
-        <meta property="og:type" content={kind === 'guide' ? 'article' : 'website'} />
+        <meta property="og:type" content="website" />
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content={title} />
         <meta name="twitter:description" content={description} />
@@ -93,7 +86,7 @@ if (!noindex) {
       <script is:inline type="application/ld+json" set:html={JSON.stringify({ '@context': 'https://schema.org', '@graph': graph })} />
     )}
   </head>
-  <body>
+  <body class={kind === 'home' ? 'home' : undefined}>
     <a class="skip" href="#main">Skip to the page</a>
     <Header here={path} />
     <main id="main"><slot /></main>

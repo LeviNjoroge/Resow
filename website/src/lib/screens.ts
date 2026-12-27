@@ -8,7 +8,7 @@ import list from '../../screens/screens.json';
 
 const files = import.meta.glob<{ default: ImageMetadata }>('../../screens/*.png', { eager: true });
 const widths = [320, 480, 640, 780];
-const sizes = '(min-width: 62rem) 20rem, 19rem';
+const sizes = '(min-width: 62rem) 21rem, 19rem';
 
 async function set(file: string) {
   const src = files[`../../screens/${file}.png`]?.default;

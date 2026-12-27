@@ -1,12 +1,13 @@
-// Runs after every build. Writes the same headers and rewrite for each kind of host, from one list:
+// Runs after every build. Writes the same headers, redirects and rewrite for each kind of host, from one list:
 //   dist/_headers, dist/_redirects   Cloudflare Pages and Netlify read these as they are
-//   hosting/vercel.json              for Vercel
+//   .vercel/output                   for Vercel, which finds it there after the build
 //   hosting/nginx.conf               for your own server
 import { createHash } from 'node:crypto';
-import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { cp, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { feedback } from '../src/site.config.mjs';
 import { pages } from '../src/lib/pages.mjs';
+import { redirects } from '../src/lib/redirects.mjs';
 
 const root = path.resolve(import.meta.dirname, '..');
 const dist = path.resolve(root, process.env.RESOW_DIST ?? 'dist');
@@ -15,7 +16,9 @@ const dist = path.resolve(root, process.env.RESOW_DIST ?? 'dist');
 const styles = new Set();
 let all = '';
 for (const f of (await readdir(dist, { recursive: true })).filter((x) => x.endsWith('.html'))) {
-  const html = await readFile(path.join(dist, f), 'utf8');
+  // Cloudflare hides email addresses behind a script, and no script runs here. This comment tells it to leave them alone.
+  const html = (await readFile(path.join(dist, f), 'utf8')).replace(/<a [^>]*href="mailto:[^>]*>.*?<\/a>/gs, '<!--email_off-->$&<!--/email_off-->');
+  await writeFile(path.join(dist, f), html);
   all += html;
   for (const [, css] of html.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g))
     styles.add(`'sha256-${createHash('sha256').update(css).digest('base64')}'`);
@@ -53,16 +56,31 @@ const rules = [
 
 const block = ([p, h]) => `${p}\n${Object.entries(h).map(([k, v]) => `  ${k}: ${v}`).join('\n')}`;
 await writeFile(path.join(dist, '_headers'), rules.map(block).join('\n\n') + '\n');
-await writeFile(path.join(dist, '_redirects'), '/s/* /s 200\n');
+await writeFile(path.join(dist, '_redirects'), redirects.map(([from, to]) => `${from} ${to} 301\n`).join('') + '/s/* /s 200\n');
 
 if (process.env.RESOW_DIST) process.exit(); // a test copy leaves the real files alone
 await mkdir(path.join(root, 'hosting'), { recursive: true });
-await writeFile(path.join(root, 'hosting/vercel.json'), JSON.stringify({
-  cleanUrls: true,
-  trailingSlash: false,
-  outputDirectory: 'dist',
-  headers: rules.map(([p, h]) => ({ source: p.replace('*', '(.*)'), headers: Object.entries(h).map(([key, value]) => ({ key, value })) })),
-  rewrites: [{ source: '/s/(.*)', destination: '/s' }],
+
+// Vercel reads vercel.json before it builds, too early for this build's fingerprint, so it gets the finished site instead.
+const output = path.join(root, '.vercel/output');
+await rm(output, { recursive: true, force: true });
+await cp(dist, path.join(output, 'static'), { recursive: true, filter: (f) => !/[\\/]_(headers|redirects)$/.test(f) });
+const files = (await readdir(dist, { recursive: true })).map((f) => f.replaceAll('\\', '/'));
+const whole = (p) => `^${p.replaceAll('.', '\\.').replace('*', '.*')}$`;
+await writeFile(path.join(output, 'config.json'), JSON.stringify({
+  version: 3,
+  routes: [
+    ...rules.map(([p, headers]) => ({ src: whole(p), headers, continue: true })),
+    ...redirects.map(([from, to]) => ({ src: whole(from), status: 301, headers: { Location: to } })),
+    { src: '^/s/.*$', dest: '/s' },
+    { src: '^/([^/].*)\\.html$', status: 308, headers: { Location: '/$1' } },
+    { src: '^/([^/].*)/$', status: 308, headers: { Location: '/$1' } },
+    { handle: 'filesystem' },
+    { handle: 'error' },
+    { src: '^/.*$', status: 404, dest: '/404' },
+  ],
+  // /privacy, not /privacy.html
+  overrides: Object.fromEntries(files.filter((f) => f.endsWith('.html') && f !== 'index.html').map((f) => [f, { path: f.slice(0, -5) }])),
 }, null, 2) + '\n');
 
 // nginx drops inherited add_header lines when a block adds its own, so each block repeats them all.
@@ -89,6 +107,7 @@ ${add(hidden)}
     try_files $uri $uri.html =404;
 ${add({ 'X-Robots-Tag': 'noindex, nofollow', ...page })}
   }
+${redirects.map(([from, to]) => `  location = ${from} { return 301 ${to}; }`).join('\n')}
   location = /_headers { return 404; }
   location = /_redirects { return 404; }
   location / {

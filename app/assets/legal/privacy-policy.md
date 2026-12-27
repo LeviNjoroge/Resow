@@ -1,0 +1,114 @@
+# Resow privacy policy
+
+*Draft. In force from [EFFECTIVE DATE]. Applies to the Resow Android app, the web app at app.resow.lensor.tech and the website at resow.lensor.tech.*
+
+Resow helps Jehovah's Witnesses remember the people they visit. It is made by Levi Njoroge Jr, in Kenya ("we"). It is not an official app of Jehovah's Witnesses.
+
+## The short version
+
+- Your records stay on your phone or in your browser. We cannot see them.
+- There is no account, no advertising and no tracking.
+- If you share a person with a friend, the details are locked on your device first. We hold the locked package for up to seven days and have no key to open it.
+- You can delete anyone, or everything, at any time.
+
+## What stays on your device
+
+You decide what to write. It may include people's names, contact details, addresses, map pins, photos, notes, voice notes, visit dates, Bible studies and your ministry hours.
+
+These are saved only on your device. On Android they are encrypted. The web app saves them in your browser, which protects them less well, so please lock your device. We also turn off Android's automatic cloud backup for Resow.
+
+If you export a backup, it is locked with your passphrase and goes where you choose to save it. We never receive it and cannot recover a lost passphrase.
+
+## What reaches us, and when
+
+| When | What we receive | Why | How long we keep it |
+| --- | --- | --- | --- |
+| You share, hand over or hand back | A locked package we cannot open, scrambled codes for the link, and its status and dates | To pass it to the person you chose | The package is erased when it is collected or cancelled, or after seven days. The rest goes within seven days too |
+| Your device contacts our sharing service | A scrambled form of your network address, with an hourly count | To stop abuse | Up to about one day |
+| You turn on reminders in the web app | Your browser's delivery address and keys, a random reference and the reminder time. Never a name | To send the reminder | Until you turn reminders off, or after 180 days without use. Each reminder time goes once it is sent, or two hours after it was due |
+| You email us | Your address and message | To answer you | 12 months after our last reply |
+
+The key that opens a shared package is part of the link you send, and it never reaches us. **Anyone who has the whole link can open the package until it is collected, cancelled or expires**, so send it only to the person you mean.
+
+Reminders in the Android app are made on your phone and do not use our server.
+
+## Permissions
+
+Resow asks only when you first use the feature, and you can say no.
+
+| Permission | Used for |
+| --- | --- |
+| Location | Saving a pin and showing where you are on the map, only while the app is open |
+| Microphone | Recording a voice note while you hold the button |
+| Notifications | Reminders you have asked for |
+| Photos | Only the picture you choose for a person |
+| Fingerprint or face | Unlocking the app, if you turn that on. Your phone does the check, and we never receive it |
+
+## Other companies involved
+
+- **Supabase** stores the locked packages and web reminder details, in Ireland (EU). Its own technical logs may include network addresses.
+- **[MAP PROVIDER]** supplies the map. To draw it, your device sends the provider its network address and the area you are looking at.
+- **Cloudflare** delivers our website and web app, and keeps ordinary technical logs. When someone opens a shared link, these may include the link's address, but never the key.
+- **Your browser's notification service**, such as Google's, Apple's or Mozilla's, delivers web reminders.
+- **Google Play** handles installing and updating the Android app, under its own privacy policy.
+- **Buy Me a Coffee** handles donations, if you choose to give. We may see the name and message you leave there.
+
+Calling, messaging or asking for directions opens another app on your phone, which follows its own policy.
+
+We do not sell personal information or share it for advertising.
+
+## Information kept outside Kenya
+
+Some of these companies keep information outside Kenya. Shared packages are locked before they leave your device. Because a package can show someone's beliefs, Resow asks you to confirm that the person agreed before you share their details.
+
+## Our reasons for using information
+
+- To provide what you asked for, such as sharing or a web reminder.
+- With your permission, which you can withdraw, for location, the microphone and notifications.
+- For our legitimate interest in keeping the service safe from abuse.
+
+You choose what to record about other people, and you are responsible for having a good reason to keep it. See "People whose details you save" in the [terms of use](terms-of-use.md).
+
+## Your rights
+
+You can ask what information we hold about you, and ask us to correct it, delete it or stop using it. This is free. Write to [PRIVACY EMAIL].
+
+Almost everything is on your own device, so you can see, change and delete it yourself:
+
+- **One person:** open them, then delete. Their visits, notes and recordings go too.
+- **Everything:** uninstall the Android app, or clear the web app's site data in your browser. Export a backup first if you want one.
+- **A share that has not been collected:** cancel it in the app.
+
+Because there are no accounts and we cannot open packages, we may be unable to tell which information is yours. We will explain if that happens.
+
+If you are unhappy with our answer, you can complain to Kenya's [Office of the Data Protection Commissioner](https://www.odpc.go.ke/), or to the data protection authority where you live. The law where you live may give you further rights.
+
+## If you are in Europe or the UK
+
+You also have the right to limit or object to how we use your information, and to receive a copy you can take elsewhere. You can withdraw permission at any time.
+
+We rely on these legal grounds: carrying out what you asked for (sharing), your consent (web reminders and device permissions), and our legitimate interest (keeping the service safe). Sharing notes that show someone's beliefs needs that person's clear consent, which is why Resow asks you to confirm it.
+
+Our representatives are [EU REPRESENTATIVE] in the EU and [UK REPRESENTATIVE] in the UK. You can contact them instead of us.
+
+## If someone saved your details in Resow
+
+Please read [this page](if-someone-saved-your-details.md).
+
+## Children
+
+Resow is not aimed at children. If you are under 18, use it only with the permission of a parent or guardian. Do not save details about a child without their parent's or guardian's consent.
+
+## Safety
+
+Records are encrypted on Android, shared packages are locked before sending, and connections are encrypted. No system is perfect. If something goes wrong that puts you at real risk, we will tell the Data Protection Commissioner and post a notice in the app or on the website, since we hold no way to contact you directly.
+
+## Changes
+
+If we change this policy, we will update the date at the top. If the change matters to you, we will tell you in the app before it takes effect.
+
+## Contact
+
+Levi Njoroge Jr
+Kericho County, Kenya
+[PRIVACY EMAIL]

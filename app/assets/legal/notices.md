@@ -1,0 +1,22 @@
+# Notices
+
+*Draft. In force from [EFFECTIVE DATE].*
+
+## Resow is unofficial
+
+Resow is an independent app made by Levi Njoroge Jr. It is not made, approved or supported by Jehovah's Witnesses, the Watch Tower Bible and Tract Society of Pennsylvania or any related organisation. The official website of Jehovah's Witnesses is [jw.org](https://www.jw.org/).
+
+JW.ORG and JW Library are names used by their owners. We mention them only to describe what Resow can link to. Resow contains no text, artwork, logos or publications from jw.org or JW Library.
+
+Google Play and Android are trademarks of Google LLC. Other names belong to their owners.
+
+## Fonts, icons and software
+
+- **Inter, Nunito, Source Serif 4 and Atkinson Hyperlegible Next**, by their project authors, under the SIL Open Font License 1.1. The full licences are in the app under **More, About, Licences**.
+- **Lucide** icons, under the ISC License. Some icons come from Feather, under the MIT License.
+- **Map data and map:** [MAP PROVIDER'S REQUIRED CREDIT]. The credit also stays visible on the map.
+- **Other open source software:** listed in the app under **More, About, Licences**.
+
+## Report a problem
+
+If you think something in Resow uses your work or name wrongly, write to [PRIVACY EMAIL]. Tell us what it is and where you saw it, and we will look into it promptly.

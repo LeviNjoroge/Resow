@@ -17,6 +17,8 @@ export async function start(port = 4321, dist = path.resolve(import.meta.dirname
   const server = createServer(async (req, res) => {
     const url = decodeURIComponent(new URL(req.url, 'http://x').pathname);
     for (const [where, list] of rules) if (match(where, url)) for (const [k, v] of list) res.setHeader(k, v);
+    const moved = rewrites.find(([from, , status]) => /^30/.test(status) && match(from, url));
+    if (moved) { res.writeHead(Number(moved[2]), { Location: moved[1] }).end(); return; }
     const target = rewrites.find(([from]) => match(from, url))?.[1] ?? url;
     const tries = target === '/' ? ['/index.html'] : [target, `${target}.html`];
     let body, file;

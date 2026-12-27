@@ -46,9 +46,9 @@ Resow asks only when you first use the feature, and you can say no.
 
 ## Other companies involved
 
-- **Supabase** stores the locked packages and web reminder details, in [SUPABASE REGION]. Its own technical logs may include network addresses.
+- **Supabase** stores the locked packages and web reminder details, in Ireland (EU). Its own technical logs may include network addresses.
 - **[MAP PROVIDER]** supplies the map. To draw it, your device sends the provider its network address and the area you are looking at.
-- **[WEBSITE HOST]** delivers our website and web app, and keeps ordinary technical logs. When someone opens a shared link, these may include the link's address, but never the key.
+- **Cloudflare** delivers our website and web app, and keeps ordinary technical logs. When someone opens a shared link, these may include the link's address, but never the key.
 - **Your browser's notification service**, such as Google's, Apple's or Mozilla's, delivers web reminders.
 - **Google Play** handles installing and updating the Android app, under its own privacy policy.
 - **Buy Me a Coffee** handles donations, if you choose to give. We may see the name and message you leave there.

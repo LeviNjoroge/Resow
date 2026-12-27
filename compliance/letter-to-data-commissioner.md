@@ -22,7 +22,7 @@ I am an independent developer in Kenya preparing to release Resow, a free app th
 **How it works**
 
 - Notes are stored only on the user's device. I cannot see them.
-- A user may share one person's details with a friend. The details are encrypted on the device first. My server, hosted by Supabase in [SUPABASE REGION], holds the encrypted package for at most seven days. I do not hold the key.
+- A user may share one person's details with a friend. The details are encrypted on the device first. My server, hosted by Supabase in Ireland (EU), holds the encrypted package for at most seven days. I do not hold the key.
 - For users of the web version who want reminders, the server stores a browser delivery address and a time, without a name.
 - There are no accounts, advertising or tracking.
 
