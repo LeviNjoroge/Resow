@@ -234,7 +234,8 @@ void main() {
   testWidgets('it all fits at 320 wide with large text', (tester) async {
     final handle = tester.ensureSemantics();
     // Only a file name may be cut between lines: it can be one endless word.
-    final files = await madeFrom(tester, 2)..name = 'mine.resow';
+    final files = await madeFrom(tester, 2)
+      ..name = 'mine.resow';
     late DriftRecords records;
     await expectFits(tester, (FontChoice font) async {
       records = await pumpReal(
@@ -256,7 +257,7 @@ void main() {
     await tap(tester, 'Choose a file');
     await open(tester, 'blue gate kiosk');
     await waitFor(tester, find.text('Replace everything'));
-    expectTextFits(tester, reason: 'inside');
+    expectTextFits(tester, reason: 'inside', shrunk: {'Add to what is here', 'Replace everything'});
     await tap(tester, 'Add to what is here');
     await waitFor(tester, find.text('Your backup is in'));
     expectTextFits(tester, reason: 'done');

@@ -107,7 +107,14 @@ Future<void> pumpPart(
 
 /// Every word on the screen is whole, on one line and inside the edges; no two
 /// pieces of text touch. Overflow itself already fails a widget test.
-void expectTextFits(WidgetTester tester, {required String reason}) {
+///
+/// [shrunk] are button words that are wider than the phone at this text size.
+/// They never wrap, so they are drawn smaller.
+void expectTextFits(
+  WidgetTester tester, {
+  required String reason,
+  Set<String> shrunk = const {},
+}) {
   final width = tester.view.physicalSize.width;
   // A link inside a sentence belongs to it, so it may touch it.
   final placed = <(String, Rect)>[];
@@ -125,11 +132,13 @@ void expectTextFits(WidgetTester tester, {required String reason}) {
       lessThanOrEqualTo(width + 0.01),
       reason: '$reason: $text',
     );
-    expect(
-      rect.width,
-      closeTo(paragraph.size.width, 0.5),
-      reason: '$reason: "$text" was shrunk',
-    );
+    if (!shrunk.contains(text)) {
+      expect(
+        rect.width,
+        closeTo(paragraph.size.width, 0.5),
+        reason: '$reason: "$text" was shrunk',
+      );
+    }
     for (final word in RegExp(r'[^\s\u00A0\u2060\uFFFC]+').allMatches(text)) {
       final tops = paragraph
           .getBoxesForSelection(
