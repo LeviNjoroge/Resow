@@ -1,15 +1,15 @@
 // Called by the web app. Before it is deployed, supabase/config.toml needs:
 //   [functions.sync-reminders]
 //   verify_jwt = false
-// and the project needs the secret PUSH_HASH_KEY, as for register-push.
 import { withSupabase } from 'npm:@supabase/server@1';
+import { serverKey } from '../_shared/keys.ts';
 import { syncReminders } from './handler.ts';
 
 export default {
-  fetch: withSupabase({ auth: 'publishable' }, (req, ctx) => {
+  fetch: withSupabase({ auth: 'publishable' }, async (req, ctx) => {
     const reminders = () => ctx.supabaseAdmin.from('push_reminders');
     return syncReminders(req, {
-      secret: Deno.env.get('PUSH_HASH_KEY') ?? '',
+      secret: await serverKey(ctx.supabaseAdmin, 'push_hash_key').catch(() => ''),
       now: () => new Date(),
       log: (words) => console.error(words),
       async overLimit(p_key_hash, p_max) {

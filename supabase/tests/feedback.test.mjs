@@ -9,7 +9,7 @@ const fails=async(l,s,p)=>{let e=false;try{await db.query(s,p)}catch{e=true}ok(l
 await db.exec(`create role anon;create role authenticated;create role service_role bypassrls;`);
 // Supabase gives these roles every new table by default. The migration has to take it back.
 await db.exec(`alter default privileges in schema public grant all on tables to anon,authenticated,service_role;`);
-for(const f of fs.readdirSync('../migrations').sort().filter(f=>!f.includes('clean_up'))) await db.exec(fs.readFileSync('../migrations/'+f,'utf8'));
+for(const f of fs.readdirSync('../migrations').sort().filter(f=>!/clean_up|send_reminders|server_keys/.test(f))) await db.exec(fs.readFileSync('../migrations/'+f,'utf8'));
 
 // The table
 await db.exec('set role service_role');

@@ -2,15 +2,15 @@
 // so it must be public. Before it is deployed, supabase/config.toml needs:
 //   [functions.submit-feedback]
 //   verify_jwt = false
-// and the project needs a secret named FEEDBACK_HASH_KEY: at least 32 random characters.
 import { withSupabase } from 'npm:@supabase/server@1';
+import { serverKey } from '../_shared/keys.ts';
 import { submitFeedback } from './handler.ts';
 
 export default {
-  fetch: withSupabase({ auth: 'none' }, (req, ctx) =>
+  fetch: withSupabase({ auth: 'none' }, async (req, ctx) =>
     submitFeedback(req, {
       site: 'https://resow.lensor.tech',
-      secret: Deno.env.get('FEEDBACK_HASH_KEY') ?? '',
+      secret: await serverKey(ctx.supabaseAdmin, 'feedback_hash_key').catch(() => ''),
       log: (words) => console.error(words),
       async overLimit(p_key_hash, p_max) {
         const { data, error } = await ctx.supabaseAdmin.rpc('hit_rate_limit', { p_key_hash, p_max });

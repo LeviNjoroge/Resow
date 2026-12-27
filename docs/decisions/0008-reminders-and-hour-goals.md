@@ -38,12 +38,9 @@ The server only calls the push services of Chrome, Edge, Samsung Internet, Firef
 
 ### Turning it on
 
-It is off until all of this is done:
+The server part runs in the live project since 27 December 2026. The database makes its own keys and keeps them in Vault (`20261227210000_server_keys.sql`), so nobody copies or sees them. `send-reminders` made the pair for push messages on its first run. The public one is in `app/tool/cloudflare_build.sh`. **Never remove or replace that pair:** it would turn reminders off for everyone.
 
-1. `npx web-push generate-vapid-keys`, once. Changing the keys later turns reminders off for everyone.
-2. Secrets in Supabase: `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, and `PUSH_HASH_KEY` (at least 32 random characters).
-3. Deploy the three functions with `verify_jwt = false`, and set the schedule in `docs/BACKEND_SCHEMA.md`.
-4. Build the web app with `--dart-define` for `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` and `PUSH_PUBLIC_KEY` (the same public key).
+Tested live with an invented browser: registering, a reminder one minute ahead, the schedule, the call to Google's push service, and forgetting the browser when Google said it does not exist. Not tested: a real browser showing the notification.
 
 An iPhone allows this only after Resow was added to the Home Screen.
 
@@ -57,4 +54,4 @@ Every goal can be changed or left empty. The app never calls one official.
 | Auxiliary | Nothing | Same page: 15 or 30 hours a month |
 | Special campaign | Nothing | No figure found |
 
-These come from search results, not from the pages themselves, which could not be opened. An older page there, [on pioneers](https://www.jw.org/en/library/brochures/jehovahs-will/jw-pioneer/), still says 70 hours for regular pioneers. **The owner should confirm the 50.**
+The Regular and Auxiliary figures were read on that page on 27 December 2026. An older page, [on pioneers](https://www.jw.org/en/library/brochures/jehovahs-will/jw-pioneer/), gives earlier figures.

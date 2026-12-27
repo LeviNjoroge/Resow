@@ -1,15 +1,16 @@
 // Called by the web app. Before it is deployed, supabase/config.toml needs:
 //   [functions.register-push]
 //   verify_jwt = false
-// because the app has no accounts, and the project needs a secret named PUSH_HASH_KEY: at least 32 random characters.
+// because the app has no accounts.
 import { withSupabase } from 'npm:@supabase/server@1';
+import { serverKey } from '../_shared/keys.ts';
 import { registerPush } from './handler.ts';
 
 export default {
-  fetch: withSupabase({ auth: 'publishable' }, (req, ctx) => {
+  fetch: withSupabase({ auth: 'publishable' }, async (req, ctx) => {
     const devices = () => ctx.supabaseAdmin.from('push_devices');
     return registerPush(req, {
-      secret: Deno.env.get('PUSH_HASH_KEY') ?? '',
+      secret: await serverKey(ctx.supabaseAdmin, 'push_hash_key').catch(() => ''),
       log: (words) => console.error(words),
       async overLimit(p_key_hash, p_max) {
         const { data, error } = await ctx.supabaseAdmin.rpc('hit_rate_limit', { p_key_hash, p_max });
