@@ -1,0 +1,118 @@
+import 'package:flutter/widgets.dart';
+
+import '../theme/icons.g.dart';
+import '../theme/look.dart';
+import '../theme/type.dart';
+import 'rs_icon.dart';
+import 'rs_tap.dart';
+
+const _round = 999.0;
+
+/// A label that never wraps. If even one line is wider than the phone, it is
+/// drawn a little smaller, so nothing leaves the screen.
+class _Label extends StatelessWidget {
+  const _Label(this.text, this.tone, {this.underline = false});
+
+  final String text;
+  final Tone tone;
+  final bool underline;
+
+  @override
+  Widget build(BuildContext context) => FittedBox(
+    fit: BoxFit.scaleDown,
+    child: RsText(
+      text,
+      role: TextRole.button,
+      tone: tone,
+      wrap: false,
+      underline: underline,
+    ),
+  );
+}
+
+/// The one filled button a screen may have.
+class RsButton extends StatelessWidget {
+  const RsButton(
+    this.label, {
+    super.key,
+    required this.onTap,
+    this.wide = false,
+  });
+
+  final String label;
+  final VoidCallback? onTap;
+  final bool wide;
+
+  @override
+  Widget build(BuildContext context) => RsTap(
+    onTap: onTap,
+    radius: _round,
+    child: DecoratedBox(
+      decoration: ShapeDecoration(
+        color: Look.of(context).palette.accent,
+        shape: const StadiumBorder(),
+      ),
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          minHeight: Space.s48,
+          minWidth: wide ? double.infinity : Space.s48,
+        ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 12),
+          child: Align(
+            widthFactor: 1,
+            heightFactor: 1,
+            child: _Label(label, Tone.onAccent),
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
+/// A button that is only a word.
+class RsWordButton extends StatelessWidget {
+  const RsWordButton(
+    this.label, {
+    super.key,
+    required this.onTap,
+    this.tone = Tone.accent,
+    this.underline = false,
+  });
+
+  final String label;
+  final VoidCallback? onTap;
+  final Tone tone;
+  final bool underline;
+
+  @override
+  Widget build(BuildContext context) => RsTap(
+    onTap: onTap,
+    ring: tone,
+    align: underline ? Alignment.center : AlignmentDirectional.centerStart,
+    child: _Label(label, tone, underline: underline),
+  );
+}
+
+/// A small tool at the top of a screen. It has no word, so it has to be named.
+class RsTool extends StatelessWidget {
+  const RsTool(
+    this.glyph, {
+    super.key,
+    required this.name,
+    required this.onTap,
+  });
+
+  final Glyph glyph;
+  final String name;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) => RsTap(
+    onTap: onTap,
+    label: name,
+    radius: _round,
+    align: Alignment.center,
+    child: RsIcon(glyph),
+  );
+}

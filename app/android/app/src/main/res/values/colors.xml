@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The app's ground colour. The dark one is in values-night. -->
+    <color name="ground">#F9FBF9</color>
+    <bool name="dark_bar_icons">true</bool>
+    <color name="icon_background">#FEFAEB</color>
+</resources>
