@@ -62,13 +62,19 @@ To deal with a message, change its `status` to `handled`. The next hourly clean-
 
 ## Put it online
 
-`npm run build` writes the same rules, redirects included, for three kinds of host. Only the local server has used them so far, so check the live headers after the first deployment.
+`npm run build` writes the same rules, redirects included, for three kinds of host. Check the live headers after the first deployment.
 
-| Host | Uses |
-| --- | --- |
-| Cloudflare Pages, Netlify | `dist/_headers` and `dist/_redirects` |
-| Vercel | `hosting/vercel.json`, copied to the project root |
-| Your own server | `hosting/nginx.conf` |
+| Host | Uses | Tried so far |
+| --- | --- | --- |
+| Cloudflare Pages (recommended) | `dist/_headers` and `dist/_redirects` | In Cloudflare's local server, `wrangler pages dev` |
+| Vercel | `vercel.json`, then `.vercel/output`, made by the build | The routes pass Vercel's validator. Never deployed |
+| Your own server | `hosting/nginx.conf` | No |
+
+Cloudflare is recommended because lensor.tech already uses its DNS. Vercel's free plan is only for personal or non-commercial use, may use what you upload to train AI unless you opt out, and keeps the address of each request, shared links included, in its logs for an hour. (Read on 27 December 2026.)
+
+**Cloudflare Pages settings:** production branch: the one to publish. Root directory `website`, build command `npm run build`, output directory `dist`, no framework preset. Then add the custom domain `resow.lensor.tech`. In the settings for lensor.tech, turn off Email Address Obfuscation: it needs a script, and this site allows none, so the privacy email could not be read.
+
+**Vercel settings:** root directory `website`, and keep "Include source files outside of the Root Directory" on, because the build reads `legal/`, `brand/` and `design-system/`. The rest is in `vercel.json`.
 
 Any other host must do these five things:
 

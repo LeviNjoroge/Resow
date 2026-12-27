@@ -226,7 +226,7 @@ for (const u of ['/s', '/s/any-token_123', '/s/a/b']) {
 }
 ok(!/Mary|Grace|Daniel|Ruth/.test(words), '/s/*', 'shows a name');
 // Removed pages lead to one that exists, on every kind of host.
-const vercel = JSON.parse(await readFile(path.join(root, 'hosting/vercel.json'), 'utf8'));
+const vercel = JSON.parse(await readFile(path.join(root, '.vercel/output/config.json'), 'utf8'));
 const nginx = await readFile(path.join(root, 'hosting/nginx.conf'), 'utf8');
 for (const [from, to] of redirects) {
   const r = await get(from);
@@ -234,7 +234,7 @@ for (const [from, to] of redirects) {
   const [page, anchor] = to.split('#');
   ok(!docs.has(from) && !sitemap.includes(from) && docs.has(page), from, 'a removed page is still here, or leads nowhere');
   if (anchor) ok(docs.get(page).doc.querySelector(`[id="${anchor}"]`), from, `broken anchor ${to}`);
-  ok(vercel.redirects.some((v) => v.source === from && v.destination === to && v.permanent), from, 'missing in hosting/vercel.json');
+  ok(vercel.routes.some((v) => v.src === `^${from}$` && v.status === 301 && v.headers.Location === to), from, 'missing in .vercel/output');
   ok(nginx.includes(`location = ${from} { return 301 ${to}; }`), from, 'missing in hosting/nginx.conf');
 }
 const front = await get('/');
