@@ -28,7 +28,7 @@ export const pages = [
   // The four legal pages take their words from ../legal. `hash` pairs the date with the exact file:
   // when a file changes, `npm run check` fails until the date and the hash are updated together.
   {
-    path: '/privacy', key: 'privacy-policy', kind: 'legal', updated: '2026-12-27', file: 'privacy-policy.md', hash: 'fe1ad9ee505d3ad1',
+    path: '/privacy', key: 'privacy-policy', kind: 'legal', updated: '2026-12-27', file: 'privacy-policy.md', hash: '2041d3a0fd3f67f0',
     title: 'Privacy Policy | Resow',
     description: 'The Resow privacy policy: what stays on your device, what reaches us and for how long, the companies involved, and your rights.',
     h1: 'Resow privacy policy', short: 'Privacy policy', preview: '/previews/privacy.png',
@@ -40,7 +40,7 @@ export const pages = [
     h1: 'Resow terms of use', short: 'Terms of use', preview: '/previews/terms.png',
   },
   {
-    path: '/notices', key: 'notices', kind: 'legal', updated: '2026-12-27', file: 'notices.md', hash: '00a868c035ee3735',
+    path: '/notices', key: 'notices', kind: 'legal', updated: '2026-12-27', file: 'notices.md', hash: 'cff251e467d455bc',
     title: 'Notices | Resow',
     description: 'Resow is unofficial. Trademarks, fonts, icons, map credits and open source software used in Resow, and how to report a problem.',
     h1: 'Notices', short: 'Notices', preview: '/previews/notices.png',

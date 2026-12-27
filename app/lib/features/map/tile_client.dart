@@ -15,7 +15,8 @@ class TileClient extends BaseClient {
   Future<StreamedResponse> send(BaseRequest request) async {
     try {
       final response = await _inner.send(request);
-      onWork(response.statusCode == 200);
+      // 304: the picture we kept is still right.
+      onWork(response.statusCode == 200 || response.statusCode == 304);
       return response;
     } on RequestAbortedException {
       // The map moved on before the tile came.

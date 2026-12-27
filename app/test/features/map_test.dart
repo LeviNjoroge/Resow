@@ -12,6 +12,7 @@ import 'package:resow/core/data/people_repository.dart';
 import 'package:resow/core/device/outside.dart';
 import 'package:resow/core/device/place_finder.dart';
 import 'package:resow/core/routing/routes.dart';
+import 'package:resow/core/theme/appearance.dart';
 import 'package:resow/core/theme/type.dart';
 import 'package:resow/features/map/map_pin.dart';
 import 'package:resow/features/map/map_source.dart';
@@ -108,10 +109,12 @@ void main() {
     bool people = true,
     MapSource? source,
     FontChoice font = FontChoice.modern,
+    AppearanceMode mode = AppearanceMode.light,
   }) => pumpReal(
     tester,
     at: Routes.map,
     font: font,
+    mode: mode,
     seed: people ? seed : null,
     overrides: [
       placeFinderProvider.overrideWithValue(finder),
@@ -204,13 +207,42 @@ void main() {
       () => Future<void>.delayed(const Duration(milliseconds: 200)),
     );
     await tester.pumpAndSettle();
-    expect(
-      find.text('The map picture needs internet. © Example'),
-      findsOneWidget,
-    );
+    expect(find.text('The map picture needs internet.'), findsOneWidget);
+    expect(find.text('© Example'), findsOneWidget);
     await closeReal(tester, records);
     debugPrint = print;
     expect(printed.join(), isNot(contains('tiles.example')));
+  });
+
+  testWidgets('OpenStreetMap is credited, with a link, day and night', (
+    tester,
+  ) async {
+    for (final night in [false, true]) {
+      setScreen(tester);
+      final records = await open(
+        tester,
+        source: MapSource.openStreetMap,
+        mode: night ? AppearanceMode.dark : AppearanceMode.light,
+      );
+      final layer = tester.widget<TileLayer>(find.byType(TileLayer));
+      expect(
+        layer.urlTemplate,
+        'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+      );
+      expect(layer.resolvedRetinaMode, RetinaMode.disabled);
+      expect(layer.tileProvider.headers['User-Agent'], startsWith('Resow ('));
+      expect(
+        find.ancestor(
+          of: find.byType(TileLayer),
+          matching: find.byType(ColorFiltered),
+        ),
+        night ? findsOneWidget : findsNothing,
+      );
+      opened.clear();
+      await tester.tap(find.text('© OpenStreetMap contributors'));
+      expect('${opened.single}', 'https://www.openstreetmap.org/copyright');
+      await closeReal(tester, records);
+    }
   });
 
   test('a tile client tells failures from tiles that are not wanted', () async {
@@ -225,10 +257,11 @@ void main() {
     }
 
     await get(() async => Response('', 200));
+    await get(() async => Response('', 304));
     await get(() async => Response('', 429));
     await get(() async => throw ClientException('no internet'));
     await get(() async => throw RequestAbortedException());
-    expect(seen, [true, false, false]);
+    expect(seen, [true, true, false, false]);
   });
 
   testWidgets('directions carry the place and never a name', (tester) async {
