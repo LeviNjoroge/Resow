@@ -3,17 +3,17 @@ import 'dart:typed_data';
 import 'package:flutter/services.dart' show TextCapitalization;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../core/data/people_repository.dart';
 import '../../core/device/picture.dart';
-import '../../core/routing/routes.dart';
 import '../../core/routing/transitions.dart';
 import '../../core/theme/look.dart';
 import '../../core/widgets/rs_note_field.dart';
 import '../../core/widgets/rs_rows.dart';
 import '../../core/widgets/rs_switch.dart';
 import '../log_visit/time_sheet.dart';
+import '../map/place_page.dart';
+import '../map/whereabouts.dart';
 import '../records.dart';
 import '../when.dart';
 import 'choice_sheet.dart';
@@ -53,9 +53,6 @@ class PersonForm {
   DateTime? firstMet;
   Gender? gender;
   Stage stage;
-
-  /// Left for the map, to choose a place.
-  var onMap = false;
 
   /// Whether Add person shows more than the name, picture and place.
   var full = false;
@@ -131,10 +128,13 @@ class PersonFields extends ConsumerWidget {
               : form.avatar?.value ?? defaultEmoji,
           onTap: () => _picture(context, ref),
         ),
-        RsSettingRow(
-          label: 'Place',
-          value: form.pin == null ? 'Pin this spot' : 'Pinned',
-          onTap: () => _place(context),
+        _Ready(
+          wanted: form.pin == null,
+          child: RsSettingRow(
+            label: 'Location',
+            value: form.pin == null ? 'Add location' : 'Added',
+            onTap: () => _place(context),
+          ),
         ),
         if (editing || form.full) ...[
           const SizedBox(height: Space.s12),
@@ -232,20 +232,17 @@ class PersonFields extends ConsumerWidget {
   }
 
   Future<void> _place(BuildContext context) async {
-    var move = true;
     if (form.pin != null) {
       final choice = await showChoiceSheet(
         context,
-        title: 'Place',
-        options: const ['Pin another spot', 'Remove the pin'],
+        title: 'Location',
+        options: const ['Move the pin', 'Remove the pin'],
       );
       if (choice == null || !context.mounted) return;
-      move = choice == 0;
+      if (choice == 1) return _set(() => form.pin = null);
     }
-    if (!move) return _set(() => form.pin = null);
-    // The map places pins, then comes back here with one.
-    form.onMap = true;
-    context.go(Routes.map);
+    final pin = await choosePlace(context, from: form.pin);
+    if (pin != null) _set(() => form.pin = pin);
   }
 
   Future<void> _best(BuildContext context, When when) async {
@@ -303,4 +300,50 @@ class PersonFields extends ConsumerWidget {
     );
     if (choice != null) _set(() => form.stage = Stage.values[choice]);
   }
+}
+
+/// Looks for the reader while the form is open, if they allowed it before, so
+/// that the map opens where they are.
+class _Ready extends ConsumerStatefulWidget {
+  const _Ready({required this.wanted, required this.child});
+
+  final bool wanted;
+  final Widget child;
+
+  @override
+  ConsumerState<_Ready> createState() => _ReadyState();
+}
+
+class _ReadyState extends ConsumerState<_Ready> {
+  late final Whereabouts _where = ref.read(whereaboutsProvider);
+  var _holds = false;
+
+  void _sync({bool closing = false}) {
+    final holds =
+        !closing && widget.wanted && TickerMode.valuesOf(context).enabled;
+    if (holds == _holds) return;
+    _holds = holds;
+    holds ? _where.hold() : _where.release();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _sync();
+  }
+
+  @override
+  void didUpdateWidget(_Ready old) {
+    super.didUpdateWidget(old);
+    _sync();
+  }
+
+  @override
+  void dispose() {
+    _sync(closing: true);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }

@@ -64,16 +64,13 @@ class _EditState extends ConsumerState<_Edit> {
       _form = fresh;
     } else {
       _form = waited;
-      // The map stores a pin itself, so the one in the records is newer.
-      if (waited.onMap) waited.pin = fresh.pin;
-      waited.onMap = false;
       fresh.dispose();
     }
   }
 
   @override
   void dispose() {
-    if (_form.onMap || _changed()) {
+    if (_changed()) {
       _unsaved.keep('edit $_id', _form);
     } else {
       _form.dispose();

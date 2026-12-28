@@ -1,11 +1,13 @@
 import 'dart:typed_data';
 
 import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:resow/core/data/drift_records.dart';
 import 'package:resow/core/data/models.dart';
 import 'package:resow/core/data/people_repository.dart';
+import 'package:resow/core/device/place_finder.dart';
 import 'package:resow/features/people/person_picture.dart';
 
 import '../widgets/devices.dart';
@@ -25,6 +27,7 @@ void main() {
     String at = '/people',
     bool sample = true,
     Future<void> Function(DriftRecords records)? seed,
+    List<Override> overrides = const [],
   }) async {
     setScreen(tester);
     records = await pumpReal(
@@ -32,7 +35,7 @@ void main() {
       at: at,
       sample: sample,
       seed: seed,
-      overrides: device.overrides,
+      overrides: [...device.overrides, ...overrides],
     );
   }
 
@@ -119,7 +122,7 @@ void main() {
 
     testWidgets('more details are stored', (tester) async {
       await open(tester, sample: false, at: '/people/add?lat=-1.3&lng=36.78');
-      expect(find.text('Pinned'), findsOneWidget);
+      expect(find.text('Added'), findsOneWidget);
       await tester.write('Name, or anything that helps you remember', 'Brian');
       await tester.tapText('Add more details');
       await tester.write('How to find them', 'Coffee cart');
@@ -201,19 +204,28 @@ void main() {
       await closeReal(tester, records);
     });
 
-    testWidgets('typed words are still there after choosing a place', (
-      tester,
-    ) async {
-      await open(tester, sample: false, at: '/people/add');
+    testWidgets('a location is chosen on top of the form', (tester) async {
+      final finder = FakeFinder()
+        ..yes = true
+        ..place = const Place(-1.3, 36.78, metres: 6);
+      await open(
+        tester,
+        sample: false,
+        at: '/people/add',
+        overrides: [placeFinderProvider.overrideWithValue(finder)],
+      );
+      expect(finder.following, 1, reason: 'ready before the map opens');
       await tester.write('Name, or anything that helps you remember', 'Ann');
-      await tester.tapText('Pin this spot');
-      expect(where(tester), '/map');
-      GoRouter.of(tester.element(find.byType(RichText).first))
-          .push('/people/add?lat=-1.3&lng=36.78')
-          .ignore();
-      await tester.pumpAndSettle();
+      await tester.tapText('Add location');
+      expect(finder.started, 1, reason: 'handed over, not searched again');
+      await tester.tapText('Add location');
       expect(find.text('Ann'), findsOneWidget);
-      expect(find.text('Pinned'), findsOneWidget);
+      expect(find.text('Added'), findsOneWidget);
+      expect(finder.following, 0, reason: 'nothing left to look for');
+      await tester.tapText('Save');
+      final pin = (await records.watchPins().first).single.pin;
+      expect(pin.latitude, closeTo(-1.3, 1e-6));
+      expect(pin.longitude, closeTo(36.78, 1e-6));
       await closeReal(tester, records);
     });
   });

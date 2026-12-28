@@ -44,10 +44,10 @@ On iPhone, the web app shows how to add Resow to the Home Screen before anyone c
 ### Add a person
 
 1. Tap **Add study** and enter a name or nickname.
-2. Optionally tap **Pin this spot**. The location permission appears now, with the reason.
+2. Optionally tap **Add location**. The map opens where the user is, with the pin in the middle. Tap **Add location** again to keep it, or move the map first. The location permission appears the first time, with the reason.
 3. Save. Everything else is under **Add more details**.
 
-If location is refused or too inaccurate, the user can place the pin by hand or type a landmark.
+If location is refused or too inaccurate, the user can move the map to the spot or type a landmark.
 
 ### Log a visit
 

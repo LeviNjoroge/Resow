@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:flutter/widgets.dart';
@@ -6,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:resow/core/data/drift_records.dart';
 import 'package:resow/core/device/outside.dart';
 import 'package:resow/core/device/picture.dart';
+import 'package:resow/core/device/place_finder.dart';
 import 'package:resow/core/device/voice_player.dart';
 import 'package:resow/core/device/voice_recorder.dart';
 import 'package:resow/core/widgets/rs_tap.dart';
@@ -79,6 +81,51 @@ class FakeDevice implements VoiceRecorder, VoicePlayer {
 
   @override
   Future<void> dispose() async {}
+}
+
+/// Where the reader is. Without a [place] it cannot be found.
+class FakeFinder implements PlaceFinder {
+  FakeFinder({this.yes = false, this.answer = true, this.place});
+
+  bool yes;
+  bool answer;
+  Place? place;
+
+  /// Neither finds nor fails.
+  var silent = false;
+  var asked = 0;
+  var following = 0;
+  var started = 0;
+  StreamController<Place>? _places;
+
+  void say(Place place) => _places!.add(place);
+
+  @override
+  Future<bool> allowed() async => yes;
+
+  @override
+  Future<bool> ask() async {
+    asked++;
+    return yes = answer;
+  }
+
+  @override
+  Stream<Place> follow() {
+    late final StreamController<Place> places;
+    places = _places = StreamController(
+      onListen: () {
+        following++;
+        started++;
+        if (place case final place?) {
+          places.add(place);
+        } else if (!silent) {
+          places.addError(StateError('no place'));
+        }
+      },
+      onCancel: () => following--,
+    );
+    return places.stream;
+  }
 }
 
 /// Something to tap, found by what a screen reader calls it.

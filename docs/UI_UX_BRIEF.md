@@ -35,7 +35,7 @@ Copy values from `tokens.json`, never from a picture. If this brief and the desi
 | Person | Name and how to find them, next step, last three visits | Log visit |
 | Log visit | Met or not, discussed, next topic, next visit | Save |
 | Studies | One list in order of due date | Add study |
-| Map | Map, pins, preview sheet | Pin this spot |
+| Map | Map, pins, preview sheet | Add location |
 | Schedule | Month, chosen day, hours if Pioneer mode is on | Plan a visit |
 
 All six, plus More and Appearance, are drawn in the design system under `components/`, each with a short guide. Build from those. Check each one empty, loading, full, with an error, and with very long names, in light and dark. Check the Today screen in all five colours.

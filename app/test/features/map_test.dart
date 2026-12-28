@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/widgets.dart';
@@ -6,6 +5,7 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart';
 import 'package:http/testing.dart';
+import 'package:latlong2/latlong.dart';
 import 'package:resow/core/data/drift_records.dart';
 import 'package:resow/core/data/models.dart';
 import 'package:resow/core/data/people_repository.dart';
@@ -14,48 +14,15 @@ import 'package:resow/core/device/place_finder.dart';
 import 'package:resow/core/routing/routes.dart';
 import 'package:resow/core/theme/appearance.dart';
 import 'package:resow/core/theme/type.dart';
+import 'package:resow/features/map/map_frame.dart';
 import 'package:resow/features/map/map_pin.dart';
 import 'package:resow/features/map/map_source.dart';
 import 'package:resow/features/map/tile_client.dart';
+import 'package:resow/features/map/whereabouts.dart';
 
+import '../widgets/devices.dart';
 import '../widgets/harness.dart';
 import '../widgets/real_app.dart';
-
-class _Finder implements PlaceFinder {
-  _Finder({this.yes = false, this.answer = true, this.place});
-
-  bool yes;
-  bool answer;
-  Place? place;
-  var asked = 0;
-  var following = 0;
-
-  @override
-  Future<bool> allowed() async => yes;
-
-  @override
-  Future<bool> ask() async {
-    asked++;
-    return yes = answer;
-  }
-
-  @override
-  Stream<Place> follow() {
-    late final StreamController<Place> places;
-    places = StreamController(
-      onListen: () {
-        following++;
-        if (place case final place?) {
-          places.add(place);
-        } else {
-          places.addError(StateError('no place'));
-        }
-      },
-      onCancel: () => following--,
-    );
-    return places.stream;
-  }
-}
 
 /// Counts every attempt to reach the internet.
 class _Internet extends HttpOverrides {
@@ -73,12 +40,12 @@ const _gate = Place(-0.3677, 35.2831, metres: 8);
 void main() {
   setUpAll(loadFonts);
 
-  late _Finder finder;
+  late FakeFinder finder;
   late Map<String, String> ids;
   late List<Uri> opened;
 
   setUp(() {
-    finder = _Finder();
+    finder = FakeFinder();
     opened = [];
   });
 
@@ -104,18 +71,27 @@ void main() {
     await records.markDoNotCall(ids['Blue gate']!);
   }
 
+  /// Where the middle of the map is.
+  LatLng middle(WidgetTester tester) =>
+      tester.widget<MapFrame>(find.byType(MapFrame)).controller.camera.center;
+
   Future<DriftRecords> open(
     WidgetTester tester, {
     bool people = true,
     MapSource? source,
     FontChoice font = FontChoice.modern,
     AppearanceMode mode = AppearanceMode.light,
+    // Whoever said "Not now" is not asked when the map opens.
+    String? answer = 'no',
   }) => pumpReal(
     tester,
     at: Routes.map,
     font: font,
     mode: mode,
-    seed: people ? seed : null,
+    seed: (records) async {
+      if (people) await seed(records);
+      await records.saveSetting(placeAnswer, answer);
+    },
     overrides: [
       placeFinderProvider.overrideWithValue(finder),
       mapSourceProvider.overrideWithValue(source),
@@ -132,13 +108,15 @@ void main() {
       final records = await open(tester, font: font);
       expectTextFits(tester, reason: 'preview');
       await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
-      await tester.tap(find.bySemanticsLabel('Pin this spot'));
+      await tester.tap(find.bySemanticsLabel('Add location'));
+      await tester.pumpAndSettle();
+      expectTextFits(tester, reason: 'choosing a place');
+      await tester.tap(find.bySemanticsLabel('Go to where I am'));
       await tester.pumpAndSettle();
       // The sheet lies over the map's own words, so only overflow counts here.
       expect(find.text('Continue'), findsOneWidget);
       await tester.tap(find.text('Not now'));
       await tester.pumpAndSettle();
-      expectTextFits(tester, reason: 'by hand');
       await closeReal(tester, records);
     });
   }
@@ -273,13 +251,13 @@ void main() {
     await closeReal(tester, records);
   });
 
-  testWidgets('our question comes before the system one', (tester) async {
+  testWidgets('our question comes before the system one, and only once', (
+    tester,
+  ) async {
     setScreen(tester);
     finder.place = _gate;
-    final records = await open(tester);
+    final records = await open(tester, answer: null);
     expect(find.byType(HereDot), findsNothing);
-    await tester.tap(find.bySemanticsLabel('Pin this spot'));
-    await tester.pumpAndSettle();
     expect(
       find.text(
         'Resow uses your location to save this spot and show where you are '
@@ -291,13 +269,70 @@ void main() {
     await tester.tap(find.text('Continue'));
     await tester.pumpAndSettle();
     expect(finder.asked, 1);
+    expect(find.byType(HereDot), findsOneWidget);
+    expect(middle(tester).latitude, closeTo(-0.3677, 1e-6));
+
+    await tester.tap(find.bySemanticsLabel('Add location'));
+    await tester.pumpAndSettle();
+    expect(find.text('Continue'), findsNothing);
+    expect(find.text('You are here.'), findsOneWidget);
+    expect(finder.asked, 1);
+    expect(finder.started, 1, reason: 'one search for both pages');
+    await tester.tap(find.text('Add location'));
+    await tester.pumpAndSettle();
     expect(find.text('Who lives here?'), findsOneWidget);
     await tester.tap(find.text('James Mwangi'));
     await tester.pumpAndSettle();
     final pins = await records.watchPins().first;
     final james = pins.firstWhere((p) => p.name == 'James Mwangi');
-    expect(james.pin, (latitude: -0.3677, longitude: 35.2831));
+    expect(james.pin.latitude, closeTo(-0.3677, 1e-6));
+    expect(james.pin.longitude, closeTo(35.2831, 1e-6));
+    await closeReal(tester, records);
+  });
+
+  testWidgets('someone who said yes is not asked in our words again', (
+    tester,
+  ) async {
+    setScreen(tester);
+    finder.place = _gate;
+    // A browser can forget its own permission.
+    final records = await open(tester, answer: 'yes');
+    expect(find.text('Continue'), findsNothing);
+    expect(finder.asked, 1);
     expect(find.byType(HereDot), findsOneWidget);
+    await closeReal(tester, records);
+  });
+
+  testWidgets('a quick place first, then the exact one, until it is moved', (
+    tester,
+  ) async {
+    setScreen(tester);
+    finder
+      ..yes = true
+      ..place = const Place(-0.36, 35.28, metres: 900, sure: false);
+    final records = await open(tester);
+    await tester.tap(find.bySemanticsLabel('Add location'));
+    await tester.pumpAndSettle();
+    expect(find.text('Finding where you are…'), findsOneWidget);
+    expect(find.byType(HereDot), findsNothing);
+    expect(middle(tester).latitude, closeTo(-0.36, 1e-6));
+    await tester.tap(find.text('Add location'));
+    await tester.pumpAndSettle();
+    expect(find.text('Who lives here?'), findsNothing, reason: 'too rough');
+    finder.say(_gate);
+    await tester.pumpAndSettle();
+    expect(find.text('You are here.'), findsOneWidget);
+    expect(middle(tester).latitude, closeTo(-0.3677, 1e-6));
+    await tester.drag(find.byType(FlutterMap), const Offset(-60, 40));
+    await tester.pumpAndSettle();
+    final chosen = middle(tester);
+    expect(chosen.longitude, greaterThan(35.2831));
+    finder.say(const Place(-0.3679, 35.2833, metres: 5));
+    await tester.pumpAndSettle();
+    expect(middle(tester), chosen, reason: 'their own choice stays');
+    await tester.tap(find.bySemanticsLabel('Go to where I am'));
+    await tester.pumpAndSettle();
+    expect(middle(tester).latitude, closeTo(-0.3679, 1e-6));
     await closeReal(tester, records);
   });
 
@@ -330,35 +365,68 @@ void main() {
     await closeReal(tester, records);
   });
 
-  testWidgets('refused, lost or inexact: the pin is placed by hand', (
-    tester,
-  ) async {
+  testWidgets('refused or lost: the map is moved by hand', (tester) async {
     setScreen(tester);
-    for (final (yes, place) in [
-      (false, null),
-      (true, null),
-      (true, const Place(-0.3677, 35.2831, metres: 900)),
-    ]) {
-      finder = _Finder(yes: yes, answer: false, place: place);
+    for (final yes in [false, true]) {
+      finder = FakeFinder(yes: yes, answer: false);
       final records = await open(tester);
-      await tester.tap(find.bySemanticsLabel('Pin this spot'));
+      await tester.tap(find.bySemanticsLabel('Add location'));
       await tester.pumpAndSettle();
-      if (!yes) {
-        await tester.tap(find.text('Continue'));
-        await tester.pumpAndSettle();
-      }
-      expect(find.text('Can’t find where you are'), findsOneWidget);
-      await tester.tap(find.text('Pin here'));
+      expect(
+        find.text('Can’t find where you are. Move the map to the spot.'),
+        findsOneWidget,
+      );
+      // Nobody chose this place yet.
+      await tester.tap(find.text('Add location'));
+      await tester.pumpAndSettle();
+      expect(find.text('Who lives here?'), findsNothing);
+      await tester.drag(find.byType(FlutterMap), const Offset(-60, 40));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Add location'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('James Mwangi'));
       await tester.pumpAndSettle();
-      expect(find.text('Pin here'), findsNothing);
       expect(
         (await records.watchPins().first).map((p) => p.name),
         contains('James Mwangi'),
       );
       await closeReal(tester, records);
     }
+  });
+
+  testWidgets('a place that is far off says so', (tester) async {
+    setScreen(tester);
+    finder
+      ..yes = true
+      ..place = const Place(-0.3677, 35.2831, metres: 900);
+    final records = await open(tester);
+    await tester.tap(find.bySemanticsLabel('Add location'));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Within about 900 metres. Move the map if needed.'),
+      findsOneWidget,
+    );
+    await closeReal(tester, records);
+  });
+
+  testWidgets('a long search ends in words, and may still succeed', (
+    tester,
+  ) async {
+    setScreen(tester);
+    finder
+      ..yes = true
+      ..silent = true;
+    final records = await open(tester);
+    await tester.tap(find.bySemanticsLabel('Add location'));
+    await tester.pumpAndSettle();
+    expect(find.text('Finding where you are…'), findsOneWidget);
+    await tester.pump(patience);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Can’t find where you are'), findsOneWidget);
+    finder.say(_gate);
+    await tester.pumpAndSettle();
+    expect(find.text('You are here.'), findsOneWidget);
+    await closeReal(tester, records);
   });
 
   testWidgets('a pin someone already has is moved only after asking', (
@@ -369,7 +437,9 @@ void main() {
       ..yes = true
       ..place = _gate;
     final records = await open(tester);
-    await tester.tap(find.bySemanticsLabel('Pin this spot'));
+    await tester.tap(find.bySemanticsLabel('Add location'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Add location'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Peter Otieno'));
     await tester.pumpAndSettle();

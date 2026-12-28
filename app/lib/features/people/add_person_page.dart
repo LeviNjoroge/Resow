@@ -59,13 +59,12 @@ class _AddState extends ConsumerState<_Add> {
     _form =
         _unsaved.take<PersonForm>(_page) ??
         PersonForm(original: widget.restore?.details);
-    _form.onMap = false;
     if (widget.pin != null) _form.pin = widget.pin;
   }
 
   @override
   void dispose() {
-    if (_form.onMap || _changed()) {
+    if (_changed()) {
       _unsaved.keep(_page, _form);
     } else {
       _form.dispose();

@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -11,39 +10,25 @@ import '../../core/data/drift_records.dart';
 import '../../core/data/people_repository.dart';
 import '../../core/data/plans.dart';
 import '../../core/device/outside.dart';
-import '../../core/device/place_finder.dart';
 import '../../core/routing/routes.dart';
 import '../../core/theme/icons.g.dart';
 import '../../core/theme/look.dart';
-import '../../core/theme/palette.dart';
 import '../../core/theme/type.dart';
 import '../../core/widgets/rs_ask.dart';
 import '../../core/widgets/rs_buttons.dart';
-import '../../core/widgets/rs_icon.dart';
-import '../../core/widgets/rs_inline_link.dart';
 import '../../core/widgets/rs_tap.dart';
 import '../../core/widgets/rs_toast.dart';
 import '../records.dart';
 import '../records_problem.dart';
 import '../when.dart';
-import 'map_cache.dart';
+import 'map_frame.dart';
 import 'map_pin.dart';
 import 'map_sheets.dart';
-import 'map_source.dart';
-import 'tile_client.dart';
-
-final _pinsProvider = StreamProvider.autoDispose<List<PinnedPerson>>((
-  ref,
-) async* {
-  final records = await ref.watch(localRecordsProvider.future);
-  yield* records.watchPins();
-});
+import 'place_page.dart';
+import 'whereabouts.dart';
 
 /// Close enough to tell houses apart.
 const _near = 17.0;
-
-/// How long to wait for a first position before offering to place by hand.
-const _patience = Duration(seconds: 15);
 
 class MapPage extends ConsumerStatefulWidget {
   const MapPage({super.key});
@@ -54,29 +39,19 @@ class MapPage extends ConsumerStatefulWidget {
 
 class _MapPageState extends ConsumerState<MapPage> {
   final _map = MapController();
-  late final _client = TileClient(_tilesWork);
-  late final _tiles = NetworkTileProvider(
-    httpClient: _client,
-    silenceExceptions: true,
-    cachingProvider: ref.read(mapCacheProvider),
-    // OpenStreetMap blocks apps that do not say who they are. A browser sets
-    // this itself.
-    headers: {
-      if (!kIsWeb)
-        'User-Agent': 'Resow (tech.lensor.resow; +https://resow.lensor.tech)',
-    },
-  );
-  late final AppLifecycleListener _lifecycle;
-  StreamSubscription<Place>? _following;
-  Completer<Place?>? _first;
-  Place? _here;
+  late final Whereabouts _where = ref.read(whereaboutsProvider);
 
   /// The map is in front of the reader, not behind a tab, a page or the lock.
   var _visible = false;
-  var _awake = true;
-  var _byHand = false;
   var _busy = false;
-  var _tilesFail = false;
+
+  /// Runs after a tap on "Show where I am", until there is an answer.
+  Timer? _patience;
+  var _ready = false;
+
+  /// The map opens where the reader is. After that, or once they have moved it
+  /// or chosen someone, it stays where they left it.
+  var _settled = false;
 
   /// Null until someone is tapped: then the next visit of today is shown.
   String? _chosen;
@@ -89,10 +64,7 @@ class _MapPageState extends ConsumerState<MapPage> {
   @override
   void initState() {
     super.initState();
-    _lifecycle = AppLifecycleListener(
-      onShow: () => _wake(true),
-      onHide: () => _wake(false),
-    );
+    _where.addListener(_changed);
   }
 
   @override
@@ -102,76 +74,43 @@ class _MapPageState extends ConsumerState<MapPage> {
     final visible = TickerMode.valuesOf(context).enabled;
     if (visible == _visible) return;
     _visible = visible;
-    unawaited(_followIfAllowed());
-  }
-
-  void _wake(bool awake) {
-    _awake = awake;
-    unawaited(_followIfAllowed());
+    if (!visible) return _where.release();
+    _where.hold();
+    if (!_settled) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && _visible) {
+          unawaited(_once(() => findReader(context, ref, title: _showMe)));
+        }
+      });
+    }
   }
 
   @override
   void dispose() {
-    _lifecycle.dispose();
-    unawaited(_following?.cancel());
-    _first?.complete(null);
+    _patience?.cancel();
+    _where.removeListener(_changed);
+    if (_visible) _where.release();
     _map.dispose();
-    _client.close();
     super.dispose();
   }
 
-  bool get _mayFollow => mounted && _visible && _awake;
+  static const _showMe = 'Show where I am';
 
-  /// Starts or stops the position with the map itself.
-  Future<void> _followIfAllowed() async {
-    if (!_mayFollow) {
-      unawaited(_following?.cancel());
-      _following = null;
-      // An old place would look like the present one on the way back.
-      _here = null;
-      return;
+  void _changed() {
+    if (!mounted || !_visible) return;
+    setState(() {});
+    if (_patience != null) {
+      if (_where.lost) _notFound();
+      if (_where.here != null) _patience?.cancel();
     }
-    if (_following != null) return;
-    if (!await ref.read(placeFinderProvider).allowed()) return;
-    if (_mayFollow) _follow();
+    _toReader();
   }
 
-  void _follow() {
-    _following ??= ref
-        .read(placeFinderProvider)
-        .follow()
-        .listen(
-          (place) {
-            _first?.complete(place);
-            _first = null;
-            if (mounted) setState(() => _here = place);
-          },
-          onError: (_) => _lost(),
-          onDone: _lost,
-        );
-  }
-
-  void _lost() {
-    unawaited(_following?.cancel());
-    _following = null;
-    _first?.complete(null);
-    _first = null;
-    if (mounted) setState(() => _here = null);
-  }
-
-  /// Where the reader is, after asking in our own words if it is the first
-  /// time. Null for no, and when it cannot be found.
-  Future<Place?> _find(String title) async {
-    final finder = ref.read(placeFinderProvider);
-    if (!await finder.allowed()) {
-      if (!mounted || !await askForPlace(context, title: title)) return null;
-      if (!await finder.ask()) return null;
-    }
-    if (!mounted) return null;
-    _follow();
-    if (_here case final here?) return here;
-    final first = _first ??= Completer();
-    return first.future.timeout(_patience, onTimeout: () => null);
+  void _toReader() {
+    final here = _where.here;
+    if (_settled || !_ready || !_visible || here == null) return;
+    _settled = here.sure;
+    _map.move(LatLng(here.latitude, here.longitude), _near);
   }
 
   /// One search at a time.
@@ -186,45 +125,38 @@ class _MapPageState extends ConsumerState<MapPage> {
   }
 
   Future<void> _showHere() => _once(() async {
-    final here = await _find('Show where I am');
+    _settled = false;
+    if (_where.here != null) return _toReader();
+    await findReader(context, ref, title: _showMe, again: true);
     if (!mounted) return;
-    if (here == null) {
-      _say('Can’t find where you are');
-    } else {
-      _map.move(LatLng(here.latitude, here.longitude), _near);
-    }
+    if (_where.lost) return _notFound();
+    if (!await _where.allowed() || _where.here != null) return;
+    _patience?.cancel();
+    _patience = Timer(patience, _notFound);
   });
+
+  void _notFound() {
+    _patience?.cancel();
+    _patience = null;
+    if (_visible) _say('Can’t find where you are');
+  }
 
   Future<void> _pinHere() => _once(() async {
-    final here = await _find('Pin this spot');
-    if (!mounted) return;
-    if (here != null) _map.move(LatLng(here.latitude, here.longitude), _near);
-    if (here == null || !here.exact) {
-      setState(() => _byHand = true);
-    } else {
-      await _whoLivesHere((latitude: here.latitude, longitude: here.longitude));
-    }
+    final pin = await choosePlace(context);
+    if (pin == null || !mounted) return;
+    _settled = true;
+    _map.move(LatLng(pin.latitude, pin.longitude), _near);
+    await _whoLivesHere(pin);
   });
 
-  Future<void> _pinMiddle() => _once(() async {
-    final middle = _map.camera.center;
-    final done = await _whoLivesHere((
-      latitude: middle.latitude,
-      // The world repeats when it is dragged far to one side.
-      longitude: (middle.longitude + 180) % 360 - 180,
-    ));
-    if (done && mounted) setState(() => _byHand = false);
-  });
-
-  /// False when nobody was chosen.
-  Future<bool> _whoLivesHere(({double latitude, double longitude}) pin) async {
+  Future<void> _whoLivesHere(Pin pin) async {
     try {
       final records = await ref.read(localRecordsProvider.future);
       final everyone = await records.watchPeople().first;
       final pinned = {
         for (final person in await records.watchPins().first) person.id,
       };
-      if (!mounted) return false;
+      if (!mounted) return;
       final may = everyone.where(
         (p) =>
             p.status == PersonStatus.active ||
@@ -234,32 +166,30 @@ class _MapPageState extends ConsumerState<MapPage> {
         ...may.where((p) => !pinned.contains(p.id)),
         ...may.where((p) => pinned.contains(p.id)),
       ]);
-      if (answer == null || !mounted) return false;
+      if (answer == null || !mounted) return;
       final person = answer.person;
       if (person == null) {
         unawaited(context.push(Routes.addPerson(pin: pin)));
-        return true;
+        return;
       }
       if (pinned.contains(person.id)) {
         final move = await askFirst(
           context,
-          title: 'Move this pin?',
-          body: '${person.name} already has a pin somewhere else.',
+          title: 'Move the location?',
+          body: '${person.name} already has a location.',
           yes: 'Move here',
         );
-        if (!move) return false;
+        if (!move) return;
       }
       await records.setPin(person.id, pin);
-      if (!mounted) return true;
+      if (!mounted) return;
       setState(() {
         _chosen = person.id;
         _closed = false;
       });
-      _say('Pinned');
-      return true;
+      _say('Location added');
     } on Object {
       _say('This did not save. Try again.');
-      return false;
     }
   }
 
@@ -275,7 +205,7 @@ class _MapPageState extends ConsumerState<MapPage> {
   }
 
   PinnedPerson? _inPanel(List<PinnedPerson> pins, DateTime now) {
-    if (_closed || _byHand) return null;
+    if (_closed) return null;
     if (_chosen != null) {
       return pins.where((p) => p.id == _chosen).firstOrNull;
     }
@@ -285,7 +215,7 @@ class _MapPageState extends ConsumerState<MapPage> {
 
   @override
   Widget build(BuildContext context) {
-    final pins = ref.watch(_pinsProvider);
+    final pins = ref.watch(pinsProvider);
     final now = ref.read(clockProvider)();
     if (pins.hasError) {
       return const SafeArea(
@@ -309,7 +239,7 @@ class _MapPageState extends ConsumerState<MapPage> {
         children: [
           Expanded(child: _mapWith(people, shown, when)),
           // Large text may need more than half. The map keeps the rest.
-          if (_byHand || shown != null)
+          if (shown != null)
             ConstrainedBox(
               constraints: BoxConstraints(
                 maxHeight: MediaQuery.heightOf(context) * 0.5,
@@ -318,16 +248,11 @@ class _MapPageState extends ConsumerState<MapPage> {
                 color: Look.of(context).palette.surface,
                 child: SingleChildScrollView(
                   padding: const EdgeInsets.all(Space.s20),
-                  child: _byHand
-                      ? _ByHand(
-                          onPin: () => unawaited(_pinMiddle()),
-                          onCancel: () => setState(() => _byHand = false),
-                        )
-                      : _Preview(
-                          person: shown!,
-                          line: pinLine(shown, when),
-                          onDirections: () => unawaited(_directions(shown)),
-                        ),
+                  child: _Preview(
+                    person: shown,
+                    line: pinLine(shown, when),
+                    onDirections: () => unawaited(_directions(shown)),
+                  ),
                 ),
               ),
             ),
@@ -337,11 +262,9 @@ class _MapPageState extends ConsumerState<MapPage> {
   }
 
   Widget _mapWith(List<PinnedPerson> people, PinnedPerson? shown, When when) {
-    final look = Look.of(context);
-    final palette = look.palette;
-    final source = ref.watch(mapSourceProvider);
-    final dark = palette.ground.computeLuminance() < 0.5;
-    final still = MediaQuery.disableAnimationsOf(context);
+    // Where the reader is comes first, then the pins there are.
+    final start = _settled ? null : _where.here ?? _where.last;
+    final here = _where.here;
     return Stack(
       children: [
         Positioned.fill(
@@ -350,78 +273,38 @@ class _MapPageState extends ConsumerState<MapPage> {
             header: true,
             headingLevel: 1,
             label: 'Map',
-            child: FlutterMap(
-              mapController: _map,
-              options: MapOptions(
-                initialCenter: people.length == 1
-                    ? _at(people.single)
-                    : const LatLng(0, 20),
-                initialZoom: people.length == 1 ? _near : 2,
-                initialCameraFit: people.length < 2
-                    ? null
-                    : CameraFit.coordinates(
-                        coordinates: [for (final p in people) _at(p)],
-                        padding: const EdgeInsets.fromLTRB(48, 48, 80, 64),
-                        maxZoom: _near,
-                      ),
-                minZoom: 2,
-                maxZoom: 19,
-                backgroundColor: palette.ground,
-                backgroundGridOptions: null,
-                interactionOptions: InteractionOptions(
-                  flags:
-                      InteractiveFlag.all &
-                      ~InteractiveFlag.rotate &
-                      (still ? ~InteractiveFlag.flingAnimation : -1),
-                ),
-                onTap: (_, _) => setState(() => _closed = true),
-              ),
-              children: [
-                if (source != null)
-                  _Darkened(
-                    palette: dark && source.darkTiles == null ? palette : null,
-                    child: TileLayer(
-                      urlTemplate: dark
-                          ? source.darkTiles ?? source.tiles
-                          : source.tiles,
-                      // Without {r} this would fetch four times as many.
-                      retinaMode:
-                          source.tiles.contains('{r}') &&
-                          RetinaMode.isHighDensity(context),
-                      userAgentPackageName: 'tech.lensor.resow',
-                      tileProvider: _tiles,
-                      tileDisplay: still
-                          ? const TileDisplay.instantaneous()
-                          : const TileDisplay.fadeIn(),
+            child: MapFrame(
+              controller: _map,
+              center: start != null
+                  ? LatLng(start.latitude, start.longitude)
+                  : people.length == 1
+                  ? _at(people.single)
+                  : const LatLng(0, 20),
+              zoom: start != null || people.length == 1 ? _near : 2,
+              fit: start != null || people.length < 2
+                  ? null
+                  : CameraFit.coordinates(
+                      coordinates: [for (final p in people) _at(p)],
+                      padding: const EdgeInsets.fromLTRB(48, 48, 80, 64),
+                      maxZoom: _near,
                     ),
+              onReady: () {
+                _ready = true;
+                _toReader();
+              },
+              onDragged: () => _settled = true,
+              onTap: () => setState(() => _closed = true),
+              markers: [
+                if (here != null && here.sure)
+                  Marker(
+                    point: LatLng(here.latitude, here.longitude),
+                    width: 20,
+                    height: 20,
+                    child: const HereDot(),
                   ),
-                MarkerLayer(
-                  markers: [
-                    if (_here case final here?)
-                      Marker(
-                        point: LatLng(here.latitude, here.longitude),
-                        width: 20,
-                        height: 20,
-                        child: const HereDot(),
-                      ),
-                    ..._pinsOf(people, shown, when),
-                  ],
-                ),
+                ..._pinsOf(people, shown, when),
               ],
             ),
-          ),
-        ),
-        if (_byHand)
-          const Positioned.fill(
-            child: IgnorePointer(child: Center(child: HandPin())),
-          ),
-        Positioned(
-          left: Space.s16,
-          right: Space.s16,
-          bottom: 10,
-          child: Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: _Credit(source, fail: _tilesFail),
           ),
         ),
         Positioned(
@@ -430,15 +313,15 @@ class _MapPageState extends ConsumerState<MapPage> {
           child: SafeArea(
             child: Column(
               children: [
-                _MapTool(
+                MapTool(
                   Glyph.locate,
-                  name: 'Show where I am',
+                  name: _showMe,
                   onTap: () => unawaited(_showHere()),
                 ),
                 const SizedBox(height: Space.s8),
-                _MapTool(
+                MapTool(
                   Glyph.plus,
-                  name: 'Pin this spot',
+                  name: 'Add location',
                   tone: Tone.accent,
                   onTap: () => unawaited(_pinHere()),
                 ),
@@ -478,6 +361,7 @@ class _MapPageState extends ConsumerState<MapPage> {
               line: pinLine(person, w),
               chosen: person.id == shown?.id,
               onTap: () => setState(() {
+                _settled = true;
                 _chosen = person.id;
                 _closed = false;
               }),
@@ -489,126 +373,6 @@ class _MapPageState extends ConsumerState<MapPage> {
 
   static LatLng _at(PinnedPerson person) =>
       LatLng(person.pin.latitude, person.pin.longitude);
-
-  void _tilesWork(bool work) {
-    if (mounted && _tilesFail == work) setState(() => _tilesFail = !work);
-  }
-}
-
-/// Small words over the map, on the ground colour so they can always be read.
-class _Credit extends ConsumerWidget {
-  const _Credit(this.source, {required this.fail});
-
-  final MapSource? source;
-  final bool fail;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) => DecoratedBox(
-    decoration: BoxDecoration(
-      color: Look.of(context).palette.ground.withValues(alpha: 0.86),
-      borderRadius: const BorderRadius.all(Radius.circular(6)),
-    ),
-    child: Padding(
-      padding: const EdgeInsets.symmetric(horizontal: Space.s4),
-      child: Wrap(
-        spacing: Space.s4,
-        children: [
-          if (source == null || fail)
-            RsText(
-              source == null
-                  ? 'The map picture is not set up yet'
-                  : 'The map picture needs internet.',
-              role: TextRole.small,
-              tone: Tone.soft,
-            ),
-          if (source case MapSource(:final credit, creditPage: final page?))
-            RsInlineLink(
-              credit,
-              role: TextRole.small,
-              onTap: () =>
-                  unawaited(ref.read(openOutsideProvider)(Uri.parse(page))),
-            )
-          else if (source case MapSource(:final credit))
-            RsText(credit, role: TextRole.small, tone: Tone.soft),
-        ],
-      ),
-    ),
-  );
-}
-
-/// Turns a light map into a dark one: white becomes the ground colour, black
-/// comes near the ink. The pins above keep their colours.
-class _Darkened extends StatelessWidget {
-  const _Darkened({required this.palette, required this.child});
-
-  /// Null leaves the map as it is.
-  final Palette? palette;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = this.palette;
-    if (palette == null) return child;
-    List<double> row(double ground, double ink) {
-      final reach = (ink - ground) * 0.8;
-      return [
-        for (final share in const [0.2126, 0.7152, 0.0722]) -share * reach,
-        0,
-        (ground + reach) * 255,
-      ];
-    }
-
-    final Palette(:ground, :ink) = palette;
-    return ColorFiltered(
-      colorFilter: ColorFilter.matrix([
-        ...row(ground.r, ink.r),
-        ...row(ground.g, ink.g),
-        ...row(ground.b, ink.b),
-        ...const [0, 0, 0, 1, 0],
-      ]),
-      child: child,
-    );
-  }
-}
-
-class _MapTool extends StatelessWidget {
-  const _MapTool(
-    this.glyph, {
-    required this.name,
-    required this.onTap,
-    this.tone = Tone.ink,
-  });
-
-  final Glyph glyph;
-  final String name;
-  final Tone tone;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = Look.of(context).palette;
-    return RsTap(
-      onTap: onTap,
-      label: name,
-      radius: 999,
-      align: Alignment.center,
-      child: Container(
-        width: Space.s48,
-        height: Space.s48,
-        alignment: Alignment.center,
-        decoration: ShapeDecoration(
-          color: palette.surface,
-          shape: CircleBorder(
-            side: BorderSide(
-              color: palette.line,
-              strokeAlign: BorderSide.strokeAlignOutside,
-            ),
-          ),
-        ),
-        child: RsIcon(glyph, tone: tone),
-      ),
-    );
-  }
 }
 
 class _Preview extends StatelessWidget {
@@ -645,34 +409,5 @@ class _Preview extends StatelessWidget {
       if (person.status != PersonStatus.doNotCall)
         RsWordButton('Directions', onTap: onDirections),
     ],
-  );
-}
-
-class _ByHand extends StatelessWidget {
-  const _ByHand({required this.onPin, required this.onCancel});
-
-  final VoidCallback onPin;
-  final VoidCallback onCancel;
-
-  @override
-  Widget build(BuildContext context) => Semantics(
-    container: true,
-    liveRegion: true,
-    explicitChildNodes: true,
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const RsText('Can’t find where you are', role: TextRole.title),
-        const SizedBox(height: Space.s8),
-        const RsText(
-          'Move the map to place the pin yourself.',
-          tone: Tone.soft,
-        ),
-        const SizedBox(height: Space.s20),
-        RsButton('Pin here', onTap: onPin),
-        const SizedBox(height: Space.s4),
-        RsWordButton('Cancel', onTap: onCancel),
-      ],
-    ),
   );
 }
