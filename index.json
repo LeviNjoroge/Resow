@@ -1,0 +1,29 @@
+{
+ "from": "Protomaps basemap, 31 March 2026. Data © OpenStreetMap contributors, ODbL.",
+ "maps": {
+  "kiambu": {
+   "bytes": 13334136,
+   "sha256": "817c4f37822b5ded800374ab60b3fc13fe21671607117625c09efdb39677c2ed"
+  },
+  "kisumu": {
+   "bytes": 15502175,
+   "sha256": "33ae3db9ce0d7901fdae527c12d72f8674267214cf92a77cd4bd0354bbd7fcd7"
+  },
+  "machakos": {
+   "bytes": 13330797,
+   "sha256": "1f639ef89f8a570db122a6dede88206500b03ff3e40840c9571a3fb11e512144"
+  },
+  "mombasa": {
+   "bytes": 3347290,
+   "sha256": "d4d9a3346b6849dd08650bb35d4bf81dd9c1b24fe62fe257e52da288bcdd79da"
+  },
+  "nairobi": {
+   "bytes": 18860805,
+   "sha256": "56e2e797b2a1715dc39d5f3bbaa9031bdbae597e1392d44d5fea0df14bc3e66e"
+  },
+  "nakuru": {
+   "bytes": 32304858,
+   "sha256": "06113efeb2f18d46aea2de5f92b3bb0fa50bc46a4af12fe576b1a0a07914d070"
+  }
+ }
+}
