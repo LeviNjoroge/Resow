@@ -1,0 +1,19 @@
+{
+  "say": {
+    "Resow": "Reeso",
+    "resow.lensor.tech": "reeso dot lensor dot tech"
+  },
+  "scenes": [
+    ["hook", "You had a good talk at the door. But taking out a notebook feels awkward. And by evening, the details slip away."],
+    ["brand", "Resow helps you remember the people you visit. It's free, with no account, and your notes stay on your device."],
+    ["get", "Open resow.lensor.tech and tap Install. On Android, download the app. On other devices, use the web app."],
+    ["add", "To add someone, open Studies, and tap Add study. Type a name, or anything that helps you remember."],
+    ["pin", "Tap Location, and the map opens where you are. Move it until the pin is right, and save the spot."],
+    ["plan", "Now plan your next visit. Choose a day and a time. Turn on reminders, and you hear from Resow a day before, and an hour before."],
+    ["log", "After the visit, tap Log visit. Write what you talked about, and what to start with next time. It will be waiting for you."],
+    ["study", "When it becomes a Bible study, write down the lesson. Next time, you know where to go on."],
+    ["share", "Going away? A friend can visit for you. Ask the person first, then make a link. What you share is encrypted, and the link works once."],
+    ["backup", "Now and then, make a backup. Open More, tap Back up, and choose a passphrase. Keep it safe, because we can't reset it."],
+    ["cta", "Resow. Remember the people you visit. Start today, at resow.lensor.tech."]
+  ]
+}

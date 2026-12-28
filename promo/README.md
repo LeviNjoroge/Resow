@@ -1,0 +1,87 @@
+# The Resow tutorial video
+
+A film of about 100 seconds, 1920 by 1080, 30 frames a second. It is made in code with
+[Remotion](https://www.remotion.dev). The phone shows the real app with invented people, and everything on
+screen follows the words of the voice.
+
+The film itself is not kept here. The steps below make it in `out/`.
+
+## Make it again
+
+You need Node 22 or later, Python 3, ffmpeg and Flutter. Run all of this in `promo/`, unless it says otherwise.
+
+1. Install what it needs.
+
+   ```
+   npm install
+   pip install edge-tts
+   npm install --no-save playwright
+   npx playwright install chromium
+   ```
+
+2. Build the trial app, in `app/`. It has invented people, and its server address leads nowhere, so nothing is shared.
+   Take the public push key from `app/tool/cloudflare_build.sh`.
+
+   ```
+   dart run tool/build_web.dart -t dev/trial.dart --dart-define=SUPABASE_URL=http://localhost:9 --dart-define=SUPABASE_PUBLISHABLE_KEY=none --dart-define=PUSH_PUBLIC_KEY=THE_PUBLIC_KEY
+   ```
+
+3. Make the parts.
+
+   ```
+   npm run prepare-files          copies the logo and the font
+   npm run voice                  the voice, and the time of every word
+   npm run music                  the music
+   node scripts/capture.mjs       films the app and the website, about 4 minutes
+   ```
+
+4. Look at it, then make the film.
+
+   ```
+   npm run studio                 play it in the browser
+   npm run stills -- all          pictures from every scene, in out/stills
+   npm run render
+   npm run finish                 sets the loudness, and makes a small copy
+   npm run captions               out/resow-tutorial.srt
+   ```
+
+`Captioned` is the same film with the words on screen:
+
+```
+npx remotion render src/index.ts Captioned out/captioned-raw.mp4 --codec h264 --crf 16 --color-space bt709
+node scripts/finish.mjs out/captioned-raw.mp4 out/resow-tutorial-captioned
+```
+
+## Change the words
+
+1. Change the sentence in `scripts/script.json`.
+2. Run `npm run voice`. The scenes, taps and captions move to fit.
+3. Look at the stills, then render, finish and make the captions again.
+
+Some pictures wait for a certain word. If that word is gone, Remotion stops and names it. Change the `cue` in
+`src/scenes.tsx` to a word that is still there.
+
+`say` in `script.json` tells the voice how to say a word, such as Resow. The captions keep the normal spelling.
+The large words on screen are in `src/scenes.tsx`.
+
+Every sentence must be true of the released app. Check it in the app before you change it.
+
+## What is where
+
+| File | What it does |
+| --- | --- |
+| `scripts/script.json` | The words |
+| `scripts/voice.py` | The voice, en-KE-AsiliaNeural |
+| `scripts/music.mjs` | The music, made in code |
+| `scripts/capture.mjs` | Films the app and the website |
+| `src/timing.ts` | When each scene and caption comes |
+| `src/scenes.tsx` | The scenes |
+| `src/kit.tsx` | The phone, the moving words and the colours |
+
+## Other settings
+
+- `PLAYWRIGHT`: a file next to the `node_modules` folder that has Playwright, if it is not installed here.
+- `BROWSER_PATH`: a Chrome for the stills. For the film, add `--browser-executable`.
+- `HTTPS_PROXY` and `SSL_CERT_FILE`: only behind a proxy.
+
+The map is from OpenStreetMap. Its credit must stay in the picture.
