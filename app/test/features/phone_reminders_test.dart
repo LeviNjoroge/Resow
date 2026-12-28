@@ -96,6 +96,20 @@ void main() {
     expect(android.waiting.values.single['title'], 'Hidden');
   });
 
+  test('a moment that has just passed does not stop the others', () async {
+    final passed = Reminder(
+      key: 'a/60',
+      at: DateTime.now().subtract(const Duration(seconds: 1)),
+      title: 'Visit',
+      body: 'Today',
+      personId: 'mary',
+      opens: ReminderOpens.person,
+    );
+    final next = _reminder('b', 9);
+    await phone.sync([passed, next], open: {'a', 'b'});
+    expect(android.waiting.values.single['payload'], next.payload);
+  });
+
   test('takes away what was shown about a visit that is done', () async {
     android.shown.addAll([(1, 'a'), (2, 'b'), (3, null)]);
     await phone.sync(const [], open: {'b'});

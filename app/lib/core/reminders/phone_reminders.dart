@@ -89,6 +89,9 @@ class PhoneReminders implements ReminderDevice {
       }
     }
     for (final reminder in changes.add) {
+      // Its moment may have passed since it was planned. The plugin refuses such
+      // a one, and the reminders after it would be lost too.
+      if (!reminder.at.isAfter(DateTime.now())) continue;
       var id = numberFor(reminder.payload);
       while (waiting.containsKey(id)) {
         id = (id + 1) & 0x3fffffff;
