@@ -132,7 +132,7 @@ Keeping data on the phone lowers the risk but does not remove legal duties. The 
 | Tab | What it shows | Main action |
 | --- | --- | --- |
 | Today | Who is due, who is overdue, anyone being covered | Log visit |
-| People | One searchable list, in order of due date | Add person |
+| Studies | One searchable list, in order of due date | Add study |
 | Map | Pins with avatars, directions through the phone’s map app | Pin this spot |
 | Schedule | Calendar, planned visits, hours when Pioneer mode is on | Plan a visit |
 | More | Monthly summary, backup, app lock, settings, about | None |

@@ -34,7 +34,7 @@ Copy values from `tokens.json`, never from a picture. If this brief and the desi
 | Today | Next visit, then others due | Log visit |
 | Person | Name and how to find them, next step, last three visits | Log visit |
 | Log visit | Met or not, discussed, next topic, next visit | Save |
-| People | One list in order of due date | Add person |
+| Studies | One list in order of due date | Add study |
 | Map | Map, pins, preview sheet | Pin this spot |
 | Schedule | Month, chosen day, hours if Pioneer mode is on | Plan a visit |
 

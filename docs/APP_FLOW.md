@@ -25,7 +25,7 @@ flowchart TD
 | Tab | Screens inside it |
 | --- | --- |
 | Today | Due, overdue, covered, Log visit |
-| People | List, search, person, edit person, study |
+| Studies | List, search, person, edit person, study |
 | Map | Pins, person preview, pin this spot |
 | Schedule | Calendar, day, plan a visit, ministry hours |
 | More | Monthly summary, backup, app lock, reminders, appearance, help, about |
@@ -43,7 +43,7 @@ On iPhone, the web app shows how to add Resow to the Home Screen before anyone c
 
 ### Add a person
 
-1. Tap **Add person** and enter a name or nickname.
+1. Tap **Add study** and enter a name or nickname.
 2. Optionally tap **Pin this spot**. The location permission appears now, with the reason.
 3. Save. Everything else is under **Add more details**.
 

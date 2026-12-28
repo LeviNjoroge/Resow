@@ -73,11 +73,11 @@ Every screen must work at 200% text size.
 - Screen edges are `space-20`. Leave `space-32` between groups, and more around the most important thing.
 - Buttons use `radius-round`. Nothing else in the app needs a shape, apart from the switch and messages.
 - Everything that can be tapped is at least `space-48` high and wide. On phones narrower than 360 px, calendar days may be slightly narrower.
-- No shadows.
+- No shadows, except a soft green-tinted one under **Add study**, which floats above the list.
 
 ## Icons and emoji
 
-Use Lucide outline icons at 24 px with a 1.75 px line. An icon without a word always has a spoken name for screen readers. Emoji are the pictures people choose for each other. Show them on People, the map and a person's page, without a circle behind them except on the map.
+Use Lucide outline icons at 24 px with a 1.75 px line. An icon without a word always has a spoken name for screen readers. Emoji are the pictures people choose for each other. Show them on Studies, the map and a person's page, without a circle behind them except on the map.
 
 ## Motion and focus
 
