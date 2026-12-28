@@ -14,7 +14,7 @@ One file covers 32-bit and 64-bit phones. It is compressed inside to stay under 
 
 Android only installs an update that is signed with the same key. **If the key is lost, nobody can update: they must uninstall, which deletes their records.** If someone else gets it, they can make a false update.
 
-Made once, on the owner's own computer:
+Made once, on 28 December 2026, in the private session that built 1.0.0, and handed to the owner. The same command makes one on any computer:
 
 ```bash
 keytool -genkeypair -keystore resow.jks -storetype PKCS12 -alias resow -keyalg RSA -keysize 4096 -validity 10000 -dname "CN=Resow"

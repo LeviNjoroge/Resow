@@ -66,7 +66,7 @@ class _LockAskState extends ConsumerState<LockAsk> {
     final router = GoRouter.of(context);
     final lock = await askFirst(
       context,
-      title: 'You have a few people here now',
+      title: 'You have a few studies here now',
       body: 'Would you like to lock the app?',
       yes: 'Set a lock',
       no: 'Not now',

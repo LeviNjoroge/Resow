@@ -15,7 +15,7 @@ Use these words as they are. Each appears at the moment it matters, not in one l
 | Do not call | This deletes Mary's notes for good and keeps only the place, so nobody calls by mistake. | Delete notes, Cancel |
 | Deleting a person | Delete Mary, with every visit, note and recording? This cannot be undone. | Delete, Cancel |
 | Before a backup | Nobody can open this file without your passphrase, not even us. Write it somewhere safe. | Continue |
-| After five people | You have a few people here now. Would you like to lock the app? | Set a lock, Not now |
+| After five people | You have a few studies here now. Would you like to lock the app? | Set a lock, Not now |
 | Importing a deleted person | This backup includes 1 person you deleted or marked Do not call. | Leave out, Bring back |
 
 **Rules**

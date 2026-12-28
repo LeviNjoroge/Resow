@@ -546,11 +546,11 @@ void main() {
   group('the lock', () {
     testWidgets('is offered once, after five people', (tester) async {
       await open(tester, at: '/');
-      expect(find.text('You have a few people here now'), findsOneWidget);
+      expect(find.text('You have a few studies here now'), findsOneWidget);
       await tester.tapText('Not now');
       await tester.tapText('Studies');
       await tester.tapText('Today');
-      expect(find.text('You have a few people here now'), findsNothing);
+      expect(find.text('You have a few studies here now'), findsNothing);
       expect(await records.readSetting('lock_asked'), isNotNull);
       await closeReal(tester, records);
     });
@@ -566,7 +566,7 @@ void main() {
           }
         },
       );
-      expect(find.text('You have a few people here now'), findsNothing);
+      expect(find.text('You have a few studies here now'), findsNothing);
       await closeReal(tester, records);
     });
   });
