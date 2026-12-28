@@ -97,6 +97,14 @@ class LogContext {
   final VisitDraft? draft;
 }
 
+/// Something left or shown: a title, and a link if it has one.
+typedef Item = ({String title, String? link});
+
+/// Whether two are the same thing. A link says more than a title.
+bool isSameItem(Item a, Item b) => a.link != null || b.link != null
+    ? a.link == b.link
+    : a.title.toLowerCase() == b.title.toLowerCase();
+
 /// Words kept when Log visit is closed without saving.
 class VisitDraft {
   const VisitDraft({
@@ -104,6 +112,7 @@ class VisitDraft {
     this.nextTopic = '',
     this.next,
     this.decideLater = false,
+    this.items = const [],
   });
 
   final String discussed;
@@ -112,6 +121,9 @@ class VisitDraft {
   /// Null means the suggestion has not been changed, unless [decideLater].
   final LocalSlot? next;
   final bool decideLater;
+
+  /// Left or shown, in the order they were added.
+  final List<Item> items;
 }
 
 class NewVisit {
@@ -121,6 +133,7 @@ class NewVisit {
     this.discussed = '',
     this.nextTopic = '',
     this.next,
+    this.items = const [],
   });
 
   final String personId;
@@ -130,4 +143,7 @@ class NewVisit {
 
   /// The next visit to plan. Null means decide later.
   final LocalSlot? next;
+
+  /// Left or shown, in the order they were added.
+  final List<Item> items;
 }

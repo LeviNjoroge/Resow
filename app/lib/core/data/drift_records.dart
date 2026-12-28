@@ -131,9 +131,10 @@ ORDER BY d.local_date, d.local_time, d.name COLLATE NOCASE, d.id''',
 SELECT p.name, p.best_day, p.best_time, v.local_date, v.local_time,
   due.local_date AS due_date, due.local_time AS due_time,
   d.person_id AS draft_of, d.discussed, d.next_topic, d.next_date, d.next_time,
-  d.decide_later
+  d.decide_later, s.value AS draft_items
 FROM people p
 LEFT JOIN drafts d ON d.person_id = p.id
+LEFT JOIN settings s ON s.key = '$_draftItems' || p.id
 LEFT JOIN planned_visits v ON v.id = (
   SELECT x.id FROM planned_visits x
   WHERE x.person_id = p.id AND x.state = 'planned' AND x.local_date > ?2
@@ -170,6 +171,7 @@ WHERE p.id = ?1''',
                   ? null
                   : _slot(row.read('next_date'), row.read('next_time')),
               decideLater: row.read('decide_later'),
+              items: _readItems(row.readNullable('draft_items')),
             ),
     );
   });
@@ -177,10 +179,12 @@ WHERE p.id = ?1''',
   @override
   Future<void> saveDraft(String personId, VisitDraft draft) => _save(() async {
     await _mayWriteAbout(personId);
+    await _putDraftItems(personId, draft.items);
     if (draft.discussed.trim().isEmpty &&
         draft.nextTopic.trim().isEmpty &&
         draft.next == null &&
-        !draft.decideLater) {
+        !draft.decideLater &&
+        draft.items.isEmpty) {
       await _delete(_db.drafts, (d) => d.personId.equals(personId));
       return;
     }
@@ -220,6 +224,7 @@ WHERE p.id = ?1''',
       visit.discussed,
       visit.nextTopic,
       visit.next,
+      visit.items.join('\n'),
     );
     return _saving[same] ??= _logVisit(visit).whenComplete(() {
       // Braces matter: returning the future would make it wait for itself.
@@ -302,17 +307,26 @@ WHERE p.id = ?1''',
         await _db.into(_db.plannedVisits).insertOnConflictUpdate(plan);
       }
 
+      final toolbox = <_ToolboxChange>[
+        for (final item in visit.items) await _putItem(id, item),
+      ];
+
       DraftRow? draft;
+      SettingRow? draftItems;
       if (met) {
         final drafts = _db.select(_db.drafts)
           ..where((d) => d.personId.equals(personId));
         draft = await drafts.getSingleOrNull();
         if (draft != null) {
           await _delete(_db.drafts, (d) => d.personId.equals(personId));
+          final items = _db.select(_db.settings)
+            ..where((s) => s.key.equals('$_draftItems$personId'));
+          draftItems = await items.getSingleOrNull();
+          await _dropDraftItems();
         }
         await _moveRecordings(personId, id);
       }
-      return (id, _Undo(id, before, after, draft));
+      return (id, _Undo(id, before, after, draft, draftItems, toolbox));
     });
     _undo[visit.personId] = undo;
     return id;
@@ -336,6 +350,7 @@ WHERE p.id = ?1''',
 
       await _delete(_db.visits, (v) => v.id.equals(visitId));
       await _dropUnusedMedia();
+      await _undoToolbox(undo.toolbox);
       final old = {for (final plan in undo.before) plan.id: plan};
       for (final plan in undo.after) {
         final was = old[plan.id];
@@ -347,9 +362,14 @@ WHERE p.id = ?1''',
       }
       // Words typed since then are newer, so they stay.
       if (undo.draft case final draft?) {
-        await _db
-            .into(_db.drafts)
-            .insert(draft, mode: InsertMode.insertOrIgnore);
+        final newer = _db.select(_db.drafts)
+          ..where((d) => d.personId.equals(visit.personId));
+        if (await newer.getSingleOrNull() == null) {
+          await _db.into(_db.drafts).insert(draft);
+          if (undo.draftItems case final items?) {
+            await _db.into(_db.settings).insert(items);
+          }
+        }
       }
       return visit.personId;
     });
@@ -529,6 +549,7 @@ WHERE ${kind == null ? '' : '$kind OR '}${matches(['p.name', 'p.address', 'p.loc
             mode: InsertMode.insertOrIgnore,
           );
       await _dropUnusedMedia();
+      await _dropDraftItems();
       _db.markTablesUpdated(_db.allTables);
     });
     _undo.remove(personId);
@@ -565,6 +586,7 @@ WHERE ${kind == null ? '' : '$kind OR '}${matches(['p.name', 'p.address', 'p.loc
       await _delete(_db.covers, (t) => t.personId.equals(personId));
       await _delete(_db.drafts, (t) => t.personId.equals(personId));
       await _dropUnusedMedia();
+      await _dropDraftItems();
     });
     _undo.remove(personId);
     await _eraseTraces();
@@ -863,11 +885,20 @@ WHERE ${kind == null ? '' : '$kind OR '}${matches(['p.name', 'p.address', 'p.loc
 }
 
 class _Undo {
-  const _Undo(this.visitId, this.before, this.after, this.draft);
+  const _Undo(
+    this.visitId,
+    this.before,
+    this.after,
+    this.draft,
+    this.draftItems,
+    this.toolbox,
+  );
   final String visitId;
   final List<PlanRow> before;
   final List<PlanRow> after;
   final DraftRow? draft;
+  final SettingRow? draftItems;
+  final List<_ToolboxChange> toolbox;
 }
 
 const _cannot = SaveFailed(SaveProblem.unknown);

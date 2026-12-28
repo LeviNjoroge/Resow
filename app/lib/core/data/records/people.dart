@@ -187,13 +187,14 @@ WHERE x.visit_id = ?1 ORDER BY x.created_at, x.rowid''',
   );
 
   /// Items used at other visits and not yet at this one, latest first.
-  Stream<List<PastItem>> watchPastItems(String personId, String visitId) =>
+  /// Without a visit, every item in the toolbox.
+  Stream<List<PastItem>> watchPastItems(String personId, String? visitId) =>
       _watch(
         [_db.visitItems, _db.toolboxItems, _db.visits],
         () => _db
             .customSelect(
               '''
-SELECT t.id, t.title,
+SELECT t.id, t.title, t.link,
   coalesce((SELECT max(v.happened_at) FROM visit_items x
     JOIN visits v ON v.id = x.visit_id WHERE x.toolbox_item_id = t.id),
     t.last_used_at) AS used,
@@ -211,6 +212,7 @@ ORDER BY used DESC, t.title COLLATE NOCASE''',
             PastItem(
               itemId: row.read('id'),
               title: row.read('title'),
+              link: row.readNullable('link'),
               lastUsed: switch (row.readNullable<int>('used')) {
                 final used? => const UtcMillis().fromSql(used),
                 null => null,
@@ -223,37 +225,86 @@ ORDER BY used DESC, t.title COLLATE NOCASE''',
   /// Adds what was typed, which may be a title, a link or both. The same thing
   /// typed twice is one item in the toolbox.
   Future<void> addItem(String visitId, String typed) async {
-    final (:title, :link) = readItem(typed);
-    if (title.isEmpty) return;
-    await _save(() async {
-      final same =
-          await (_db.select(_db.toolboxItems)
-                ..where(
-                  (t) => link != null
-                      ? t.link.equals(link)
-                      : t.title.lower().equalsExp(Constant(title).lower()) &
-                            t.link.isNull(),
-                )
-                ..limit(1))
-              .getSingleOrNull();
-      final at = _stamp();
-      final id = same?.id ?? _uuid.v4();
-      if (same == null) {
-        await _db
-            .into(_db.toolboxItems)
-            .insert(
-              ToolboxItemsCompanion.insert(
-                id: id,
-                title: title,
-                link: Value(link),
-                createdAt: at,
-                updatedAt: at,
-              ),
-            );
-      }
-      await useItem(visitId, id);
-    });
+    final item = readItem(typed);
+    if (item.title.isEmpty) return;
+    await _save(() => _putItem(visitId, item));
   }
+
+  /// Part of a save. Returns what it changed in the toolbox.
+  Future<_ToolboxChange> _putItem(String visitId, Item item) async {
+    final (:title, :link) = item;
+    final same =
+        await (_db.select(_db.toolboxItems)
+              ..where(
+                (t) => link != null
+                    ? t.link.equals(link)
+                    : t.title.lower().equalsExp(Constant(title).lower()) &
+                          t.link.isNull(),
+              )
+              ..limit(1))
+            .getSingleOrNull();
+    final at = _stamp();
+    final id = same?.id ?? _uuid.v4();
+    if (same == null) {
+      await _db
+          .into(_db.toolboxItems)
+          .insert(
+            ToolboxItemsCompanion.insert(
+              id: id,
+              title: title,
+              link: Value(link),
+              createdAt: at,
+              updatedAt: at,
+            ),
+          );
+    }
+    await useItem(visitId, id);
+    return (before: same, after: (await _toolboxItem(id))!);
+  }
+
+  Future<ToolboxItemRow?> _toolboxItem(String id) => (_db.select(
+    _db.toolboxItems,
+  )..where((t) => t.id.equals(id))).getSingleOrNull();
+
+  /// Part of undoing a visit, once the visit is gone. An item that was used or
+  /// renamed since then stays as it is.
+  Future<void> _undoToolbox(List<_ToolboxChange> changes) async {
+    for (final (:before, :after) in changes.reversed) {
+      if (await _toolboxItem(after.id) != after) continue;
+      if (before != null) {
+        await _db.update(_db.toolboxItems).replace(before);
+        continue;
+      }
+      final elsewhere = await (_db.select(
+        _db.visitItems,
+      )..where((x) => x.toolboxItemId.equals(after.id))).get();
+      if (elsewhere.isEmpty) {
+        await _delete(_db.toolboxItems, (t) => t.id.equals(after.id));
+      }
+    }
+  }
+
+  /// Part of the save that keeps a draft. Writes only what is different,
+  /// because a draft is stored again and again while someone types.
+  Future<void> _putDraftItems(String personId, List<Item> items) async {
+    final key = '$_draftItems$personId';
+    final value = items.isEmpty
+        ? null
+        : jsonEncode([
+            for (final (:title, :link) in items)
+              {'title': title, 'link': ?link},
+          ]);
+    if (await readSetting(key) != value) await saveSetting(key, value);
+  }
+
+  /// Items of a draft go when their draft goes.
+  Future<void> _dropDraftItems() => _db.customUpdate(
+    "DELETE FROM settings WHERE key LIKE '$_draftItems%' "
+    'AND substr(key, ${_draftItems.length + 1}) '
+    'NOT IN (SELECT person_id FROM drafts)',
+    updates: {_db.settings},
+    updateKind: UpdateKind.delete,
+  );
 
   Future<void> useItem(String visitId, String itemId) => _save(() async {
     final already =
@@ -443,6 +494,23 @@ WHERE v.person_id = ?1 ORDER BY n.created_at, n.rowid''',
   }
 }
 
+/// The start of the setting that holds what was left or shown in a draft,
+/// before the person's id. The draft itself has no place for it. Never in a
+/// backup, because an older Resow would refuse the file.
+const _draftItems = 'draft.items.';
+
+/// None for a draft from before there were items.
+List<Item> _readItems(String? stored) => [
+  if (stored != null)
+    for (final item
+        in (jsonDecode(stored) as List).cast<Map<String, Object?>>())
+      (title: item['title']! as String, link: item['link'] as String?),
+];
+
+/// An item of the toolbox before and after a visit used it. Null when the visit
+/// put it there.
+typedef _ToolboxChange = ({ToolboxItemRow? before, ToolboxItemRow after});
+
 const _latestStudy = '''
 (SELECT z.id FROM studies z WHERE z.person_id = p.id
   ORDER BY z.updated_at DESC, z.id LIMIT 1)''';
@@ -456,7 +524,7 @@ DraftRecording _draftRecording(String name) =>
 
 /// Splits what was typed or pasted into a title and a link. A link alone is
 /// named after its website.
-({String title, String? link}) readItem(String typed) {
+Item readItem(String typed) {
   final text = typed.trim().replaceAll(RegExp(r'\s+'), ' ');
   final found = RegExp(r'https?://\S+', caseSensitive: false).firstMatch(text);
   final uri = found == null ? null : Uri.tryParse(found[0]!);

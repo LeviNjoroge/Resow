@@ -152,6 +152,7 @@ SELECT
         for (final table in _backupTables.reversed) {
           await _db.customStatement('DELETE FROM ${table.actualTableName}');
         }
+        await _dropDraftItems();
         // Settings of this phone, such as when it was last backed up, stay.
         for (final row in await _db.select(_db.settings).get()) {
           if (!_mayBackUp(row.key)) continue;
@@ -172,6 +173,7 @@ SELECT
             );
           }
         }
+        await _dropDraftItems();
       }
       for (final table in _backupTables) {
         await _writeRows(table, plan.write[table.actualTableName]!);

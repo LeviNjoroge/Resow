@@ -57,12 +57,14 @@ class PastItem {
   const PastItem({
     required this.itemId,
     required this.title,
+    this.link,
     this.lastUsed,
     this.coveredHere,
   });
 
   final String itemId;
   final String title;
+  final String? link;
 
   /// In UTC.
   final DateTime? lastUsed;
