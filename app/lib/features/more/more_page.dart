@@ -39,7 +39,7 @@ class MorePage extends ConsumerWidget {
         month == null
             ? ''
             : '${count(month.visits, 'visit')}, '
-                  '${count(month.studies, 'study', 'studies')}',
+                  '${count(month.studies, 'Bible study', 'Bible studies')}',
         Routes.summary,
       ),
       null,

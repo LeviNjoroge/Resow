@@ -140,7 +140,7 @@ class _AddState extends ConsumerState<_Add> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               const SizedBox(height: Space.s4),
-              const LargeTitle('New person'),
+              const LargeTitle('New study'),
               const SizedBox(height: 24),
               PersonFields(
                 form: _form,

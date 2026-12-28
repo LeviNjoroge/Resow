@@ -1,4 +1,5 @@
 import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../features/backup/backup_page.dart';
@@ -36,10 +37,12 @@ import '../../features/sharing/take_back_page.dart';
 import '../../features/sharing/with_friends_page.dart';
 import '../../features/today/today_page.dart';
 import '../../features/web_app/install_page.dart';
+import '../../features/welcome/first_run.dart';
 import '../../features/welcome/nudges.dart';
 import '../../features/welcome/welcome_page.dart';
 import '../theme/icons.g.dart';
 import '../theme/look.dart';
+import '../widgets/rs_buttons.dart';
 import '../widgets/rs_column.dart';
 import '../widgets/rs_tab_bar.dart';
 import '../widgets/rs_toast.dart';
@@ -48,7 +51,7 @@ import 'transitions.dart';
 
 const _tabs = [
   (Routes.today, RsTab('Today', Glyph.sun), TodayPage()),
-  (Routes.people, RsTab('People', Glyph.users), PeoplePage()),
+  (Routes.people, RsTab('Studies', Glyph.users), PeoplePage()),
   (Routes.map, RsTab('Map', Glyph.map), MapPage()),
   (Routes.schedule, RsTab('Schedule', Glyph.calendar), SchedulePage()),
   (Routes.more, RsTab('More', Glyph.ellipsis), MorePage()),
@@ -115,8 +118,42 @@ final _pages = <(String, Widget Function(GoRouterState))>[
   ('/more/backup', (s) => const BackupPage()),
   ('/more/import', (s) => const ImportPage()),
   ('/more/lock', (s) => const AppLockPage()),
-  ('/welcome', (s) => const WelcomePage()),
-  ('/install', (s) => const InstallPage()),
+];
+
+/// Before the app itself, so without the bar.
+final _before = <(String, Widget Function(GoRouterState))>[
+  (Routes.welcome, (s) => const WelcomePage()),
+  (Routes.install, (s) => const InstallPage()),
+];
+
+/// The tab that the lowest page belongs to. Others open on top of it, so it is
+/// also the tab they were opened from.
+int _tabNow(BuildContext context) {
+  var lowest = GoRouter.of(context)
+      .routerDelegate
+      .currentConfiguration
+      .matches
+      .firstOrNull;
+  while (lowest is ShellRouteMatch) {
+    lowest = lowest.matches.firstOrNull;
+  }
+  return _tabOf(Uri.parse(lowest?.matchedLocation ?? Routes.today));
+}
+
+int _tabOf(Uri address) => switch (address.pathSegments.firstOrNull) {
+  null => 0,
+  'map' => 2,
+  'schedule' || 'plan' || 'hours' => 3,
+  'more' || 'paste' => 4,
+  _ => 1,
+};
+
+List<GoRoute> _routes(List<(String, Widget Function(GoRouterState))> pages) => [
+  for (final (path, build) in pages)
+    GoRoute(
+      path: path,
+      pageBuilder: (context, state) => risingPage(context, state, build(state)),
+    ),
 ];
 
 ({double latitude, double longitude})? _pin(GoRouterState state) {
@@ -140,33 +177,85 @@ GoRouter createRouter({
     redirect: (_, state) => redirect?.call(state.uri),
     onException: (_, _, router) => router.go(Routes.today),
     routes: [
-      StatefulShellRoute.indexedStack(
-        builder: (context, state, shell) => Nudges(child: _Shell(shell)),
-        branches: [
-          for (final (path, _, page) in _tabs)
-            StatefulShellBranch(
-              routes: [
-                GoRoute(
-                  path: path,
-                  pageBuilder: (_, state) =>
-                      NoTransitionPage(key: state.pageKey, child: page),
-                ),
-              ],
+      // Everything in here moves above the bar, and the bar stays.
+      ShellRoute(
+        pageBuilder: (context, state, child) => risingPage(
+          context,
+          state,
+          _WithBar(current: _tabNow(context), child: child),
+        ),
+        routes: [
+          StatefulShellRoute.indexedStack(
+            pageBuilder: (context, state, shell) => NoTransitionPage(
+              key: state.pageKey,
+              child: Nudges(child: _Tabs(shell)),
             ),
+            branches: [
+              for (final (path, _, page) in _tabs)
+                StatefulShellBranch(
+                  routes: [
+                    GoRoute(
+                      path: path,
+                      pageBuilder: (_, state) =>
+                          NoTransitionPage(key: state.pageKey, child: page),
+                    ),
+                  ],
+                ),
+            ],
+          ),
+          ..._routes(_pages),
         ],
       ),
-      for (final (path, build) in _pages)
-        GoRoute(
-          path: path,
-          pageBuilder: (context, state) =>
-              risingPage(context, state, build(state)),
-        ),
+      ..._routes(_before),
     ],
   );
 }
 
-class _Shell extends StatelessWidget {
-  const _Shell(this.shell);
+/// The five tabs at the foot of every page.
+class _WithBar extends ConsumerWidget {
+  const _WithBar({required this.current, required this.child});
+
+  final int current;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    // While someone types, the keyboard needs the room. Before the first
+    // start, Welcome can open the terms, but nothing else yet.
+    final shown =
+        MediaQuery.viewInsetsOf(context).bottom == 0 &&
+        ref.watch(firstRunProvider).done;
+    return ColoredBox(
+      color: Look.of(context).palette.ground,
+      child: Column(
+        children: [
+          Expanded(
+            // The bar already keeps clear of the bottom edge.
+            child: MediaQuery.removePadding(
+              context: context,
+              removeBottom: shown,
+              child: InFront(
+                value: ModalRoute.isCurrentOf(context) ?? true,
+                child: child,
+              ),
+            ),
+          ),
+          if (shown)
+            RsColumn(
+              child: RsTabBar(
+                tabs: [for (final (_, tab, _) in _tabs) tab],
+                current: current,
+                onChosen: (i) => context.go(_tabs[i].$1),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Tabs extends StatelessWidget {
+  const _Tabs(this.shell);
 
   final StatefulNavigationShell shell;
 
@@ -174,33 +263,17 @@ class _Shell extends StatelessWidget {
   Widget build(BuildContext context) => ColoredBox(
     color: Look.of(context).palette.ground,
     child: RsColumn(
-      child: Column(
+      child: Stack(
         children: [
-          Expanded(
-            child: Stack(
-              children: [
-                // The tab bar already keeps clear of the bottom edge.
-                Positioned.fill(
-                  child: MediaQuery.removePadding(
-                    context: context,
-                    removeBottom: true,
-                    child: shell,
-                  ),
-                ),
-                const Positioned(
-                  left: Space.s20,
-                  right: Space.s20,
-                  bottom: 24,
-                  child: ToastHost(ToastPlace.tabs),
-                ),
-              ],
-            ),
-          ),
-          RsTabBar(
-            tabs: [for (final (_, tab, _) in _tabs) tab],
-            current: shell.currentIndex,
-            onChosen: (i) =>
-                shell.goBranch(i, initialLocation: i == shell.currentIndex),
+          Positioned.fill(child: shell),
+          Positioned(
+            left: Space.s20,
+            right: Space.s20,
+            // Above "Add study", which has to stay in reach.
+            bottom: _tabs[shell.currentIndex].$1 == Routes.people
+                ? RsAddButton.room(context)
+                : Space.s20,
+            child: const ToastHost(ToastPlace.tabs),
           ),
         ],
       ),

@@ -17,7 +17,7 @@ import '../records.dart';
 import '../when.dart';
 import 'person_words.dart';
 
-/// Back to where someone came from, or to People when this page was opened by
+/// Back to where someone came from, or to Studies when this page was opened by
 /// its address.
 void backToPeople(BuildContext context) =>
     context.canPop() ? context.pop() : context.go(Routes.people);
@@ -102,6 +102,25 @@ class Message extends StatelessWidget {
   );
 }
 
+/// Before the first study: one large button and nothing else to do.
+class NobodyYet extends StatelessWidget {
+  const NobodyYet({super.key, required this.onAdd});
+
+  final VoidCallback onAdd;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      const Heading('No studies yet'),
+      const SizedBox(height: Space.s8),
+      const RsText('Add someone you visit.', tone: Tone.soft),
+      const SizedBox(height: 24),
+      RsAddButton('Add study', onTap: onAdd),
+    ],
+  );
+}
+
 /// The screen's one title below the name.
 class Heading extends StatelessWidget {
   const Heading(this.text, {super.key});
@@ -122,7 +141,7 @@ class Waiting extends ConsumerWidget {
   const Waiting({
     super.key,
     required this.state,
-    this.gone = 'This person is no longer in your records.',
+    this.gone = 'This study is no longer in your records.',
     this.close = false,
   });
 
@@ -157,7 +176,7 @@ class Waiting extends ConsumerWidget {
                 : state.hasValue
                 ? Message(
                     gone,
-                    action: 'Go to People',
+                    action: 'Go to Studies',
                     onTap: () => context.go(Routes.people),
                   )
                 : const SizedBox.shrink(),

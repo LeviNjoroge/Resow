@@ -99,7 +99,7 @@ void main() {
       },
     );
     expect(find.text('December'), findsOneWidget);
-    expect(find.text('1\u00A0visit, 0\u00A0studies'), findsOneWidget);
+    expect(find.text('1\u00A0visit, 0\u00A0Bible studies'), findsOneWidget);
     expect(find.text('Today'), findsNWidgets(2)); // The tab, and Back up.
     expect(find.text('Paste a share link'), findsNothing);
     for (final (row, title) in [

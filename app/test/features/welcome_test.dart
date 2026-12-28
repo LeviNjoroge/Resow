@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:resow/core/data/drift_records.dart';
 import 'package:resow/core/data/safety.dart';
 import 'package:resow/core/theme/type.dart';
+import 'package:resow/core/widgets/rs_tab_bar.dart';
 import 'package:resow/features/web_app/web_host.dart';
 import 'package:resow/features/welcome/first_run.dart';
 import 'package:resow/features/welcome/nudges.dart';
@@ -30,11 +31,14 @@ void main() {
     await tester.tap(find.text('privacy policy'));
     await tester.pumpAndSettle();
     expect(find.text('Resow privacy policy'), findsOneWidget);
+    // Nothing else is open yet.
+    expect(find.byType(RsTabBar), findsNothing);
     await tester.tap(find.bySemanticsLabel('Back'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Start'));
     await tester.pumpAndSettle();
     expect(find.text('Mary Wanjiru'), findsOneWidget);
+    expect(find.byType(RsTabBar), findsOneWidget);
   });
 
   testWidgets('a browser offers to install, then says where records are', (
@@ -45,7 +49,7 @@ void main() {
     await pumpApp(tester, overrides: fresh(web));
     expect(find.text('Install Resow'), findsOneWidget);
     expect(find.text('Install'), findsNothing);
-    expect(find.textContaining('Open your browser’s menu'), findsOneWidget);
+    expect(find.textContaining('In your browser’s menu'), findsOneWidget);
     web.canInstall.value = true;
     await tester.pumpAndSettle();
     await tester.tap(find.text('Install'));

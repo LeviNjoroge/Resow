@@ -62,7 +62,7 @@ class PlanWhenPage extends ConsumerWidget {
           const SliverToBoxAdapter(
             child: Padding(
               padding: EdgeInsets.only(top: Space.s4),
-              child: RsText('This person is no longer in your records.'),
+              child: RsText('This study is no longer in your records.'),
             ),
           ),
       ],
@@ -166,7 +166,7 @@ class _FormState extends ConsumerState<_Form> {
     final sure = await askFirst(
       context,
       title: 'Cancel this visit?',
-      body: 'The person stays in your records.',
+      body: 'The study stays in your records.',
       yes: 'Cancel visit',
       no: 'Keep it',
       danger: true,

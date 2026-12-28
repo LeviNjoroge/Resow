@@ -10,6 +10,7 @@ import '../../core/theme/type.dart';
 import '../../core/widgets/rs_buttons.dart';
 import '../../core/widgets/rs_page.dart';
 import '../../core/widgets/rs_rows.dart';
+import '../people/parts.dart';
 import '../records.dart';
 import '../when.dart';
 import 'lock_ask.dart';
@@ -61,7 +62,9 @@ class _TodayPageState extends ConsumerState<TodayPage> {
           _Failed(ref.watch(recordsProblemProvider), onRetry: _retry),
         ]),
         (_, null) => _page(const []),
-        (_, final view?) when !view.hasPeople => _page([const _Nobody()]),
+        (_, final view?) when !view.hasPeople => _page([
+          NobodyYet(onAdd: () => context.push(Routes.addPerson())),
+        ]),
         (_, final view?) => _due(view),
       },
     );
@@ -189,28 +192,6 @@ class _Next extends StatelessWidget {
         onTap: () => context.push(Routes.logVisit(due.personId)),
       ),
     ],
-  );
-}
-
-class _Nobody extends StatelessWidget {
-  const _Nobody();
-
-  @override
-  Widget build(BuildContext context) => ConstrainedBox(
-    constraints: const BoxConstraints(maxWidth: 300),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const _Heading('Nobody here yet'),
-        const SizedBox(height: Space.s8),
-        const RsText(
-          'Add the first person you would like to\u00A0remember.',
-          tone: Tone.soft,
-        ),
-        const SizedBox(height: Space.s20),
-        RsButton('Add person', onTap: () => context.push(Routes.addPerson())),
-      ],
-    ),
   );
 }
 

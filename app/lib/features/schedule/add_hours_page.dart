@@ -13,6 +13,7 @@ import '../../core/widgets/rs_buttons.dart';
 import '../../core/widgets/rs_note_field.dart';
 import '../../core/widgets/rs_page.dart';
 import '../../core/widgets/rs_toast.dart';
+import '../people/parts.dart' show Unsaved, unsavedProvider;
 import '../records.dart';
 import '../records_problem.dart';
 import '../when.dart';
@@ -68,10 +69,18 @@ class _Form extends ConsumerStatefulWidget {
 }
 
 class _FormState extends ConsumerState<_Form> {
-  late final _start = widget.saved?.minutes ?? 60;
+  // A tab in the bar leaves without asking, so the words wait here.
+  late final Unsaved _unsaved = ref.read(unsavedProvider);
+  late final _page = 'hours ${widget.date}';
+  late final _kept = _unsaved.take<MinistryTime>(_page);
+  var _left = false;
+
+  late final _start = _kept?.minutes ?? widget.saved?.minutes ?? 60;
   late var _hours = _start ~/ 60;
   late var _minutes = _start % 60;
-  late final _note = TextEditingController(text: widget.saved?.note);
+  late final _note = TextEditingController(
+    text: _kept?.note ?? widget.saved?.note,
+  );
   var _saving = false;
   String? _problem;
 
@@ -83,6 +92,12 @@ class _FormState extends ConsumerState<_Form> {
 
   @override
   void dispose() {
+    final now = MinistryTime(_hours * 60 + _minutes, _note.text);
+    if (!_left &&
+        (now.minutes != (widget.saved?.minutes ?? 60) ||
+            _note.text != (widget.saved?.note ?? ''))) {
+      _unsaved.keep(_page, now);
+    }
     _note.dispose();
     super.dispose();
   }
@@ -102,7 +117,7 @@ class _FormState extends ConsumerState<_Form> {
       );
       if (!mounted) return;
       ref.read(toastProvider.notifier).show(const Toast('Saved'));
-      leave(context);
+      _close();
     } on Object catch (error) {
       if (!mounted) return;
       setState(() {
@@ -116,9 +131,14 @@ class _FormState extends ConsumerState<_Form> {
     }
   }
 
+  void _close() {
+    _left = true;
+    leave(context);
+  }
+
   @override
   Widget build(BuildContext context) => RsPage(
-    tools: (RsTool(Glyph.x, name: 'Close', onTap: () => leave(context)), null),
+    tools: (RsTool(Glyph.x, name: 'Close', onTap: _close), null),
     slivers: [
       SliverToBoxAdapter(
         child: Column(

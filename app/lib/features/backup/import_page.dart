@@ -118,14 +118,13 @@ class _ImportPageState extends ConsumerState<ImportPage> {
     final (:content, :summary) = _opened!;
     if (replace && summary.peopleHere > 0) {
       final web = ref.read(webHostProvider).isWeb;
-      final people = count(summary.peopleHere, 'person', 'people');
+      final people = count(summary.peopleHere, 'study', 'studies');
       final sure = await askFirst(
         context,
         title:
             'Replace everything ${web ? 'in this browser' : 'on this phone'}?',
         body: summary.peopleHere == 1
-            ? 'The person here and their visits will be deleted. This cannot be '
-                  'undone.'
+            ? 'Your study and its visits will be deleted. This cannot be undone.'
             : 'Your $people and their visits will be deleted. This cannot be '
                   'undone.',
         yes: 'Replace',
@@ -222,7 +221,7 @@ class _ImportPageState extends ConsumerState<ImportPage> {
   List<Widget> _inside(BackupSummary summary) => [
     RsText(
       [
-        count(summary.people, 'person', 'people'),
+        count(summary.people, 'study', 'studies'),
         count(summary.visits, 'visit'),
         if (summary.recordings > 0) count(summary.recordings, 'recording'),
       ].join(', '),
@@ -264,8 +263,8 @@ class _Done extends StatelessWidget {
             child: RsHead(
               'Your backup is in',
               line: switch (result.newPeople) {
-                0 => 'Everyone in it was here already.',
-                final n => '${count(n, 'person', 'people')} added.',
+                0 => 'Every study in it was here already.',
+                final n => '${count(n, 'study', 'studies')} added.',
               },
             ),
           ),
@@ -277,11 +276,9 @@ class _Done extends StatelessWidget {
               child: RsText(
                 twice.length == 1
                     ? 'One visit was changed here and in the backup. Both '
-                          'versions are kept, so you can delete the one you do '
-                          'not need.'
+                          'are kept. Delete the one you do not need.'
                     : 'Some visits were changed here and in the backup. Both '
-                          'versions of each are kept, so you can delete the '
-                          'ones you do not need.',
+                          'are kept. Delete the ones you do not need.',
               ),
             ),
           ),
@@ -303,7 +300,7 @@ class _Done extends StatelessWidget {
             child: Align(
               alignment: AlignmentDirectional.centerStart,
               child: RsButton(
-                'See everyone',
+                'See studies',
                 onTap: () => context.go(Routes.people),
               ),
             ),

@@ -21,28 +21,25 @@ List<_Topic> _topics({required bool web}) => [
   (
     title: 'Move to a new phone',
     steps: [
-      'On the old phone, go to More, then Back up. Choose a passphrase and '
-          'write it somewhere safe.',
-      'Save the file somewhere the new phone can reach.',
-      'On the new phone, install Resow. On the first screen, tap Import a '
-          'backup.',
-      'Choose the file, type the passphrase, then tap Add to what is here.',
-      'Check that everyone is there before you clear the old phone.',
+      'On the old phone, go to More, then Back up. Write the passphrase down.',
+      'Save the file where the new phone can reach it.',
+      'On the new phone, install Resow and tap Import a backup.',
+      'Choose the file and type the passphrase.',
+      'Check that every study is there before you clear the old phone.',
     ],
     go: ('Back up', Routes.backup),
   ),
   (
-    title: 'Share a person with a friend',
+    title: 'Share a study with a friend',
     steps: [
-      'Ask the person first. Resow asks you to confirm that they agreed.',
-      'Open the person, tap the three dots, then Share. Choose what goes '
-          'along.',
+      'Ask the person first.',
+      'Open the study, tap the three dots, then Share.',
       'Send the link to one friend. It works once, for seven days. Anyone who '
           'has it can open it.',
-      'If a friend is taking over your visits for a while, choose Hand over '
-          'instead. Their new visits can come back to you.',
-      'On iPhone, your friend copies the link, opens Resow, and goes to More, '
-          'then Paste a share link.',
+      'If a friend is visiting for you for a while, choose Hand over instead. '
+          'Their new visits can come back to you.',
+      'On iPhone, your friend copies the link, then opens Resow and goes to '
+          'More, then Paste a share link.',
     ],
     go: null,
   ),
@@ -50,34 +47,29 @@ List<_Topic> _topics({required bool web}) => [
     title: 'Fix late reminders',
     steps: [
       if (web) ...[
-        'A browser may hold back notifications to save power, so a reminder '
-            'can arrive late or not at all.',
-        'Check that notifications are allowed for Resow in your browser and on '
-            'your device.',
-        'Today always shows who is due, even when a reminder does not arrive.',
+        'A browser may show a reminder late, or not at all.',
+        'Allow notifications for Resow in your browser and on your device.',
       ] else ...[
-        'Some phones hold back reminders to save the battery.',
-        'In your phone’s settings, open Apps, then Resow. Check that '
-            'notifications are allowed.',
-        'On the same screen, look for Battery, and let Resow run without '
-            'limits.',
-        'Today always shows who is due, even when a reminder is late.',
+        'Some phones hold reminders back to save the battery.',
+        'In your phone’s settings, open Apps, then Resow. Allow notifications.',
+        'On the same screen, open Battery and let Resow run without limits.',
       ],
+      'Today always shows who is due.',
     ],
     go: ('Reminders', Routes.reminders),
   ),
   (
     title: 'Forgotten PIN or passphrase',
     steps: [
-      'We cannot reset either one, because we never receive them.',
+      'We cannot reset either one. We never receive them.',
       if (web)
-        'A forgotten PIN: clear the data your browser keeps for Resow. This '
-            'deletes your records in this browser. Then import a backup.'
+        'PIN: clear the data your browser keeps for Resow. This deletes your '
+            'records here. Then import a backup.'
       else
-        'A forgotten PIN: remove Resow and install it again. This deletes the '
-            'records on this phone. Then import a backup.',
-      'A forgotten passphrase: nobody can open that file. If your records are '
-          'still here, make a new backup with a new passphrase.',
+        'PIN: remove Resow and install it again. This deletes the records on '
+            'this phone. Then import a backup.',
+      'Passphrase: nobody can open that file. If your records are still here, '
+          'make a new backup.',
     ],
     go: ('Back up', Routes.backup),
   ),

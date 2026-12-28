@@ -14,6 +14,7 @@ class RsPage extends StatelessWidget {
     this.bottomGap = Space.s32,
     this.bottomEdge = Space.s32,
     this.toast,
+    this.floating,
   });
 
   /// Left and right ends of the bar.
@@ -25,6 +26,10 @@ class RsPage extends StatelessWidget {
   final double bottomGap;
   final double bottomEdge;
   final Widget? toast;
+
+  /// Rests at the bottom right, over the content. [bottomEdge] has to leave
+  /// room for it under the last row.
+  final Widget? floating;
 
   @override
   Widget build(BuildContext context) {
@@ -55,16 +60,29 @@ class RsPage extends StatelessWidget {
           SliverPadding(padding: EdgeInsets.only(bottom: bottomEdge)),
       ],
     );
-    if (toast != null) {
+    if (toast != null || floating != null) {
       body = Stack(
         children: [
           Positioned.fill(child: body),
-          Positioned(
-            left: Space.s20,
-            right: Space.s20,
-            bottom: 104,
-            child: toast!,
-          ),
+          if (floating != null)
+            PositionedDirectional(
+              start: Space.s20,
+              end: Space.s20,
+              bottom: Space.s20,
+              child: Align(
+                alignment: AlignmentDirectional.bottomEnd,
+                heightFactor: 1,
+                child: floating,
+              ),
+            ),
+          if (toast != null)
+            Positioned(
+              left: Space.s20,
+              right: Space.s20,
+              // Clear of the button at the foot of the page.
+              bottom: bottom == null ? Space.s20 : 104,
+              child: toast!,
+            ),
         ],
       );
     }

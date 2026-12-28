@@ -12,6 +12,7 @@ import '../../core/theme/look.dart';
 import '../../core/widgets/rs_buttons.dart';
 import '../../core/widgets/rs_page.dart';
 import '../../core/widgets/rs_person_row.dart';
+import '../people/parts.dart';
 import '../people/person_picture.dart';
 import '../records.dart';
 import '../records_problem.dart';
@@ -55,19 +56,7 @@ class PlanWhoPage extends ConsumerWidget {
           const SliverToBoxAdapter(child: RecordsProblem())
         else if (people.value case final people? when people.isEmpty)
           SliverToBoxAdapter(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const RsText(
-                  'Add the first person you would like to remember.',
-                ),
-                const SizedBox(height: Space.s20),
-                RsButton(
-                  'Add person',
-                  onTap: () => context.push(Routes.addPerson()),
-                ),
-              ],
-            ),
+            child: NobodyYet(onAdd: () => context.push(Routes.addPerson())),
           )
         else
           SliverList.builder(

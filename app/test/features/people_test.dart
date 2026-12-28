@@ -50,7 +50,7 @@ void main() {
       GoRouter.of(tester.element(find.byType(RichText).first)).state.uri
           .toString();
 
-  group('People', () {
+  group('Studies', () {
     testWidgets('lists everyone by what is next', (tester) async {
       await open(tester);
       for (final line in [
@@ -68,17 +68,17 @@ void main() {
       await closeReal(tester, records);
     });
 
-    testWidgets('nobody yet leads to Add person', (tester) async {
+    testWidgets('nobody yet leads to Add study', (tester) async {
       await open(tester, sample: false);
-      expect(find.text('Nobody here yet'), findsOneWidget);
-      await tester.tapText('Add person');
-      expect(find.text('New person'), findsOneWidget);
+      expect(find.text('No studies yet'), findsOneWidget);
+      await tester.tapText('Add study');
+      expect(find.text('New study'), findsOneWidget);
       await closeReal(tester, records);
     });
 
     testWidgets('search finds a name, a place and a note', (tester) async {
       await open(tester);
-      await tester.tapNamed('Search');
+      await tester.tapText('Search');
       Future<void> search(String words) =>
           tester.write('Name, place or note', words);
       await search('pharmacy');
@@ -93,12 +93,12 @@ void main() {
       await search('harbour');
       expect(find.text('No match'), findsOneWidget);
       await tester.tapNamed('Close search');
-      expect(find.text('People'), findsWidgets);
+      expect(find.text('Studies'), findsWidgets);
       await closeReal(tester, records);
     });
   });
 
-  group('Add person', () {
+  group('Add study', () {
     testWidgets('only needs a name, and opens the new page', (tester) async {
       await open(tester, sample: false, at: '/people/add');
       await tester.tapText('Save');
@@ -188,7 +188,7 @@ void main() {
 
     testWidgets('closing asks before typed words are lost', (tester) async {
       await open(tester, sample: false);
-      await tester.tapText('Add person');
+      await tester.tapText('Add study');
       await tester.write('Name, or anything that helps you remember', 'Ann');
       await tester.tapNamed('Close');
       expect(find.text('Leave without saving?'), findsOneWidget);
@@ -197,7 +197,7 @@ void main() {
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
       await tester.tapText('Leave');
-      expect(find.text('Nobody here yet'), findsOneWidget);
+      expect(find.text('No studies yet'), findsOneWidget);
       await closeReal(tester, records);
     });
 
@@ -346,10 +346,10 @@ void main() {
     testWidgets('someone who no longer exists', (tester) async {
       await open(tester, at: '/person/nobody');
       expect(
-        find.text('This person is no longer in your records.'),
+        find.text('This study is no longer in your records.'),
         findsOneWidget,
       );
-      await tester.tapText('Go to People');
+      await tester.tapText('Go to Studies');
       expect(find.text('Mary Wanjiru'), findsOneWidget);
       await closeReal(tester, records);
     });
@@ -403,8 +403,8 @@ void main() {
       await tester.tapText('Cancel');
       await tester.holdToDelete();
       await tester.tapText('Delete');
-      expect(find.text('Mary Wanjiru'), findsNothing);
-      expect(find.text('Peter Otieno'), findsOneWidget);
+      expect(find.text('Mary Wanjiru', skipOffstage: false), findsNothing);
+      expect(find.text('Peter Otieno', skipOffstage: false), findsOneWidget);
       await closeReal(tester, records);
     });
   });
@@ -536,7 +536,7 @@ void main() {
       await open(tester, at: '/');
       expect(find.text('You have a few people here now'), findsOneWidget);
       await tester.tapText('Not now');
-      await tester.tapText('People');
+      await tester.tapText('Studies');
       await tester.tapText('Today');
       expect(find.text('You have a few people here now'), findsNothing);
       expect(await records.readSetting('lock_asked'), isNotNull);

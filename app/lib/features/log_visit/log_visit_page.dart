@@ -70,7 +70,7 @@ class LogVisitPage extends ConsumerWidget {
         else if (about.hasValue)
           SliverToBoxAdapter(
             child: _Message(
-              'This person is no longer in your records.',
+              'This study is no longer in your records.',
               action: 'Go to Today',
               onTap: () => context.go(Routes.today),
             ),
