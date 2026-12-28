@@ -11,6 +11,7 @@ import '../../core/widgets/rs_ask.dart';
 import '../../core/widgets/rs_toast.dart';
 import '../lock/app_lock.dart';
 import '../more/more_page.dart';
+import '../more/policy.dart';
 import '../records.dart';
 import '../sharing/sharing.dart';
 import '../web_app/web_host.dart';
@@ -114,6 +115,8 @@ class _NudgesState extends ConsumerState<Nudges> {
     if (!mounted || !_inFront) return;
     if (ref.read(appLockProvider).locked) return;
     if (_host.updateReady.value && !_saidUpdate) _sayUpdate();
+    // That the policy has changed goes first, on Today.
+    if (ref.read(policySeenProvider).changed) return;
     final safety = ref.read(safetyProvider).value;
     final question = ref.read(oneQuestionProvider);
     if (question.asked || safety == null || !ref.read(nudgesOnProvider)) return;

@@ -17,6 +17,7 @@ import 'features/lock/app_lock.dart';
 import 'features/lock/lock_device.dart';
 import 'features/map/map_cache_native.dart'
     if (dart.library.js_interop) 'features/map/map_cache_web.dart';
+import 'features/more/policy.dart';
 import 'features/records.dart';
 import 'features/sharing/arrivals.dart';
 import 'features/welcome/first_run.dart';
@@ -53,8 +54,10 @@ Future<void> startResow(Future<LocalRecords> Function() open) async {
           appearanceStoreProvider.overrideWithValue(appearance),
         lockVaultProvider.overrideWithValue(vault),
         lockStartProvider.overrideWithValue(lock),
-        if (prefs != null)
+        if (prefs != null) ...[
           firstRunProvider.overrideWithValue(FirstRun.saved(prefs)),
+          policySeenProvider.overrideWithValue(PolicySeen.saved(prefs)),
+        ],
         nudgesOnProvider.overrideWithValue(true),
         // A browser opens a link as an ordinary address instead.
         if (!kIsWeb)
@@ -72,7 +75,12 @@ Future<SharedPreferencesWithCache?> _openPrefs() async {
   try {
     return await SharedPreferencesWithCache.create(
       cacheOptions: const SharedPreferencesWithCacheOptions(
-        allowList: {...appearanceKeys, firstRunKey, BrowserLockVault.key},
+        allowList: {
+          ...appearanceKeys,
+          firstRunKey,
+          policyKey,
+          BrowserLockVault.key,
+        },
       ),
     );
   } on Object {

@@ -14,6 +14,7 @@ import '../../core/widgets/rs_page.dart';
 import '../../core/widgets/rs_rows.dart';
 import '../../core/widgets/rs_toast.dart';
 import 'document_text.dart';
+import 'policy.dart';
 
 /// The names in `Routes.document`, and the files in assets/legal/.
 const _files = {
@@ -81,6 +82,13 @@ class DocumentPage extends ConsumerWidget {
     if (name == 'licences') return const _Licences();
     final known = name == 'contact' || _files.containsKey(name);
     final blocks = known ? ref.watch(_documentProvider(name)) : null;
+    // Whoever reads the policy here needs no notice of it. Behind the lock
+    // nobody reads.
+    if (name == 'privacy' &&
+        blocks!.hasValue &&
+        TickerMode.valuesOf(context).enabled) {
+      ref.read(policySeenProvider).finish();
+    }
     return RsPage(
       tools: backTool(context),
       toast: const ToastHost(ToastPlace.page),

@@ -10,6 +10,7 @@ import '../../core/widgets/rs_ask.dart';
 import '../lock/app_lock.dart';
 import '../lock/lock_record.dart';
 import '../more/more_page.dart';
+import '../more/policy.dart';
 import '../records.dart';
 import '../web_app/web_host.dart';
 import '../welcome/nudges.dart';
@@ -42,7 +43,8 @@ class _LockAskState extends ConsumerState<LockAsk> {
   Future<void> _ask() async {
     if (_done || !mounted || !TickerMode.valuesOf(context).enabled) return;
     if (_isCovered()) return;
-    // A backup matters more, so that question goes first.
+    // A changed policy and a backup matter more, so they go first.
+    if (ref.read(policySeenProvider).changed) return;
     final question = ref.read(oneQuestionProvider);
     final safety = ref.read(safetyProvider).value;
     if (question.asked || safety == null) return;

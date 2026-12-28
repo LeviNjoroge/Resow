@@ -14,6 +14,7 @@ import '../people/parts.dart';
 import '../records.dart';
 import '../when.dart';
 import 'lock_ask.dart';
+import 'policy_notice.dart';
 
 /// Who to visit next, then who else is due.
 class TodayPage extends ConsumerStatefulWidget {
@@ -56,17 +57,19 @@ class _TodayPageState extends ConsumerState<TodayPage> {
   Widget build(BuildContext context) {
     final today = ref.watch(todayProvider);
     final view = today.value;
-    return LockAsk(
-      child: switch ((today.hasError, view)) {
-        (true, _) => _page([
-          _Failed(ref.watch(recordsProblemProvider), onRetry: _retry),
-        ]),
-        (_, null) => _page(const []),
-        (_, final view?) when !view.hasPeople => _page([
-          NobodyYet(onAdd: () => context.push(Routes.addPerson())),
-        ]),
-        (_, final view?) => _due(view),
-      },
+    return PolicyNotice(
+      child: LockAsk(
+        child: switch ((today.hasError, view)) {
+          (true, _) => _page([
+            _Failed(ref.watch(recordsProblemProvider), onRetry: _retry),
+          ]),
+          (_, null) => _page(const []),
+          (_, final view?) when !view.hasPeople => _page([
+            NobodyYet(onAdd: () => context.push(Routes.addPerson())),
+          ]),
+          (_, final view?) => _due(view),
+        },
+      ),
     );
   }
 

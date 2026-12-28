@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/routing/routes.dart';
+import '../more/policy.dart';
 import '../web_app/web_host.dart';
 
 const firstRunKey = 'started';
@@ -14,12 +15,18 @@ class FirstRun {
 
   FirstRun.saved(SharedPreferencesWithCache prefs)
     : done = prefs.getBool(firstRunKey) ?? false,
-      _keep = (() => prefs.setBool(firstRunKey, true));
+      _keep = (() async {
+        // The policy first: without it, someone new would later look like
+        // someone who comes from 1.0.0.
+        await prefs.setString(policyKey, policyNow);
+        await prefs.setBool(firstRunKey, true);
+      });
 
   bool done;
   final Future<void> Function()? _keep;
 
   void finish() {
+    if (done) return;
     done = true;
     // If this cannot be kept, Welcome only shows once more.
     unawaited(Future.sync(() => _keep?.call()).catchError((_) {}));
