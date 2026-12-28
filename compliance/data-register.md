@@ -9,6 +9,7 @@ What Resow handles, who can read it and when it goes. Update this before any cha
 | People, visits, notes, pins, photos, voice notes, studies, hours | No | By the user |
 | Covered copies of a friend's person | No | 14 days after cover ends |
 | Exported backup | No, locked with the user's passphrase | By the user |
+| Light or dark on the website, in the browser | No | By the user, with the site data |
 
 The user decides what to record and why. These records include beliefs, home details and family details, which Kenyan law treats as sensitive.
 
@@ -22,9 +23,10 @@ The user decides what to record and why. These records include beliefs, home det
 | Web push address and keys | Deliver web reminders | Consent | Until turned off, or 180 days unused |
 | Random reminder reference and time | Deliver web reminders | Consent | Until sent, or 2 hours after due |
 | Website feedback: kind, message and, if given, an email address | Improve Resow, answer people | Legitimate interest | Until dealt with, at most 12 months |
+| Google Play waitlist: an email address and the date it was given | Tell people when Resow is in Google Play, invite them to test it there | Consent | Until that has been done, at most 12 months, or until they ask for removal |
 | Emails sent to us | Answer people | Legitimate interest | 12 months after the last reply |
 
-Cleaning up is done by the `purge_expired` job. Check that it runs, because every "kept" promise depends on it.
+Cleaning up is done by the `purge_expired` job. Check that it runs, because every "kept" promise depends on it. Emptying the `waitlist` table once everyone has been told and invited, and removing an address when its owner asks, is done by hand in the Supabase dashboard.
 
 ## Providers
 
@@ -33,6 +35,7 @@ Cleaning up is done by the `purge_expired` job. Check that it runs, because ever
 | Supabase | Everything in the server table except emails, plus technical logs | Database in Ireland (EU). It says [logs are stored in the EU](https://supabase.com/legal/privacy-resources/data-residency-and-transfers-faq) | [ ] Data processing terms accepted on ____ |
 | OpenStreetMap Foundation | Network address, map area viewed | Its servers are in many countries, through a delivery network ([its policy](https://osmfoundation.org/wiki/Privacy_Policy)) | No contract with us. Its [tile rules](https://operations.osmfoundation.org/policies/tiles/) apply |
 | Cloudflare | Network address, pages opened, address of shared links without the key | [ ] To confirm | [ ] |
+| Google Play | A tester's email address, only after that person has agreed to test | Outside Kenya | Its standard terms |
 | Google, Apple, Mozilla | Web push delivery | Outside Kenya | Their standard terms |
 | Email provider | Emails sent to us | [ ] To confirm | [ ] |
 
