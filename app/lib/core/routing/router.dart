@@ -152,7 +152,8 @@ List<GoRoute> _routes(List<(String, Widget Function(GoRouterState))> pages) => [
   for (final (path, build) in pages)
     GoRoute(
       path: path,
-      pageBuilder: (context, state) => risingPage(context, state, build(state)),
+      pageBuilder: (context, state) =>
+          glidingPage(context, state, build(state)),
     ),
 ];
 
@@ -179,7 +180,7 @@ GoRouter createRouter({
     routes: [
       // Everything in here moves above the bar, and the bar stays.
       ShellRoute(
-        pageBuilder: (context, state, child) => risingPage(
+        pageBuilder: (context, state, child) => glidingPage(
           context,
           state,
           _WithBar(current: _tabNow(context), child: child),
@@ -254,29 +255,71 @@ class _WithBar extends ConsumerWidget {
   }
 }
 
-class _Tabs extends StatelessWidget {
+class _Tabs extends StatefulWidget {
   const _Tabs(this.shell);
 
   final StatefulNavigationShell shell;
 
   @override
-  Widget build(BuildContext context) => ColoredBox(
-    color: Look.of(context).palette.ground,
-    child: RsColumn(
-      child: Stack(
-        children: [
-          Positioned.fill(child: shell),
-          Positioned(
-            left: Space.s20,
-            right: Space.s20,
-            // Above "Add study", which has to stay in reach.
-            bottom: _tabs[shell.currentIndex].$1 == Routes.people
-                ? RsAddButton.room(context)
-                : Space.s20,
-            child: const ToastHost(ToastPlace.tabs),
-          ),
-        ],
+  State<_Tabs> createState() => _TabsState();
+}
+
+/// The chosen tab slides a little from the side it is on.
+class _TabsState extends State<_Tabs> with SingleTickerProviderStateMixin {
+  late final _arrival = AnimationController(vsync: this, value: 1);
+  var _side = 1.0;
+
+  @override
+  void didUpdateWidget(_Tabs old) {
+    super.didUpdateWidget(old);
+    final from = old.shell.currentIndex, to = widget.shell.currentIndex;
+    if (from == to) return;
+    _side = to > from ? 1 : -1;
+    _arrival
+      ..duration = Motion.of(context)
+      ..forward(from: 0);
+  }
+
+  @override
+  void dispose() {
+    _arrival.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final shell = widget.shell;
+    final eased = _arrival.drive(CurveTween(curve: Motion.curve));
+    return ColoredBox(
+      color: Look.of(context).palette.ground,
+      child: RsColumn(
+        child: Stack(
+          children: [
+            Positioned.fill(
+              child: ClipRect(
+                child: FadeTransition(
+                  opacity: eased.drive(Tween(begin: 0.3, end: 1)),
+                  child: SlideTransition(
+                    position: eased.drive(
+                      Tween(begin: Offset(0.08 * _side, 0), end: Offset.zero),
+                    ),
+                    child: shell,
+                  ),
+                ),
+              ),
+            ),
+            Positioned(
+              left: Space.s20,
+              right: Space.s20,
+              // Above "Add study", which has to stay in reach.
+              bottom: _tabs[shell.currentIndex].$1 == Routes.people
+                  ? RsAddButton.room(context)
+                  : Space.s20,
+              child: const ToastHost(ToastPlace.tabs),
+            ),
+          ],
+        ),
       ),
-    ),
-  );
+    );
+  }
 }

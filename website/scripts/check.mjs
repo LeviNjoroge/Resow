@@ -130,7 +130,7 @@ for (const [url, { raw, doc }] of docs) {
     const m = await sharp(file).metadata();
     ok(m.width === 1200 && m.height === 630, url, `preview image is ${m.width}x${m.height}`);
   }
-  if (p.kind !== 'home') ok(doc.querySelector(`time[datetime="${p.updated}"]`), url, 'last-updated date missing');
+  ok(!/last updated/i.test(doc.text), url, 'shows a last-updated date, which the owner took out');
   ok(p.kind === 'legal' || /Resow/.test(description + doc.querySelector('main').text), url, 'never mentions Resow');
 
   const blocks = doc.querySelectorAll('script[type="application/ld+json"]');
@@ -199,8 +199,8 @@ ok(/Add to Home Screen/.test(text('/install')) && /Share/.test(text('/install'))
 const homeWords = squash(docs.get('/').doc.querySelector('main').text).split(' ').length;
 ok(homeWords <= 280, '/', `${homeWords} words, 280 at most`);
 const shots = docs.get('/').doc.querySelectorAll('.screen').length;
-ok(shots === 3, '/', `${shots} pictures of the app, 3 expected`);
-ok(docs.get('/').doc.querySelectorAll('.screen .by-day img').length === 3 && docs.get('/').doc.querySelectorAll('.screen .by-night img[loading=lazy]').length === 3, '/', 'every picture needs a light one, and a dark one that only dark mode downloads');
+ok(shots === 4, '/', `${shots} pictures of the app, 4 expected`);
+ok(docs.get('/').doc.querySelectorAll('.screen .by-day img').length === 4 && docs.get('/').doc.querySelectorAll('.screen .by-night img[loading=lazy]').length === 4, '/', 'every picture needs a light one, and a dark one that only dark mode downloads');
 const kinds = Object.values(JSON.parse(await readFile(path.join(root, 'screens/screens.json'), 'utf8'))).map((k) => k.kind);
 ok((kinds.every((k) => k === 'screenshot') ? /Screenshots of Resow/ : /Design drawings/).test(squash(docs.get('/').doc.querySelector('.note').text)), '/', 'must say what the pictures are');
 ok(![...docs.values()].some(({ raw }) => /play\.google\.com\/store/.test(raw)) || release.android, 'site', 'links to a store before release');

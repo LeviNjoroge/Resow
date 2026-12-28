@@ -17,8 +17,8 @@ abstract final class Space {
 
 /// Movement lasts 150 to 250 ms and eases out, or does not happen at all.
 abstract final class Motion {
-  static const _duration = Duration(milliseconds: 150);
-  static const curve = Curves.easeOut;
+  static const _duration = Duration(milliseconds: 220);
+  static const curve = Curves.easeOutCubic;
 
   static Duration of(BuildContext context) =>
       MediaQuery.disableAnimationsOf(context) ? Duration.zero : _duration;

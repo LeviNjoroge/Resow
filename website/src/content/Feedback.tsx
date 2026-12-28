@@ -1,4 +1,3 @@
-import { Byline } from '../components/Frame';
 import { byKey } from '../lib/pages.mjs';
 import { feedback } from '../site.config.mjs';
 
@@ -34,7 +33,7 @@ const Form = () => (
 );
 
 export function Feedback() {
-  const p = byKey.feedback as { h1: string; updated: string };
+  const p = byKey.feedback as { h1: string };
   return (
     <div className="wrap page">
       <div className="prose">
@@ -53,7 +52,6 @@ export function Feedback() {
           {feedback.endpoint ? 'We read it' : 'Once feedback is open, we’ll read it'}, and delete it when it has been dealt with, or after 12 months at the latest. Your
           email is only used to answer you.
         </p>
-        <Byline updated={p.updated} />
       </div>
     </div>
   );

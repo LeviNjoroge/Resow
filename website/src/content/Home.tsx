@@ -2,6 +2,12 @@ import { Screen, pictureNote } from '../components/Screen';
 import { InstallButton } from '../components/Frame';
 import { donate, feedback } from '../site.config.mjs';
 
+const steps = [
+  ['place', 'Save the spot in one tap', 'The map opens where you are. Add the location, or move the pin a little first.', 'place'],
+  ['after', 'Say goodbye first. Write it down after.', 'What you talked about, and when you’ll return. You can skip any part.', 'log-visit'],
+  ['cover', 'A friend can cover while you’re away', 'Ask the person first, then send a private link. Your friend hands the visit back with new notes.', 'covering'],
+];
+
 // `data-in` marks what public/site.js brings in as you scroll. Things that overlap share one.
 export function Home() {
   return (
@@ -20,22 +26,20 @@ export function Home() {
 
       <div className="ground">
         <div className="wrap">
-          <p className="note">{pictureNote(['today', 'log-visit', 'covering'])}</p>
-          <div className="two">
-            <section id="after">
-              <div data-in="">
-                <h2>Say goodbye first. Write it down after.</h2>
-                <p>What you talked about, and when you’ll return. One screen, and you can skip any part.</p>
-              </div>
-              <Screen name="log-visit" />
-            </section>
-            <section id="cover">
-              <div data-in="">
-                <h2>A friend can cover while you’re away</h2>
-                <p>Ask the person first, then send a private link. Your friend hands the visit back with new notes.</p>
-              </div>
-              <Screen name="covering" />
-            </section>
+          <p className="note">{pictureNote(['today', 'place', 'log-visit', 'covering'])}</p>
+        </div>
+        {/* With scroll-driven animations this is one phone whose screen changes. Elsewhere, three phones. */}
+        <div className="story">
+          <div className="wrap stage">
+            {steps.map(([id, title, words, screen]) => (
+              <section className="step" id={id} key={id}>
+                <div className="words">
+                  <h2>{title}</h2>
+                  <p>{words}</p>
+                </div>
+                <Screen name={screen} />
+              </section>
+            ))}
           </div>
         </div>
       </div>
@@ -47,7 +51,6 @@ export function Home() {
           <ul className="lines">
             <li data-in="">Reminders before each visit</li>
             <li data-in="">The lesson where a study stopped</li>
-            <li data-in="">A map, even with no address</li>
             <li data-in="">Pioneer hours, if you want them</li>
             <li data-in="">Notes that open with no signal</li>
           </ul>

@@ -70,7 +70,7 @@ To deal with a message, change its `status` to `handled`. The next hourly clean-
 
 - **Words:** `src/content/`. Titles, descriptions and dates: `src/lib/pages.mjs`. Change `updated` when you change a page.
 - **Legal pages:** edit `../legal/*.md`, never this folder. Then update the page's `updated` and `hash` in `src/lib/pages.mjs`. The check tells you if you forget.
-- **Pictures of the app:** there are three: `today`, `log-visit` and `covering`. Replace `screens/<name>.png` and `<name>-dark.png` (1170 x 2532). In `screens/screens.json` set `kind` to `screenshot` and make `alt` describe the new picture. Once all three are screenshots, the line under the first one changes by itself. Then run the link previews again, because the home preview shows `today`.
+- **Pictures of the app:** there are four: `today`, `place`, `log-visit` and `covering`. Replace `screens/<name>.png` and `<name>-dark.png` (1170 x 2532). In `screens/screens.json` set `kind` to `screenshot` and make `alt` describe the new picture. Once all four are screenshots, the line under the first one changes by itself. Then run the link previews again, because the home preview shows `today`.
 - **Colours:** they come from `../design-system/project/tokens.json`.
 - **Link previews:** `npm install --no-save playwright && npm run images`.
 

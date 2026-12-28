@@ -59,13 +59,6 @@ export function Footer({ here }: { here: string }) {
   );
 }
 
-const longDate = (iso: string) =>
-  new Date(iso + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
-
-export const Byline = ({ updated }: { updated: string }) => (
-  <p className="byline">Last updated <time dateTime={updated}>{longDate(updated)}</time>.</p>
-);
-
 /** What is out: nothing, one of the two, or both. Every sentence about release comes from here. */
 export const released = Boolean(androidLink || release.webApp);
 export const notOut = !released ? 'Resow isn’t out yet.'

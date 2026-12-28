@@ -28,7 +28,7 @@ export const pages = [
   // The four legal pages take their words from ../legal. `hash` pairs the date with the exact file:
   // when a file changes, `npm run check` fails until the date and the hash are updated together.
   {
-    path: '/privacy', key: 'privacy-policy', kind: 'legal', updated: '2026-12-28', file: 'privacy-policy.md', hash: '15af8e838363da23',
+    path: '/privacy', key: 'privacy-policy', kind: 'legal', updated: '2026-12-28', file: 'privacy-policy.md', hash: '0b188e6ef0069f19',
     title: 'Privacy Policy | Resow',
     description: 'The Resow privacy policy: what stays on your device, what reaches us and for how long, the companies involved, and your rights.',
     h1: 'Resow privacy policy', short: 'Privacy policy', preview: '/previews/privacy.png',

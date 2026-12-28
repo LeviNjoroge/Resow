@@ -16,5 +16,5 @@ const { page } = Astro.props;
   {page.key === 'home' && <Home />}
   {page.key === 'install' && <Install />}
   {page.key === 'feedback' && <Feedback />}
-  {page.kind === 'legal' && <Legal html={legal(page.file!)} updated={page.updated} file={page.file!} />}
+  {page.kind === 'legal' && <Legal html={legal(page.file!)} file={page.file!} />}
 </Layout>

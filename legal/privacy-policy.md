@@ -108,7 +108,7 @@ Records are encrypted on Android, shared packages are locked before sending, and
 
 ## Changes
 
-If we change this policy, we will update the date at the top. If the change matters to you, we will tell you in the app before it takes effect.
+If we change this policy, we will put the new version on this page. If the change matters to you, we will tell you in the app before it takes effect.
 
 ## Contact
 

@@ -1,4 +1,4 @@
-import { Byline, notOut, released } from '../components/Frame';
+import { notOut, released } from '../components/Frame';
 import { byKey } from '../lib/pages.mjs';
 import { apkPath, release, waitlist, waitlistOpen } from '../site.config.mjs';
 
@@ -70,7 +70,7 @@ const Web = () => (
 );
 
 export function Install() {
-  const p = byKey.install as { h1: string; updated: string };
+  const p = byKey.install as { h1: string };
   // What works today comes first.
   const android = release.android ? [Play, Web] : release.apk ? [Download, Play, Web] : [Web, Play, Download];
   return (
@@ -128,7 +128,6 @@ export function Install() {
             <strong>Back up</strong>. A backup also carries notes to another device.
           </p>
         </section>
-        <Byline updated={p.updated} />
       </div>
     </div>
   );

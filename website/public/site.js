@@ -30,7 +30,8 @@
   addEventListener('hashchange', () => asked() && show(asked()));
   addEventListener('pageshow', (e) => { if (e.persisted) { read(); paint(); } });
 
-  const turn = async () => {
+  const turn = async (e) => {
+    const spot = e.currentTarget.getBoundingClientRect();
     dark = !dark;
     try { if (dark) localStorage.setItem(KEY, 'dark'); else localStorage.removeItem(KEY); } catch { /* storage is off */ }
     // Fetch the other pictures that are in view first, but don't keep anybody waiting for them.
@@ -41,6 +42,9 @@
     near.forEach((i) => { i.loading = 'eager'; });
     await Promise.race([Promise.allSettled(near.map((i) => i.decode())), new Promise((r) => { setTimeout(r, 400); })]);
     if (!document.startViewTransition) { paint(); return; }
+    // The new look spreads from the middle of the button.
+    root.style.setProperty('--x', `${spot.left + spot.width / 2}px`);
+    root.style.setProperty('--y', `${spot.top + spot.height / 2}px`);
     root.dataset.turning = '';
     document.startViewTransition(paint).finished.finally(() => { delete root.dataset.turning; });
   };

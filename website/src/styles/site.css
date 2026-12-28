@@ -69,9 +69,21 @@ mark{color:inherit;background:var(--mark);padding:.08em .15em;margin:0 -.15em;bo
 }
 
 /* pictures of the app */
-.screen{width:100%;max-width:19rem}
-.screen picture{display:block;border-radius:38px;overflow:hidden;background:var(--ground);box-shadow:0 0 0 1px var(--line),0 2px 4px rgb(var(--shadow)/.05),0 32px 56px -24px rgb(var(--shadow)/.3)}
+.screen{width:100%;max-width:19rem;perspective:1200px}
+.phone{position:relative;padding:9px;border-radius:46px;background:var(--case);box-shadow:inset 0 0 0 1.5px var(--case-edge),0 2px 4px rgb(var(--shadow)/.08),0 40px 64px -24px rgb(var(--shadow)/.42)}
+/* the buttons on its side */
+.phone::before,.phone::after{content:"";position:absolute;right:-3px;width:4px;border-radius:0 3px 3px 0;background:var(--case)}
+.phone::before{top:19%;height:11%}
+.phone::after{top:34%;height:7%}
+.glass{position:relative;overflow:hidden;border-radius:37px;background:var(--ground);color:var(--ink)}
+.bar{position:relative;display:flex;align-items:center;justify-content:space-between;height:34px;padding:2px 20px 0 24px;font-size:.8125rem;line-height:1;font-weight:600}
+.bar::after{content:"";position:absolute;left:50%;top:10px;width:13px;height:13px;margin-left:-6.5px;border-radius:50%;background:var(--case)}
+.pill{height:18px;padding-top:6px}
+.pill::after{content:"";display:block;width:32%;height:4px;margin:auto;border-radius:4px;background:var(--ink);opacity:.7}
+.screen picture{display:block}
 .screen img{width:100%;height:auto}
+:root{--case:#161B17;--case-edge:#39423B}
+[data-look=dark]{--case:#2A312C;--case-edge:#4A554D}
 .screen .by-night,[data-look=dark] .screen .by-day{display:none}
 [data-look=dark] .screen .by-night{display:block}
 
@@ -81,13 +93,12 @@ mark{color:inherit;background:var(--mark);padding:.08em .15em;margin:0 -.15em;bo
 .lead{margin-top:20px;font-size:1.1875rem;line-height:1.55;max-width:33rem}
 .rise{position:relative;height:424px;overflow:hidden;margin-inline:calc(var(--space-20)*-1)}
 .rise .screen{margin:12px auto 0;max-width:18.5rem}
-.rise .screen picture{box-shadow:0 0 0 1px var(--line),0 12px 48px -12px rgb(var(--shadow)/.24)}
 .hill{position:absolute;left:0;bottom:-1px;width:100%;height:88px;fill:var(--surface-tint)}
 .ground{background:var(--surface-tint)}
 .note{padding-top:8px;font-size:.9375rem;line-height:1.45;font-weight:500;color:var(--ink-soft);text-align:center;text-wrap:balance}
 .fade{height:9rem;background:var(--tint-to-ground)}
-.two{display:grid;gap:5rem;padding-top:3.5rem}
-.two .screen{margin:36px auto 0}
+.stage{display:grid;gap:5rem;padding-top:3.5rem}
+.step .screen{margin:36px auto 0}
 .section{padding-block:3rem}
 h2+p{margin-top:18px}
 .prose p+p{margin-top:1em}
@@ -144,7 +155,6 @@ h2+.option{margin-top:20px}
 .join{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px;margin-top:20px}
 .join .field{flex:1 1 15rem}
 .join .button{flex:1 0 auto}
-.prose .byline{margin-top:4rem;font-size:.9375rem;line-height:1.5;font-weight:500;color:var(--ink-soft)}
 
 .table{display:block;width:100%}
 .table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
@@ -173,11 +183,10 @@ h2+.option{margin-top:20px}
   .prose h2{font-size:1.875rem}
   .top .wrap{min-height:92px}
   .section{padding-block:5rem}
-  .two{grid-template-columns:1fr 1fr;gap:56px}
-  .two .screen{margin-inline:0}
+  .stage{grid-template-columns:repeat(3,1fr);gap:40px}
+  .step{display:grid;align-content:space-between}
   .columns,.columns.answers{grid-template-columns:1fr 1fr;gap:40px 56px}
   .lines li{padding-block:16px;font-size:2rem;letter-spacing:-.022em}
-  .two>:last-child{padding-top:7rem}
   .end{margin-top:5rem}
   .deep{padding-block:4rem 7rem}
   .option:first-of-type{border-radius:28px;margin-inline:-32px;padding:32px}
@@ -201,8 +210,6 @@ h2+.option{margin-top:20px}
   .rise .screen{margin:0 auto;max-width:21rem}
   .hill{height:144px}
   .note{margin-left:auto;width:calc((100% - 56px)/2.25)}
-  .two{gap:96px}
-  .two .screen{max-width:21rem}
   .columns,.columns.answers{gap:48px 96px}
 }
 /* Motion. Only transform and opacity, so the phone's graphics chip can do it. Nothing here hides anything by itself:
@@ -217,10 +224,11 @@ h2+.option{margin-top:20px}
 [data-chosen] .panel{animation:fade .35s ease-out}
 @keyframes fade{from{opacity:0}}
 @media (prefers-reduced-motion:no-preference){
-  .button{transition:opacity .18s ease-out}
+  .button{transition:opacity .18s ease-out,transform .25s cubic-bezier(.2,.7,.2,1)}
+  .button:active{transform:scale(.96)}
   .skip{transition:transform .18s ease-out}
   .wait{transform:translateY(56px)}
-  .screen.wait{transform:translateY(110px) scale(.94)}
+  .screen.wait{transform:perspective(1200px) translateY(110px) rotateX(18deg) scale(.92)}
   .lines li:nth-child(even).wait{transform:translateX(44px)}
   .lines li:nth-child(odd).wait{transform:translateX(-44px)}
   .answers :nth-child(even)[data-in]{transition-delay:.09s}
@@ -231,19 +239,68 @@ h2+.option{margin-top:20px}
   .hero .lead{--from:34px}
   .hero .install-button{--from:54px}
   .hero .under{--from:76px}
-  .rise .screen{--from:260px;animation:up 1.2s cubic-bezier(.16,.8,.24,1) backwards}
-  /* From page to page: the old one leaves upwards, the new one follows it. The header stays. */
-  html:not([data-turning])::view-transition-old(root){animation:fade .16s ease-in reverse both,leave .16s ease-in both}
-  html:not([data-turning])::view-transition-new(root){animation:fade .4s .08s ease-out both,arrive .5s .08s cubic-bezier(.2,.7,.2,1) both}
-  @keyframes leave{to{transform:translateY(-20px)}}
+  .rise .screen{animation:stand 1.4s cubic-bezier(.16,.8,.24,1) backwards}
+  @keyframes stand{from{transform:perspective(1200px) translateY(280px) rotateX(28deg) rotateY(-16deg) scale(.9)}}
+  /* From page to page: the new one rises over the old one behind the edge of a mound. The header stays. */
+  html:not([data-turning])::view-transition-old(root){animation:recede .6s cubic-bezier(.3,.6,.2,1) both;mix-blend-mode:normal}
+  html:not([data-turning])::view-transition-new(root){animation:mound .6s cubic-bezier(.45,.05,.2,1) both;mix-blend-mode:normal}
+  @keyframes recede{to{transform:translateY(-6%) scale(.96);opacity:.5}}
+  @keyframes mound{from{clip-path:ellipse(70% 0% at 50% 112%)}to{clip-path:ellipse(170% 170% at 50% 112%)}}
   @keyframes arrive{from{transform:translateY(48px)}}
+  /* Dark and light spread from the button that was pressed. */
+  [data-turning] .top{view-transition-name:none}
+  [data-turning]::view-transition-old(root){animation:none;mix-blend-mode:normal}
+  [data-turning]::view-transition-new(root){animation:spread .65s cubic-bezier(.4,0,.2,1) both;mix-blend-mode:normal}
+  @keyframes spread{from{clip-path:circle(0 at var(--x,50%) var(--y,0))}to{clip-path:circle(150vmax at var(--x,50%) var(--y,0))}}
   [data-chosen] .panel{animation:fade .3s ease-out,arrive .5s cubic-bezier(.2,.7,.2,1)}
   /* Tied to the scroll itself: the first phone sinks back, and the last mound rises to meet you. */
   @supports (animation-timeline:view()){
-    .rise picture{animation:sink linear both;animation-timeline:scroll();animation-range:0 38rem}
-    @keyframes sink{to{transform:translateY(120px)}}
+    .rise .phone{animation:sink linear both;animation-timeline:scroll();animation-range:0 38rem}
+    @keyframes sink{to{transform:translateY(120px) rotateX(20deg) scale(.92)}}
     .end .hill{transform-origin:bottom;animation:swell linear both;animation-timeline:view();animation-range:entry 0% cover 55%}
     @keyframes swell{from{transform:scaleY(.08)}}
+  }
+}
+/* One phone that stays while you scroll, and three screens that take turns in it. The three phones lie exactly on top of
+   each other: the first draws the case, the others only their screen. */
+@supports (animation-timeline:view()){
+  @media (prefers-reduced-motion:no-preference) and (min-height:36rem){
+    .story{height:380svh;view-timeline:--story block}
+    .stage{position:sticky;top:0;grid-template:100svh/minmax(0,1fr);gap:0;padding-top:0}
+    .step{grid-area:1/1;display:grid;grid-template-rows:12.5rem minmax(0,1fr);align-content:normal;padding-block:1.5rem}
+    .step .screen{margin:0 auto;max-width:min(19rem,(100svh - 17.5rem)*.46)}
+    .step .screen.wait{opacity:1;transform:none}
+    .step+.step .phone{background:none;box-shadow:none}
+    .step+.step .phone::before,.step+.step .phone::after{content:none}
+    .step+.step .glass{background:none}
+    .step+.step :is(.bar,.pill){visibility:hidden}
+    .step+.step .shot{box-shadow:0 0 40px rgb(var(--shadow)/.35)}
+
+    .step .phone{animation:face linear both,turn linear forwards;animation-timeline:--story;animation-range:entry 30% contain 6%,contain 0% contain 100%}
+    @keyframes face{from{transform:translateY(60px) rotateX(16deg) rotateY(-30deg) scale(.84)}}
+    @keyframes turn{0%,24%,42%,60%,78%,100%{transform:none}33%{transform:rotateY(16deg) scale(.95)}69%{transform:rotateX(12deg) scale(.95)}}
+
+    .step .shot,.step .words{animation-timeline:--story;animation-timing-function:cubic-bezier(.4,0,.2,1)}
+    .step:nth-child(1) .shot{animation-name:aside;animation-fill-mode:forwards;animation-range:contain 24% contain 42%}
+    .step:nth-child(2) .shot{animation-name:slide,under;animation-fill-mode:both,forwards;animation-range:contain 24% contain 42%,contain 60% contain 78%}
+    .step:nth-child(3) .shot{animation-name:lift;animation-fill-mode:both;animation-range:contain 60% contain 78%}
+    @keyframes aside{to{transform:translateX(-35%);opacity:0}}
+    @keyframes slide{from{transform:translateX(112%)}}
+    @keyframes under{to{transform:scale(.9);opacity:.4}}
+    @keyframes lift{from{transform:translateY(108%)}}
+
+    .step:nth-child(1) .words{animation-name:off;animation-fill-mode:forwards;animation-range:contain 24% contain 32%}
+    .step:nth-child(2) .words{animation-name:on,off;animation-fill-mode:both,forwards;animation-range:contain 31% contain 39%,contain 60% contain 68%}
+    .step:nth-child(3) .words{animation-name:on;animation-fill-mode:both;animation-range:contain 67% contain 75%}
+    @keyframes on{from{transform:translateY(44px);opacity:0}}
+    @keyframes off{to{transform:translateY(-44px);opacity:0}}
+  }
+  @media (prefers-reduced-motion:no-preference) and (min-height:36rem) and (min-width:62rem){
+    .step{grid-template:minmax(0,1fr)/1.25fr 1fr;align-items:center;gap:56px;padding-block:2rem}
+    .step .screen{max-width:min(20rem,(100svh - 6rem)*.45)}
+    .step .words{max-width:30rem}
+    .step h2{font-size:3rem;letter-spacing:-.028em}
+    .step p{font-size:1.3125rem}
   }
 }
 .foot .made{margin-top:12px;font-size:.9375rem;line-height:1.55;font-weight:500;color:var(--ink-soft)}

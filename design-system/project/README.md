@@ -82,6 +82,8 @@ Use Lucide outline icons at 24 px with a 1.75 px line. An icon without a word al
 ## Motion and focus
 
 - Movement lasts 150 to 250 ms, easing out. Turn it off when the device asks for reduced motion.
+- In the app, a new page glides in from the side while the one below moves a little the other way. A page that answers a question rises. Tabs slide a little towards the one chosen.
+- On the website, movement may be larger and follow the scroll. The app's screens are shown in a plain phone, drawn in CSS, that is no real maker's model.
 - The focus ring is 3 px solid `accent`, set 3 px outside the control. Never remove it.
 
 ## On the website
