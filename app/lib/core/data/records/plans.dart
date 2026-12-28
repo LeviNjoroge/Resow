@@ -13,38 +13,37 @@ extension RecordsPlans on DriftRecords {
     final last = _date(LocalSlot.of(DateTime.utc(year, month + 1, 0)));
     return _watch(
       [_db.people, _db.plannedVisits, _db.visits, _db.covers, _db.ministryDays],
-      () => _db.transaction(
-        () async => [
-          ...await _db
-              .customSelect(
-                '''
+      several: true,
+      () async => [
+        ...await _db
+            .customSelect(
+              '''
 SELECT 'plan' AS sort, v.id, p.id AS person_id, p.name, v.local_date,
   v.local_time, $_coveringFor
 FROM planned_visits v JOIN people p ON p.id = v.person_id
 WHERE v.state = 'planned' AND p.status = 'active'
   AND v.local_date BETWEEN ?1 AND ?2''',
-                variables: [Variable(first), Variable(last)],
-              )
-              .get(),
-          ...await _db.customSelect(
-            '''
+              variables: [Variable(first), Variable(last)],
+            )
+            .get(),
+        ...await _db.customSelect(
+          '''
 SELECT 'visit' AS sort, v.id, p.id AS person_id, p.name, v.happened_at,
   v.outcome, NULL AS covering_for
 FROM visits v JOIN people p ON p.id = v.person_id
 WHERE v.happened_at >= ?1 AND v.happened_at < ?2''',
-            variables: _monthBounds(year, month),
-          ).get(),
-          ...await _db
-              .customSelect(
-                '''
+          variables: _monthBounds(year, month),
+        ).get(),
+        ...await _db
+            .customSelect(
+              '''
 SELECT 'time' AS sort, local_date, sum(minutes) AS minutes,
   group_concat(note, char(10)) AS note
 FROM ministry_days WHERE local_date BETWEEN ?1 AND ?2 GROUP BY local_date''',
-                variables: [Variable(first), Variable(last)],
-              )
-              .get(),
-        ],
-      ),
+              variables: [Variable(first), Variable(last)],
+            )
+            .get(),
+      ],
       _readMonth,
     );
   }
@@ -309,12 +308,12 @@ WHERE v.happened_at >= ?1 AND v.happened_at < ?2
   /// that nothing is scheduled from half of a change.
   Stream<(ReminderChoices, List<PlanToRemember>)> watchReminders() => _watch(
     [_db.people, _db.plannedVisits, _db.reminders, _db.settings],
-    () => _db.transaction(
-      () async => [
-        ...await _settingsLike('reminders.%'),
-        ...await _db
-            .customSelect(
-              '''
+    several: true,
+    () async => [
+      ...await _settingsLike('reminders.%'),
+      ...await _db
+          .customSelect(
+            '''
 SELECT NULL AS "key", v.id, p.id AS person_id, p.name, v.local_date,
   v.local_time, v.nudge_minutes,
   (SELECT group_concat(r.offset_minutes) FROM reminders r
@@ -322,12 +321,11 @@ SELECT NULL AS "key", v.id, p.id AS person_id, p.name, v.local_date,
 FROM planned_visits v JOIN people p ON p.id = v.person_id
 WHERE v.state = 'planned' AND p.status = 'active' AND v.local_date >= ?1
 ORDER BY v.local_date, v.local_time, v.id''',
-              // A nudge can be due just after midnight.
-              variables: [Variable(_date(_yesterday))],
-            )
-            .get(),
-      ],
-    ),
+            // A nudge can be due just after midnight.
+            variables: [Variable(_date(_yesterday))],
+          )
+          .get(),
+    ],
     (rows) => (
       _readChoices(rows.where((r) => r.data['key'] != null).toList()),
       [
