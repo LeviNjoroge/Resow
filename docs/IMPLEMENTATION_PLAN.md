@@ -38,7 +38,7 @@ flowchart LR
 - [x] Put the documents in `docs/` and commit them
 - [ ] Install the tools and confirm each one connects
 - [x] Create the Flutter project with the ID `tech.lensor.resow`
-- [ ] Add formatting, analysis and tests to run on every push
+- [x] Add formatting, analysis and tests to run on every push
 - [x] Turn `design-system/project/tokens.json` into ten Flutter themes: five colours, each light and dark
 - [ ] Build Today and Log visit from the design system first, and review them on a real phone
 

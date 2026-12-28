@@ -200,7 +200,7 @@ Anyone holding an unused link can open it, so the sender can cancel a share unti
 | App | Flutter | One codebase for Android and the web app |
 | Storage | SQLite with encryption, through Drift | The key sits in the phone’s secure storage |
 | Reminders | Local notifications | Rescheduled after a restart. Android 14 [denies exact alarms by default](https://developer.android.com/about/versions/14/changes/schedule-exact-alarms) for most new apps, so test on real phones |
-| Map | A provider to be chosen | OpenStreetMap’s public tiles [do not allow offline use](https://operations.osmfoundation.org/policies/tiles/), so saved areas need another source |
+| Map | OpenStreetMap, online | OpenStreetMap’s public tiles [do not allow offline use](https://operations.osmfoundation.org/policies/tiles/), so saved areas need another source |
 | Relay | Supabase, holding only locked packages, push addresses and times | Size limit, rate limit, and no logging of link contents |
 | Links | Android App Links on resow.lensor.tech | Opens the app directly |
 
@@ -302,7 +302,7 @@ MCP servers let an AI coding assistant use outside tools. Start with the first t
 | [Figma MCP](https://developers.figma.com/docs/figma-mcp-server/remote-server-installation) | Reads the real design while coding | Official, and used in a published Flutter workflow | [About 20 calls a month](https://brightdata.com/blog/ai/best-mcp-servers-for-developers) on the free plan |
 | Flutter's own [widget tests](https://docs.flutter.dev/testing/overview) | Open the screens, tap through them and check them | Part of Flutter. They are in `app/test/` and run with `flutter test` | None |
 | [Context7](https://brightdata.com/blog/ai/best-mcp-servers-for-developers) | Supplies current package documentation | A regular pick in developer lists | 1,000 free calls a month |
-| 21st.dev MCP | Supplies React components for the marketing website | Chosen for the website. In the Flutter apps it is a visual reference only | Needs an API key. Check current limits |
+| 21st.dev MCP | Supplies React components | Planned for the website, but not used in the end | Needs an API key. Check current limits |
 
 Very Good Ventures, a Flutter consultancy, published a [workflow that joins Figma, Maestro and Dart](https://verygood.ventures/blog/pixel-perfect-flutter-designs-with-figma-and-maestro/). Resow does not use Maestro.
 
@@ -350,7 +350,8 @@ Frontend Design is the most-installed Claude Code plugin, with about 1.13 millio
 
 - [ ] Is resow.lensor.tech the long-term home for the web app, before anyone saves records there?
 - [x] Is an opt-in reminder server acceptable for the web app, if it never stores names?
-- [ ] Which map provider, and is offline map viewing needed at launch?
+- [x] Which map provider? OpenStreetMap, see `docs/decisions/0007-map.md`.
+- [ ] Is offline map viewing needed?
 - [ ] Are the hour goals right for regular, auxiliary and campaign months?
 - [ ] Does JW Library’s share button send a title as well as a link? Test on a phone. (Left out of 1.0.1, see T2.)
 - [ ] Does the share relay need registration in Kenya?

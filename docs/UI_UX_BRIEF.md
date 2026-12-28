@@ -60,6 +60,8 @@ Look at contact apps for a person's page, calm to-do apps for Today, journals fo
 
 ## Using 21st.dev
 
+The website was built without it in the end: see `docs/decisions/website.md`. These rules hold if it is ever used.
+
 [21st.dev](https://21st.dev/mcp.md) supplies React components. They run on the marketing website, but not in the Android app or the web app, because both are built in Flutter.
 
 - **Website:** use them directly for navigation, feature sections, questions and the footer. Restyle each one with the design system's values.

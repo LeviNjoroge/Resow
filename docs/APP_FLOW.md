@@ -53,10 +53,10 @@ If location is refused or too inaccurate, the user can move the map to the spot 
 
 1. Tap **Log visit** on Today, on the person, or on the nudge.
 2. Choose **Met** or **Not at home**. Not at home asks first, then saves, with Undo.
-3. For Met, add what was discussed and what to cover next. Hold the microphone for a voice note.
+3. For Met, add what was discussed, what to cover next and, if there is anything, what was **Left or shown**. Hold the microphone for a voice note.
 4. Choose the next visit, or **Decide later**.
 5. **Save** confirms with a short message.
-6. Open the saved visit to change it, or to add items under **Left or shown**. **Delete** is there too. It needs a long press, then a confirmation.
+6. Open the saved visit to change it. **Delete** is there too. It needs a long press, then a confirmation.
 
 Closing the screen keeps a draft.
 
