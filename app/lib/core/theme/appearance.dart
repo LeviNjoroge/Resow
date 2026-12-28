@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -6,10 +7,14 @@ import 'type.dart';
 
 enum AppearanceMode { system, light, dark }
 
+/// The look until someone chooses. The web app is light. `web/index.html` has
+/// to agree, because it paints the ground before the app starts.
+const usualMode = kIsWeb ? AppearanceMode.light : AppearanceMode.system;
+
 @immutable
 class Appearance {
   const Appearance({
-    this.mode = AppearanceMode.system,
+    this.mode = usualMode,
     this.colour = ColourTheme.green,
     this.font = FontChoice.modern,
   });

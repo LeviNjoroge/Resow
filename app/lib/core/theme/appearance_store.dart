@@ -15,9 +15,12 @@ class SavedAppearance implements AppearanceStore {
 
   /// A chosen font that does not load now, such as a first start without
   /// internet, waits for the next start.
-  static Future<SavedAppearance> load(SharedPreferencesWithCache prefs) async {
-    T read<T extends Enum>(List<T> values, String key) =>
-        values.asNameMap()[prefs.getString(key)] ?? values.first;
+  static Future<SavedAppearance> load(
+    SharedPreferencesWithCache prefs, {
+    AppearanceMode usual = usualMode,
+  }) async {
+    T read<T extends Enum>(List<T> values, String key, [T? otherwise]) =>
+        values.asNameMap()[prefs.getString(key)] ?? otherwise ?? values.first;
 
     var font = read(FontChoice.values, 'font');
     try {
@@ -28,7 +31,7 @@ class SavedAppearance implements AppearanceStore {
     return SavedAppearance._(
       prefs,
       Appearance(
-        mode: read(AppearanceMode.values, 'mode'),
+        mode: read(AppearanceMode.values, 'mode', usual),
         colour: read(ColourTheme.values, 'colour'),
         font: font,
       ),

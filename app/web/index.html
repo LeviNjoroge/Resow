@@ -12,13 +12,32 @@
 
   <!-- The app fills the screen and keeps its own content clear of the edges. -->
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="color-scheme" content="light dark">
-  <!-- Follows the device until the app has started. The app then keeps this
-       same tag, by its id, in step with the colours the reader chose. -->
+  <meta name="color-scheme" content="light">
+  <!-- The app keeps this same tag, by its id, in step with the colours the
+       reader chose. -->
   <meta name="theme-color" id="flutterweb-theme" content="#F9FBF9">
   <script>
-    if (matchMedia('(prefers-color-scheme: dark)').matches) {
-      document.getElementById('flutterweb-theme').content = '#0E100E';
+    // The ground the app is about to draw, so nothing flashes at the start.
+    // Light until someone chooses, as in lib/core/theme/appearance.dart. The
+    // grounds come from palettes.g.dart, and a test compares them.
+    {
+      const saved = (key) => {
+        try { return JSON.parse(localStorage.getItem(key)); } catch { return null; }
+      };
+      const grounds = {
+        green: ['#F9FBF9', '#0E100E'],
+        brown: ['#FCF9F8', '#120F0D'],
+        blue: ['#F9FAFC', '#0D1012'],
+        purple: ['#FAFAFC', '#100F12'],
+        pink: ['#FCF9FA', '#120E0F'],
+      };
+      const mode = saved('mode');
+      const dark = mode === 'dark' ||
+        (mode === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
+      const ground = (grounds[saved('colour')] ?? grounds.green)[dark ? 1 : 0];
+      document.getElementById('flutterweb-theme').content = ground;
+      document.querySelector('meta[name=color-scheme]').content = dark ? 'dark' : 'light';
+      document.documentElement.style.setProperty('--ground', ground);
     }
   </script>
 
@@ -48,10 +67,8 @@
     }
   </script>
 
-  <!-- The same plain ground the app draws, so nothing flashes at the start. -->
   <style>
-    html, body { margin: 0; background: #F9FBF9; }
-    @media (prefers-color-scheme: dark) { html, body { background: #0E100E; } }
+    html, body { margin: 0; background: var(--ground, #F9FBF9); }
   </style>
 </head>
 <body>
