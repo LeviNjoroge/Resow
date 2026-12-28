@@ -50,7 +50,7 @@ class _Android {
 
 Reminder _reminder(String plan, int hour, {String title = 'Visit'}) => Reminder(
   key: '$plan/60',
-  at: DateTime(2026, 12, 28, hour),
+  at: DateTime(2100, 1, 4, hour),
   title: title,
   body: 'Today',
   personId: 'mary',
