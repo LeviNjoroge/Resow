@@ -4,7 +4,7 @@ import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { brotliCompressSync, gzipSync } from 'node:zlib';
 
-const types = { html: 'text/html; charset=utf-8', css: 'text/css', svg: 'image/svg+xml', xml: 'application/xml', txt: 'text/plain; charset=utf-8', png: 'image/png', avif: 'image/avif', webp: 'image/webp', woff2: 'font/woff2', json: 'application/json', apk: 'application/vnd.android.package-archive' };
+const types = { html: 'text/html; charset=utf-8', css: 'text/css', js: 'text/javascript', svg: 'image/svg+xml', xml: 'application/xml', txt: 'text/plain; charset=utf-8', png: 'image/png', avif: 'image/avif', webp: 'image/webp', woff2: 'font/woff2', json: 'application/json', apk: 'application/vnd.android.package-archive' };
 
 export async function start(port = 4321, dist = path.resolve(import.meta.dirname, '../dist')) {
   const rules = (await readFile(path.join(dist, '_headers'), 'utf8')).trim().split('\n\n').map((b) => {
