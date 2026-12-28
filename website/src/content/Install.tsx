@@ -1,94 +1,133 @@
 import { Byline, notOut, released } from '../components/Frame';
 import { byKey } from '../lib/pages.mjs';
-import { apkPath, release } from '../site.config.mjs';
+import { apkPath, release, waitlist, waitlistOpen } from '../site.config.mjs';
 
-/** Step one of every web app list: a button when it is out, a plain sentence when it isn't. */
-const OpenIn = ({ browser }: { browser: string }) => release.webApp
-  ? <li>Open Resow in <strong>{browser}</strong>.<br /><a className="button" href={release.webApp}>Open the web app</a></li>
-  : <li>Open the Resow web app in <strong>{browser}</strong>. The link will be here.</li>;
+const OpenApp = () => release.webApp
+  ? <a className="button" href={release.webApp}>Open the web app</a>
+  : <>The link will be here.</>;
 
 /** While Resow isn't in Google Play: the file, what Android asks, and how to keep your notes when you update. */
-const FromHere = ({ apk }: { apk: { version: string; bytes: number } }) => (
-  <>
-    <ol>
-      <li>
-        On your phone, open this page in <strong>Chrome</strong> and download Resow.<br />
-        <a className="button" href={apkPath!}>Download for Android</a><br />
-        Version {apk.version}, {Math.ceil(apk.bytes / 1e6)} MB. It needs Android 7 or later.
-      </li>
-      <li>Open the file when it has downloaded. If Android says it can’t install apps from this source, tap <strong>Settings</strong>, turn on <strong>Allow from this source</strong> and go back.</li>
-      <li>Tap <strong>Install</strong>, then <strong>Open</strong>. If Android offers to scan the app, let it.</li>
-    </ol>
-    <p>Resow isn’t in Google Play yet, so Android may warn you first. Download it only from this page.</p>
-    <p>
-      This app doesn’t update itself. For a newer version, come back here and install it over the one you have.
-      {' '}<mark>Don’t uninstall Resow first,</mark> because that removes your notes.
-    </p>
-  </>
+const Download = () => (
+  <section className="option">
+    <h3>Download the app</h3>
+    {release.apk ? (
+      <>
+        <p>It protects your notes best.</p>
+        <p className="act"><a className="button" href={apkPath!}>Download for Android</a></p>
+        <p className="hint">Version {release.apk.version}, {Math.ceil(release.apk.bytes / 1e6)} MB. For Android 7 or later. Download it only from this page.</p>
+        <ol>
+          <li>Open the file. If Android asks, tap <strong>Settings</strong> and turn on <strong>Allow from this source</strong>.</li>
+          <li>Tap <strong>Install</strong>, then <strong>Open</strong>. If Android offers to scan it, let it.</li>
+        </ol>
+        <p>
+          To update, download it here again and install it over the old one. <mark>Don’t uninstall Resow first,</mark> because that
+          removes your notes.
+        </p>
+      </>
+    ) : <p>The file isn’t ready yet. You’ll find it here.</p>}
+  </section>
+);
+
+/** A plain HTML form. The field called "website" is a trap for spam robots, hidden from people. */
+const Play = () => (
+  <section className="option" id="waitlist">
+    <h3>Google Play</h3>
+    {release.android ? (
+      <>
+        <p>It protects your notes best, and it updates itself.</p>
+        <p className="act"><a className="button" href={release.android}>Install from Google Play</a></p>
+      </>
+    ) : waitlistOpen ? (
+      <>
+        <p>Coming soon. Join the waitlist, and we’ll write when it’s there.</p>
+        <form className="join" method="post" action={waitlist.endpoint!} acceptCharset="utf-8">
+          <div className="field">
+            <label htmlFor="email">Your email</label>
+            <input id="email" name="email" type="email" maxLength={254} required autoComplete="email" aria-describedby="email-hint" />
+          </div>
+          <div className="trap" aria-hidden="true">
+            <label htmlFor="website">Leave this empty</label>
+            <input id="website" name="website" type="text" tabIndex={-1} autoComplete="off" />
+          </div>
+          <button className="button" type="submit">Join the waitlist</button>
+        </form>
+        <p className="hint" id="email-hint">
+          Google asks for testers first, so we may invite you to be one. We use your email only to tell you when Resow is on Google
+          Play or needs testers, then delete it. <a href="/privacy">Privacy policy</a>
+        </p>
+      </>
+    ) : <p>Coming soon.</p>}
+  </section>
+);
+
+const Web = () => (
+  <section className="option">
+    <h3>Use the web app</h3>
+    <p>{release.webApp && !release.android && !release.apk ? 'Ready today. ' : ''}Nothing to download, but the Android app protects your notes better.</p>
+    <p className="act"><OpenApp /></p>
+    <p>To keep it on your phone, open it in Chrome, tap the three dots, <strong>Install and create shortcut</strong>, then <strong>Install</strong>.</p>
+  </section>
 );
 
 export function Install() {
   const p = byKey.install as { h1: string; updated: string };
+  // What works today comes first.
+  const android = release.android ? [Play, Web] : release.apk ? [Download, Play, Web] : [Web, Play, Download];
   return (
     <div className="wrap page">
       <div className="prose">
         <h1>{p.h1}</h1>
-        {released
-          ? <p>It’s free, and you don’t need an account. Choose what you use.{notOut && <> {notOut}</>}</p>
-          : <p><strong>{notOut}</strong> There is nothing to install today. When it’s ready, the buttons will be on this page, and these will be the steps.</p>}
-        <ul className="jump">
-          <li><a href="#android">Android</a></li>
-          <li><a href="#iphone">iPhone or iPad</a></li>
-          <li><a href="#computer">Computer</a></li>
-        </ul>
+        <p>{released ? 'It’s free, with no account.' : 'There is nothing to install today.'}{notOut && ` ${notOut}`}</p>
+        {/* Without the script these are links to three sections. With it they show one at a time, the visitor's own first. */}
+        <nav className="devices" aria-label="Your device">
+          <a href="#android">Android</a>
+          <a href="#iphone">iPhone</a>
+          <a href="#computer">Computer</a>
+        </nav>
 
-        <h2 id="android">Android</h2>
-        {release.apk && !release.android ? <FromHere apk={release.apk} /> : <ol>
-          {release.android
-            ? <li>Open Resow in <strong>Google Play</strong>.<br /><a className="button" href={release.android}>Install on Android</a></li>
-            : <li>Open Resow in <strong>Google Play</strong>. The link will be here.</li>}
-          <li>Tap <strong>Install</strong>, then <strong>Open</strong>.</li>
-        </ol>}
-        <p>
-          {release.apk && !release.android ? 'Can’t install it?' : 'Can’t use Google Play?'} {release.webApp ? <a href={release.webApp}>Open the web app</a> : 'Open the web app'} in Chrome, tap the three dots, then <strong>Install and
-          create shortcut</strong>, then <strong>Install</strong>. The Android app protects your notes better.
-        </p>
+        <section className="panel" id="android">
+          <h2>Android</h2>
+          {android.map((Option, i) => <Option key={i} />)}
+        </section>
 
-        <h2 id="iphone">iPhone or iPad</h2>
-        <p>Do this before you add anyone. Notes you save in Safari itself don’t move to the Home Screen.</p>
-        <ol>
-          <OpenIn browser="Safari" />
-          <li>Tap <strong>Share</strong>. On an iPhone it may be inside the page menu, beside the address.</li>
-          <li>Tap <strong>Add to Home Screen</strong>. You may need to scroll down or tap <strong>View More</strong> to see it.</li>
-          <li>Leave <strong>Open as Web App</strong> on, and tap <strong>Add</strong>.</li>
-          <li>Close Safari and open Resow from its <strong>new icon</strong>.</li>
-        </ol>
-        <p>Reminders need iOS or iPadOS 16.4 or later, and work only from that icon.</p>
+        <section className="panel" id="iphone">
+          <h2>iPhone or iPad</h2>
+          <p>Do this before you save anything. Notes made in Safari don’t move to the Home Screen.</p>
+          <ol>
+            <li>Open Resow in <strong>Safari</strong>.<br /><OpenApp /></li>
+            <li>Tap <strong>Share</strong>. It may be in the page menu, beside the address.</li>
+            <li>Tap <strong>Add to Home Screen</strong>, then <strong>Add</strong>. If you don’t see it, tap <strong>View More</strong>.</li>
+            <li>Open Resow from its <strong>new icon</strong>.</li>
+          </ol>
+          <p>Reminders work only from that icon, on iOS 16.4 or later.</p>
+        </section>
 
-        <h2 id="computer">Computer</h2>
-        <ol>
-          <OpenIn browser="Chrome, Edge or Safari" />
-          <li>
-            Add it as an app:
-            <ul>
-              <li><strong>Chrome:</strong> the three dots, <strong>Cast, save, and share</strong>, <strong>Install page as app</strong>.</li>
-              <li><strong>Edge:</strong> the three dots, <strong>More tools</strong>, <strong>Apps</strong>, <strong>Install this site as an app</strong>.</li>
-              <li><strong>Safari on a Mac:</strong> <strong>File</strong>, <strong>Add to Dock</strong>. This needs macOS Sonoma 14 or later.</li>
-            </ul>
-          </li>
-          <li>Open Resow from its new icon.</li>
-        </ol>
+        <section className="panel" id="computer">
+          <h2>Computer</h2>
+          <ol>
+            <li>Open Resow in <strong>Chrome</strong>, <strong>Edge</strong> or <strong>Safari</strong>.<br /><OpenApp /></li>
+            <li>
+              Add it as an app:
+              <ul>
+                <li><strong>Chrome:</strong> three dots, <strong>Cast, save, and share</strong>, <strong>Install page as app</strong>.</li>
+                <li><strong>Edge:</strong> three dots, <strong>More tools</strong>, <strong>Apps</strong>, <strong>Install this site as an app</strong>.</li>
+                <li><strong>Safari:</strong> <strong>File</strong>, <strong>Add to Dock</strong>. It needs macOS Sonoma or later.</li>
+              </ul>
+            </li>
+          </ol>
+        </section>
 
-        <h2 id="web-app">If you use the web app</h2>
-        <p>
-          It keeps your notes in the browser, which protects them less than the Android app does. Resow doesn’t encrypt them there, so
-          anyone who can use your unlocked device may be able to read them.
-        </p>
-        <ul>
-          <li>Keep the device locked, and don’t use a shared computer or a private window.</li>
-          <li>Back up often, under <strong>More</strong>, <strong>Back up</strong>. <mark>Clearing the browser’s data can remove your notes,</mark> and we have no copy.</li>
-          <li>Notes don’t move between devices by themselves. A backup carries them across.</li>
-        </ul>
+        <section id="web-app" data-in="">
+          <h2>If you use the web app</h2>
+          <p>
+            A browser protects your notes less than the Android app does, and Resow doesn’t encrypt them there. Keep your device
+            locked, and don’t use a shared computer or a private window.
+          </p>
+          <p>
+            <mark>Clearing the browser’s data can remove your notes,</mark> and we have no copy. Back up often, under <strong>More</strong>,{' '}
+            <strong>Back up</strong>. A backup also carries notes to another device.
+          </p>
+        </section>
         <Byline updated={p.updated} />
       </div>
     </div>

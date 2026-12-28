@@ -1,6 +1,6 @@
 // Pictures of the app. Everything comes from the /screens folder:
 //   screens/<name>.png        light
-//   screens/<name>-dark.png   dark (optional)
+//   screens/<name>-dark.png   dark
 // When real screenshots replace a drawing, keep the file name and set its `kind` to 'screenshot' in screens.json.
 import { getImage } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
@@ -21,12 +21,12 @@ async function set(file: string) {
 export type Shot = {
   alt: string; kind: string; sizes: string;
   light: { avif: string; webp: string; src: string };
-  dark: { avif: string; webp: string; src: string } | null;
+  dark: { avif: string; webp: string; src: string };
 };
 
 export const screens: Record<string, Shot> = {};
 for (const [name, info] of Object.entries(list)) {
-  const light = await set(name);
-  if (!light) throw new Error(`screens/${name}.png is missing`);
-  screens[name] = { ...info, sizes, light, dark: await set(`${name}-dark`) };
+  const [light, dark] = await Promise.all([set(name), set(`${name}-dark`)]);
+  if (!light || !dark) throw new Error(`screens/ needs ${name}.png and ${name}-dark.png`);
+  screens[name] = { ...info, sizes, light, dark };
 }

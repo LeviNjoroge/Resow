@@ -1,19 +1,23 @@
 ---
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import '../styles/site.css';
 import { Header, Footer } from './Frame';
-import { androidLink, site, release, feedback } from '../site.config.mjs';
+import { androidLink, site, release, feedback, waitlistOpen } from '../site.config.mjs';
 
 interface Props {
   title: string; description: string; path: string; preview?: string; h1?: string; previewText?: string;
-  kind?: string; short?: string; noindex?: boolean; bare?: boolean; key?: string;
+  kind?: string; short?: string; noindex?: boolean; bare?: boolean; key?: string; script?: boolean;
 }
-const { title, description, path, preview = '/preview.png', h1, previewText, kind, short, noindex = false, bare = false, key } = Astro.props;
+const { title, description, path, preview = '/preview.png', h1, previewText, kind, short, noindex = false, bare = false, key, script = true } = Astro.props;
 const url = site.url + path;
 const home = site.url + '/';
+// The address changes with the file, so browsers can keep it for good.
+const js = `/site.js?v=${createHash('sha256').update(readFileSync('public/site.js')).digest('hex').slice(0, 10)}`;
 
-// A form sent with no referrer carries "Origin: null", which the feedback function refuses. So that one page
-// tells the function which site it came from, and nothing more.
-const referrer = key === 'feedback' && feedback.endpoint ? 'strict-origin' : 'no-referrer';
+// A form sent with no referrer carries "Origin: null", which our functions refuse. So the pages with a form
+// tell them which site it came from, and nothing more.
+const referrer = (key === 'feedback' && feedback.endpoint) || (key === 'install' && waitlistOpen) ? 'strict-origin' : 'no-referrer';
 const notYet = 'In development, not yet released';
 const app = {
   applicationCategory: 'LifestyleApplication',
@@ -61,9 +65,9 @@ if (!noindex) {
       ? <meta name="robots" content="noindex, nofollow" />
       : <link rel="canonical" href={url} />}
     <meta name="referrer" content={referrer} />
-    <meta name="color-scheme" content="light dark" />
-    <meta name="theme-color" content="#F9FBF9" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#0E100E" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#F9FBF9" data-light="#F9FBF9" data-dark="#0E100E" />
+    {/* Not deferred: a visitor who chose dark must never see a flash of light. */}
+    {script && <script is:inline src={js}></script>}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     {!bare && (
@@ -89,7 +93,7 @@ if (!noindex) {
   </head>
   <body class={kind === 'home' ? 'home' : undefined}>
     <a class="skip" href="#main">Skip to the page</a>
-    <Header here={path} />
+    <Header here={path} look={script} />
     <main id="main"><slot /></main>
     <Footer here={path} />
   </body>
