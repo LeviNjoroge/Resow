@@ -26,6 +26,7 @@ import '../people/person_words.dart';
 import '../records.dart';
 import '../when.dart';
 import 'choose_when_page.dart';
+import 'draft_items_page.dart';
 import 'draft_keeper.dart';
 import 'next_visit_sheet.dart';
 import 'voice_button.dart';
@@ -125,6 +126,7 @@ class _FormState extends ConsumerState<_Form> {
   /// Null while the suggestion stands.
   LocalSlot? _next;
   var _decideLater = false;
+  var _items = const <Item>[];
   var _outcome = VisitOutcome.met;
   var _saving = false;
   var _saved = false;
@@ -145,6 +147,7 @@ class _FormState extends ConsumerState<_Form> {
       _next = kept;
     }
     _decideLater = draft.decideLater;
+    _items = draft.items;
     _discussed = TextEditingController(text: draft.discussed);
     _topic = TextEditingController(text: draft.nextTopic);
     var words = (_discussed.text, _topic.text);
@@ -176,6 +179,7 @@ class _FormState extends ConsumerState<_Form> {
       nextTopic: _topic.text,
       next: _next,
       decideLater: _decideLater,
+      items: _items,
     ),
   );
 
@@ -260,6 +264,7 @@ class _FormState extends ConsumerState<_Form> {
     final kept = ref.read(draftRecordingsProvider(_about.personId)).value;
     final typed =
         '${_discussed.text}${_topic.text}'.trim().isNotEmpty ||
+        _items.isNotEmpty ||
         (kept ?? const []).isNotEmpty;
     final yes = await askFirst(
       context,
@@ -295,6 +300,7 @@ class _FormState extends ConsumerState<_Form> {
                 discussed: _discussed.text.trim(),
                 nextTopic: _topic.text.trim(),
                 next: _decideLater ? null : _next ?? _about.suggestedNext,
+                items: _items,
               )
             : NewVisit(personId: id, outcome: outcome),
       );
@@ -379,6 +385,21 @@ class _FormState extends ConsumerState<_Form> {
 
     return Toast('Not at home', place: place, onUndo: undo);
   }
+
+  Future<void> _chooseItems() => Navigator.of(context).push(
+    risingRoute<void>(
+      context,
+      (_) => DraftItemsPage(
+        personId: _about.personId,
+        items: _items,
+        onChanged: (items) {
+          if (!mounted) return;
+          setState(() => _items = items);
+          _keepDraft();
+        },
+      ),
+    ),
+  );
 
   Future<void> _chooseNext() async {
     final when = When.of(context, ref.read(clockProvider)());
@@ -468,6 +489,11 @@ class _FormState extends ConsumerState<_Form> {
                       ? 'Decide later'
                       : when.planned(_next ?? _about.suggestedNext),
                   onTap: _saving ? null : _chooseNext,
+                ),
+                RsSettingRow(
+                  label: 'Left or shown',
+                  value: itemCount(_items.length),
+                  onTap: _saving ? null : _chooseItems,
                 ),
                 for (final note in kept)
                   RsSettingRow(

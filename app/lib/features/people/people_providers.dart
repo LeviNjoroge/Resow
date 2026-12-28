@@ -59,7 +59,7 @@ final itemsProvider = StreamProvider.autoDispose
     );
 
 final pastItemsProvider = StreamProvider.autoDispose
-    .family<List<PastItem>, ({String personId, String visitId})>(
+    .family<List<PastItem>, ({String personId, String? visitId})>(
       (ref, at) =>
           _watch(ref, (r) => r.watchPastItems(at.personId, at.visitId)),
     );

@@ -11,6 +11,13 @@ const _join = '\u00A0';
 String placeOf(PersonDetails details) =>
     details.address ?? details.locationNotes ?? '';
 
+/// How much was left or shown.
+String itemCount(int n) => switch (n) {
+  0 => 'Nothing',
+  1 => '1 item',
+  _ => '$n items',
+};
+
 /// "Once", "twice", then "3 times".
 String _times(int n) => switch (n) {
   1 => 'once',

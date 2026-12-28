@@ -7,16 +7,15 @@ import '../../core/routing/transitions.dart';
 import '../../core/theme/icons.g.dart';
 import '../../core/theme/look.dart';
 import '../../core/widgets/rs_buttons.dart';
-import '../../core/widgets/rs_note_field.dart';
 import '../../core/widgets/rs_page.dart';
 import '../../core/widgets/rs_rows.dart';
 import '../../core/widgets/rs_toast.dart';
 import '../records.dart';
 import '../when.dart';
 import 'item_page.dart';
+import 'item_parts.dart';
 import 'parts.dart';
 import 'people_providers.dart';
-import 'person_words.dart';
 
 /// What was left or shown at one visit. Each change is stored at once.
 class ItemsPage extends ConsumerStatefulWidget {
@@ -99,21 +98,7 @@ class _ItemsPageState extends ConsumerState<ItemsPage> {
               const SizedBox(height: Space.s4),
               const LargeTitle('Left or shown'),
               const SizedBox(height: 24),
-              RsNoteField(
-                label: 'Add a title or paste a link',
-                controller: _typed,
-                keyboard: TextInputType.text,
-                onDone: _add,
-              ),
-              ListenableBuilder(
-                listenable: _typed,
-                builder: (context, _) => _typed.text.trim().isEmpty
-                    ? const SizedBox.shrink()
-                    : Align(
-                        alignment: AlignmentDirectional.centerStart,
-                        child: RsWordButton('Add', onTap: _add),
-                      ),
-              ),
+              AddItem(controller: _typed, onAdd: _add),
               const SizedBox(height: Space.s12),
             ],
           ),
@@ -131,32 +116,13 @@ class _ItemsPageState extends ConsumerState<ItemsPage> {
             );
           },
         ),
-        if (past.isNotEmpty)
-          const SliverPadding(
-            padding: EdgeInsets.only(top: Space.s20, bottom: Space.s8),
-            sliver: SliverToBoxAdapter(child: Heading('Used before')),
-          ),
-        SliverList.builder(
-          itemCount: past.length,
-          itemBuilder: (context, i) {
-            final item = past[i];
-            return RsListRow(
-              name: item.title,
-              line: _lastUse(item, when),
-              onTap: () =>
-                  _change((r) => r.useItem(widget.visitId, item.itemId)),
-            );
-          },
+        ...usedBefore(
+          past,
+          when,
+          onUse: (item) =>
+              _change((r) => r.useItem(widget.visitId, item.itemId)),
         ),
       ],
     );
   }
-
-  /// Where this person stopped in it, or else when it was last used at all.
-  String _lastUse(PastItem item, When when) =>
-      switch ((item.coveredHere, item.lastUsed)) {
-        (final covered?, _) => 'Last time: $covered',
-        (_, final used?) => 'Last used ${when.day(used)}',
-        _ => 'Not used yet',
-      };
 }

@@ -203,11 +203,7 @@ class _EditState extends ConsumerState<_Edit> {
                 const SizedBox(height: Space.s20),
                 RsSettingRow(
                   label: 'Left or shown',
-                  value: switch (items) {
-                    0 => 'Nothing',
-                    1 => '1 item',
-                    _ => '$items items',
-                  },
+                  value: itemCount(items),
                   onTap: () => context.push(Routes.items(personId, visitId)),
                 ),
                 for (final note in notes)
