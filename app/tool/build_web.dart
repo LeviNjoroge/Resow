@@ -22,6 +22,7 @@ const _atStart = {
   'assets/AssetManifest.bin.json',
   'assets/FontManifest.json',
   'assets/assets/fonts/Inter.ttf',
+  'assets/assets/fonts/ResowEmoji.ttf',
 };
 
 Future<void> main(List<String> arguments) async {
@@ -121,6 +122,14 @@ void _listFiles(Directory out) {
   }
   final missing = _atStart.difference(files.keys.toSet());
   if (missing.isNotEmpty) throw StateError('Not in the build: $missing');
+  final page = File('${out.path}/index.html').readAsStringSync();
+  final early = RegExp(r"^\s+\['([^']+)'", multiLine: true).allMatches(page);
+  for (final path in early.map((match) => match[1]!)) {
+    if (!files.containsKey(path)) {
+      throw StateError('index.html asks early for $path, which is not there');
+    }
+  }
+  if (early.length < 5) throw StateError('index.html asks for nothing early');
   final list = jsonEncode(files);
   final worker = File('${out.path}/sw.js');
   final text = worker
