@@ -1,6 +1,6 @@
 # Backend schema
 
-There are two databases. The phone holds every record. Supabase holds four small tables that contain no names, addresses, notes, phone numbers or locations.
+There are two databases. The phone holds every record. Supabase holds six small tables. None of them holds anything from a user's records that we can read. Only `feedback` and `waitlist`, which are filled from the website, can hold an email address.
 
 ## On the phone
 
@@ -47,8 +47,10 @@ Built with Drift and SQLite. Every table also has `created_at`, `updated_at` and
 | push_devices | Browser push address and keys | When turned off, or unused for 180 days |
 | push_reminders | Device, random reference, time | When sent, or 2 hours after it was due |
 | rate_limits | Scrambled caller reference, hourly count | After 1 day |
+| feedback | Kind, message and, only if given, an email address | At the next clean-up once marked handled, or after 12 months |
+| waitlist | Email address, trimmed and in small letters, once each, and the date it joined | By hand once everyone has been told and invited, or on request; after 12 months in any case |
 
-There are no user accounts at launch, so Supabase holds no email addresses.
+There are no user accounts at launch, so no email address is linked to the app, a share or a device.
 
 ### Edge Functions
 
@@ -61,9 +63,13 @@ There are no user accounts at launch, so Supabase holds no email addresses.
 | register-push | Web app | Saves, refreshes or removes a push address |
 | sync-reminders | Web app | Replaces that device's list of times |
 | send-reminders | Cron only | Sends due reminders and removes them |
+| submit-feedback | Website form | Checks origin, rate and size, stores the message |
+| join-waitlist | Website form | Checks origin, rate and size, stores the email address |
 
 - Calls from the apps use the `publishable` mode from the [Supabase function guide](https://supabase.com/docs/guides/functions/auth). That key is public, so each function also checks its private token and the rate limit.
-- `send-reminders` uses the `secret` mode.
+- `send-reminders` opens only with `cron_key`, which the schedule reads from Vault.
+- The two website forms need no key. They accept only `https://resow.lensor.tech` as the origin, have a hidden trap field called `website`, and always answer with a redirect to a fixed page: `/feedback/thanks`, `/feedback/check` or `/feedback/not-sent`, and `/waitlist/joined`, `/waitlist/check` or `/waitlist/not-sent`.
+- Joining the waitlist twice gives the same answer as joining once, so nobody can find out who is on it.
 - Failed claims all return the same answer, so nobody can learn whether a link exists.
 - Rate limits use a keyed hash of the caller's address, never the address itself.
 - The three reminder functions are deployed. How they work is in `docs/decisions/0008-reminders-and-hour-goals.md`.
@@ -74,7 +80,7 @@ Login would add a nullable `owner_id` to `shares` and `push_devices` in a new mi
 
 ### Migration
 
-This migration passed 27 checks on a test Postgres database. They covered one-time collection, cancelling, expiry, reminders, blocked direct access and device removal. It has not been run on Supabase itself yet.
+This migration passed 27 checks on a test Postgres database. They covered one-time collection, cancelling, expiry, reminders, blocked direct access and device removal. It is in the live project.
 
 ```sql
 -- Resow server schema. Holds locked packages, push addresses and times only.
@@ -233,8 +239,10 @@ grant execute on function
 
 ### Schedule
 
-Three migrations, all in the live project (Ireland, eu-west-1):
+The migrations after the one above, all in the live project (Ireland, eu-west-1):
 
+- `20261227174350_feedback.sql` adds the `feedback` table and its removal.
 - `20261227174359_hourly_clean_up.sql` erases what has expired, every hour.
 - `20261227203000_send_reminders.sql` calls `send-reminders` once a minute, but only when a reminder is due. It reads `project_url` from Vault.
 - `20261227210000_server_keys.sql` makes the keys that only our functions use. The schedule sends `cron_key`, which opens `send-reminders` and nothing else.
+- `20261228090000_waitlist.sql` adds the `waitlist` table and its removal. It holds the newest version of `purge_expired`.
