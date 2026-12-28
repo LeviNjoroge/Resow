@@ -62,7 +62,7 @@ On a phone the work runs away from the screen's thread. A browser has no second 
 - **Replace** deletes what is here first, after asking.
 - People deleted or marked Do not call here are left out unless the reader chooses Bring back, one choice for all of them. Do not call marks and the list of deleted ids survive both ways. A newer Do not call in the backup also erases the notes here.
 - A deleted visit has no trace, so an old backup can bring one back. People have a trace, as the schema says.
-- Drafts are included. A draft already here wins.
+- Drafts are included. A draft already here wins. What was marked as left or shown in a draft is not: version 1 has no place for it, and an older Resow would refuse the file. Once the visit is saved, its items are in the backup like any others.
 
 ## App lock
 
