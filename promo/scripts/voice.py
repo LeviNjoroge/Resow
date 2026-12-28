@@ -1,4 +1,4 @@
-# Voice-over: Microsoft neural voice en-KE-AsiliaNeural (Kenyan English, female).
+# Voice-over with a Microsoft neural voice. Another one: python scripts/voice.py en-GB-OliverNeural
 # Writes public/vo/<scene>.mp3, and the time of every word to src/vo.json.
 #
 # Behind a proxy it uses HTTPS_PROXY, and SSL_CERT_FILE if the proxy has its own certificates.
@@ -10,7 +10,7 @@ if os.environ.get('SSL_CERT_FILE'):
     certifi.where = lambda: os.environ['SSL_CERT_FILE']
 import edge_tts
 
-VOICE = 'en-KE-AsiliaNeural'
+VOICE = sys.argv[1] if len(sys.argv) > 1 else 'en-KE-AsiliaNeural'
 RATE = '+2%'
 PROMO = Path(__file__).resolve().parent.parent
 OUT = PROMO / 'public' / 'vo'
