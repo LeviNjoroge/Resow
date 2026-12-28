@@ -10,7 +10,7 @@ export function Home() {
         <div className="wrap">
           <div className="copy">
             <h1>Remember the people you visit</h1>
-            <p className="lead">Resow is a free app that helps Jehovah’s Witnesses keep up with return visits.</p>
+            <p className="lead">Resow is a free app that helps JW Publishers keep up with return visits.</p>
             <InstallButton />
           </div>
           <div className="rise"><Screen name="today" first /></div>
