@@ -11,7 +11,12 @@ export const release = {
   // website" makes the file and prints this block, ready to paste. The build fetches the file, checks it and serves it.
   //   apk: { version: '1.0.0', bytes: 22000000, sha256: '…', signer: 'AB:CD:…',
   //          from: 'https://github.com/LeviNjoroge/Resow/releases/download/android-1.0.0/resow-1.0.0.apk' }
-  apk: null,
+  apk: {
+    version: '1.0.0', bytes: 23036792,
+    sha256: '6cb8edaef49bf78d28720fc1e6bdef4de7aaabd0a359cc0d1989cd7887ab2a80',
+    signer: '36:D9:3F:13:43:4F:FC:BA:C3:44:85:7E:22:DC:5E:9F:40:31:0B:9F:92:55:64:0D:76:3C:33:1E:BC:AF:8A:DE',
+    from: 'https://github.com/LeviNjoroge/Resow/releases/download/android-1.0.0/resow-1.0.0.apk',
+  },
 };
 
 // Where the feedback form is sent. When this is null, /feedback says that feedback isn't open yet and shows no form.
