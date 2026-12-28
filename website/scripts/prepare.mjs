@@ -45,8 +45,9 @@ const brand = {
 };
 await writeFile(path.join(out, 'tokens.css'),
   `/* Made by scripts/prepare.mjs from design-system/project/tokens.json. Do not edit. */\n` +
-  `:root{color-scheme:light dark;${vars('light')};--logo:${brand.light};${fixed}}\n` +
-  `@media (prefers-color-scheme:dark){:root{${vars('dark')};--logo:${brand.dark}}}\n`);
+  `:root{color-scheme:light;${vars('light')};--logo:${brand.light};${fixed}}\n` +
+  // Light for everybody. public/site.js sets this for a visitor who chose dark.
+  `:root[data-look=dark]{color-scheme:dark;${vars('dark')};--logo:${brand.dark}}\n`);
 
 const letters = Array.from({ length: 95 }, (_, i) => String.fromCharCode(32 + i)).join('') + ' ©é–—‘’“”…☐';
 const inter = await subsetFont(await readFile(path.join(design, 'fonts/Inter-latin.woff2')), letters, {

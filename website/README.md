@@ -1,6 +1,6 @@
 # Resow website
 
-The site for https://resow.lensor.tech. React components, turned into plain HTML by [Astro](https://astro.build) when you build. Pages ship no JavaScript. Why it is built this way is in [docs/decisions/website.md](../docs/decisions/website.md).
+The site for https://resow.lensor.tech. React components, turned into plain HTML by [Astro](https://astro.build) when you build. One small script of our own, [public/site.js](public/site.js), runs in the browser. Why it is built this way is in [docs/decisions/website.md](../docs/decisions/website.md).
 
 ## Run it
 
@@ -23,11 +23,23 @@ The finished site is `dist/`. Always make it with `npm run build` or `npm run ch
 | `/` | Introduces Resow and leads to installing it |
 | `/install` | Short steps for Android, iPhone or iPad, and a computer |
 | `/feedback` | The form, once it is switched on, and its three answer pages |
+| `/waitlist/*` | The three answers to the Google Play waitlist form on `/install`. Not in search |
 | `/privacy`, `/terms`, `/notices`, `/your-details` | The words in `legal/` |
-| `/s` | Opened by the app's share links |
+| `/s` | Opened by the app's share links. No script, and always light |
 | `/404` | Anything else |
 
-Addresses that were removed are in [src/lib/redirects.mjs](src/lib/redirects.mjs) and lead to the nearest page. `npm run check` fails if a page is added without adding it to the agreed list in `scripts/check.mjs`, or if the home page grows past 650 words.
+Addresses that were removed are in [src/lib/redirects.mjs](src/lib/redirects.mjs) and lead to the nearest page. `npm run check` fails if a page is added without adding it to the agreed list in `scripts/check.mjs`, or if the home page grows past 280 words.
+
+## The script
+
+`public/site.js` is the only script, and `npm run check` fails if a page holds any other. It is under 6 KB and sends nothing.
+
+- **Dark mode.** Everybody starts with light. The switch in the header stores the word `dark` in the browser's local storage, under `resow-site-look`. Going back to light removes it. Nothing else is stored.
+- **The visitor's device.** It reads the browser's own description of itself, on the device, to point Install at `/install#android`, `#iphone` or `#computer` and to show that part first.
+- **Motion.** Mark something with `data-in` and it comes in when it is scrolled to. Things that overlap must share one `data-in`, so they fade as one. Move only `transform` and `opacity`.
+
+The page must work without it: everything is visible, `/install` shows all three devices, and the dark mode switch is not shown. The web app at `/app/` keeps its records at the same address, so the script may touch no other stored value.
+
 
 ## The switches
 
@@ -37,10 +49,11 @@ To see the site with everything on: `RESOW_CHECK=open RESOW_DIST=.check/dist npm
 
 | Setting | While empty | Once set |
 | --- | --- | --- |
-| `release.android` | "Resow isn't out yet", and no button | "Install on Android" on the home page and `/install`, and a link for people who open a shared link |
-| `release.apk` | The same | The Android file, for as long as `release.android` is empty: [how](../docs/decisions/0011-android-download.md) |
-| `release.webApp` | The same | "Install on iPhone", which leads to the steps, and "Open the web app" |
+| `release.android` | "The Android app isn't out yet", and the waitlist form | "Install from Google Play" on `/install`, no waitlist, and a link for people who open a shared link |
+| `release.apk` | "The file isn't ready yet" | The Android file, first on `/install`, for as long as `release.android` is empty: [how](../docs/decisions/0011-android-download.md) |
+| `release.webApp` | "The link will be here" | "Open the web app" in the steps for every device |
 | `feedback.endpoint` | "Feedback opens when Resow is released", and no form | The form on `/feedback` |
+| `waitlist.endpoint` | "Coming soon" under Google Play, and no form | The waitlist form, until `release.android` is set. `npm run check` fails until the privacy policy mentions the waitlist |
 | `donate` | Nothing | "Buy me a coffee" in the footer |
 
 **Before switching feedback on:**
@@ -78,7 +91,7 @@ Cloudflare is recommended because lensor.tech already uses its DNS. Vercel's fre
 
 **Cloudflare Pages settings:** the same branch and root directory, build command `npm run build`, output directory `dist`, no framework preset.
 
-Then add the custom domain `resow.lensor.tech`. Cloudflare hides email addresses behind a script, which this site does not allow, so the build marks each email link to be left alone.
+Then add the custom domain `resow.lensor.tech`. Cloudflare hides email addresses behind a script, which this site's security policy stops, so the build marks each email link to be left alone.
 
 **Vercel settings:** root directory `website`, and keep "Include source files outside of the Root Directory" on, because the build reads `legal/`, `brand/` and `design-system/`. The rest is in `vercel.json`.
 

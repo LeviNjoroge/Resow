@@ -10,7 +10,7 @@ import { parse } from 'node-html-parser';
 import sharp from 'sharp';
 import { pages } from '../src/lib/pages.mjs';
 import { redirects } from '../src/lib/redirects.mjs';
-import { androidLink, apkPath, feedback, release, site } from '../src/site.config.mjs';
+import { androidLink, apkPath, feedback, release, site, waitlist, waitlistOpen } from '../src/site.config.mjs';
 import { start } from './serve.mjs';
 
 const root = path.resolve(import.meta.dirname, '..');
@@ -32,7 +32,11 @@ for (const f of files) {
 // The whole site. A new page is a decision, so it has to be added here on purpose.
 const agreed = ['/', '/install', '/feedback', '/privacy', '/terms', '/notices', '/your-details'];
 ok(pages.map((p) => p.path).join() === agreed.join(), 'site', `pages are ${pages.map((p) => p.path)}`);
-const hidden = ['/404', '/s', '/feedback/thanks', '/feedback/check', '/feedback/not-sent'];
+const hidden = ['/404', '/s', '/feedback/thanks', '/feedback/check', '/feedback/not-sent', '/waitlist/joined', '/waitlist/check', '/waitlist/not-sent'];
+// The one script. Its address must carry the fingerprint of the file, or browsers would keep an old one for a year.
+const js = await readFile(path.join(dist, 'site.js'), 'utf8');
+const script = `<script src="/site.js?v=${createHash('sha256').update(js).digest('hex').slice(0, 10)}"></script>`;
+const forms = { '/feedback': Boolean(feedback.endpoint), '/install': waitlistOpen };
 ok(docs.size === pages.length + hidden.length, 'site', `${docs.size} pages built, ${pages.length + hidden.length} expected`);
 
 const seen = { title: new Map(), description: new Map() };
@@ -48,9 +52,15 @@ for (const [url, { raw, doc }] of docs) {
   ok(titles.length === 1 && title, url, 'needs exactly one title');
   ok(doc.querySelectorAll('h1').length === 1, url, 'needs exactly one h1');
   ok(doc.querySelector('html').getAttribute('lang') === 'en', url, 'language missing');
-  ok(!/<script(?! type="application\/ld\+json")/i.test(raw) && !/ on\w+="/i.test(raw), url, 'contains a script');
+  const scripts = (raw.match(/<script\b[\s\S]*?<\/script>/gi) ?? []).filter((x) => !x.startsWith('<script type="application/ld+json">'));
+  ok(scripts.join() === (url === '/s' ? '' : script), url, `scripts: ${scripts.join() || 'none'}`);
+  ok(raw.split(/<script\b/i).length - 1 === (raw.match(/<script\b[\s\S]*?<\/script>/gi) ?? []).length, url, 'a script that is never closed');
+  ok(!/ on\w+\s*=/i.test(raw.replace(/<style[\s\S]*?<\/style>/g, '').replace(/>[^<]*</g, '><')) && !/javascript:/i.test(raw), url, 'contains a script in an attribute');
+  ok(doc.querySelectorAll('button.look').length === (url === '/s' ? 0 : 1), url, 'the dark mode switch belongs on every page but /s');
+  if (url !== '/s') { const b = doc.querySelector('button.look'); ok(b.getAttribute('role') === 'switch' && b.getAttribute('aria-label') === 'Dark mode', url, 'the dark mode switch has no name'); }
+  ok(doc.querySelectorAll('meta[name="theme-color"]').length === 1 && !/prefers-color-scheme/.test(raw), url, 'the look must follow the visitor, not the device');
   ok(!/<(iframe|object|embed)\b/i.test(raw), url, 'contains an iframe or embed');
-  ok(/<(form|input|textarea|button)\b/i.test(raw) === (url === '/feedback' && Boolean(feedback.endpoint)), url, 'a form is only for /feedback, and only once it has an address');
+  ok(doc.querySelectorAll('form').length === (forms[url] ? 1 : 0) && Boolean(doc.querySelector('input,textarea,select,button:not(.look)')) === Boolean(forms[url]), url, 'a form is only for /feedback and /install, and only once it has an address');
   ok(!/ style="/.test(raw), url, 'inline style attribute, which the security policy blocks');
   ok(/It is not affiliated with or endorsed by the Watch Tower Bible and Tract Society of Pennsylvania/.test(squash(doc.text)), url, 'unofficial notice missing');
   ok(!/\bJW\b/.test(title + (doc.querySelector('h1')?.text ?? '') + url), url, '"JW" in a title, heading or address');
@@ -71,6 +81,7 @@ for (const [url, { raw, doc }] of docs) {
   const fetched = [
     ...doc.querySelectorAll('img[src],source[src]').map((e) => e.getAttribute('src')),
     ...doc.querySelectorAll('img[srcset],source[srcset]').flatMap((e) => e.getAttribute('srcset').split(',').map((s) => s.trim().split(' ')[0])),
+    ...doc.querySelectorAll('script[src]').map((e) => e.getAttribute('src').split('?')[0]),
     ...doc.querySelectorAll('link').filter((l) => l.getAttribute('rel') !== 'canonical').map((e) => e.getAttribute('href')),
     ...[...raw.matchAll(/url\((['"]?)([^'")]+)\1\)/g)].map((m) => m[2]),
   ];
@@ -167,26 +178,29 @@ for (const [url, { doc }] of docs) {
   for (const b of doc.querySelectorAll('a.button')) ok(b.getAttribute('href') !== '#', url, 'a button that goes nowhere');
 }
 // Installing is the point of the site: on the first screen and at the end of the home page, and complete on /install.
-for (const [u, where] of [['/', '.hero'], ['/', '#install'], ['/install', 'main']]) {
-  const to = hrefs(u, where);
-  const android = u === '/' && androidLink ? release.android ?? '/install#android' : androidLink;
-  ok(to.includes(android) === Boolean(androidLink), `${u} ${where}`, 'the Android button differs from the switch');
-  ok(to.some((h) => h.startsWith('/install') || h === release.webApp || h === '#iphone'), `${u} ${where}`, 'no way to install');
-  ok(docs.get(u).doc.querySelector(`${where} .button`) ? androidLink || release.webApp : !androidLink && !release.webApp, `${u} ${where}`, 'a button before release, or none after');
-  if (u === '/' && release.webApp) ok(to.includes('/install#iphone'), `${u} ${where}`, 'no iPhone button');
+for (const where of ['.hero', '#install']) {
+  const buttons = docs.get('/').doc.querySelectorAll(`${where} .button`);
+  ok(buttons.length === 1 && buttons[0].getAttribute('href') === '/install' && squash(buttons[0].text) === (androidLink || release.webApp ? 'Install' : 'How to install it'), `/ ${where}`, 'needs one install button, for everybody');
+  ok(/Android, iPhone and computers/.test(squash(docs.get('/').doc.querySelector(where).text)), `/ ${where}`, 'must name every kind of device');
 }
+const install = docs.get('/install').doc;
+ok(hrefs('/install', '#android').includes(androidLink) === Boolean(androidLink), '/install', 'the Android button differs from the switch');
+ok(install.querySelectorAll('#android .button').every((b) => b.tagName === 'BUTTON' || [androidLink, release.webApp].includes(b.getAttribute('href'))), '/install', 'a button for something that is not out');
+ok(install.querySelectorAll('#android .option').length === (release.android ? 2 : 3), '/install', 'Android needs the file, Google Play and the web app');
+ok(install.querySelectorAll('.devices a').map((a) => a.getAttribute('href')).join() === '#android,#iphone,#computer' && install.querySelectorAll('.panel').map((x) => x.id).join() === 'android,iphone,computer', '/install', 'one link and one section for each kind of device, Android first');
 for (const u of ['/', '/install']) {
-  ok(hrefs(u, 'main').includes(release.webApp) === Boolean(release.webApp), u, 'the web app link differs from the switch');
+  if (u === '/install') ok(hrefs(u, 'main').includes(release.webApp) === Boolean(release.webApp), u, 'the web app link differs from the switch');
   ok(/isn’t out yet/.test(text(u)) === !allOut, u, 'must say plainly what is not out yet');
-  ok(/protects? them less/.test(text(u)) && /browser’s data can (also )?remove/.test(text(u)), u, 'must say that the web app protects notes less');
+  ok(/protects? (them|your notes) less/.test(text(u)) && /browser’s data can (also )?remove/.test(text(u)), u, 'must say that the web app protects notes less');
 }
-for (const id of ['android', 'iphone', 'computer']) ok(docs.get('/install').doc.querySelector(`h2#${id} ~ ol li`), '/install', `no steps for ${id}`);
+for (const id of ['iphone', 'computer', ...(release.apk && !release.android ? ['android'] : [])]) ok(install.querySelector(`#${id} ol li`), '/install', `no steps for ${id}`);
 ok(/Add to Home Screen/.test(text('/install')) && /Share/.test(text('/install')), '/install', 'iPhone steps missing');
 // The home page introduces the app. It is not a manual.
 const homeWords = squash(docs.get('/').doc.querySelector('main').text).split(' ').length;
-ok(homeWords <= 650, '/', `${homeWords} words, 650 at most`);
+ok(homeWords <= 280, '/', `${homeWords} words, 280 at most`);
 const shots = docs.get('/').doc.querySelectorAll('.screen').length;
 ok(shots === 3, '/', `${shots} pictures of the app, 3 expected`);
+ok(docs.get('/').doc.querySelectorAll('.screen .by-day img').length === 3 && docs.get('/').doc.querySelectorAll('.screen .by-night img[loading=lazy]').length === 3, '/', 'every picture needs a light one, and a dark one that only dark mode downloads');
 const kinds = Object.values(JSON.parse(await readFile(path.join(root, 'screens/screens.json'), 'utf8'))).map((k) => k.kind);
 ok((kinds.every((k) => k === 'screenshot') ? /Screenshots of Resow/ : /Design drawings/).test(squash(docs.get('/').doc.querySelector('.note').text)), '/', 'must say what the pictures are');
 ok(![...docs.values()].some(({ raw }) => /play\.google\.com\/store/.test(raw)) || release.android, 'site', 'links to a store before release');
@@ -206,6 +220,24 @@ if (feedback.endpoint) {
   const policyText = await readFile(path.join(root, '../legal/privacy-policy.md'), 'utf8');
   ok(open || /feedback/i.test(policyText), '/feedback', 'the form is on, but the privacy policy does not mention feedback');
 }
+
+ok(install.querySelector('meta[name=referrer]').getAttribute('content') === (waitlistOpen ? 'strict-origin' : 'no-referrer'), '/install', 'referrer policy');
+if (waitlistOpen) {
+  const form = install.querySelector('form');
+  ok(form.getAttribute('method') === 'post' && form.getAttribute('action') === waitlist.endpoint && /^https:/.test(waitlist.endpoint), '/install', 'waitlist address');
+  const named = form.querySelectorAll('input,textarea,select');
+  ok(named.map((e) => e.getAttribute('name')).join() === 'email,website', '/install', 'waitlist fields');
+  for (const e of named) ok(form.querySelector(`label[for="${e.id}"]`), '/install', `no label for ${e.getAttribute('name')}`);
+  ok(form.querySelector('[name=email]').hasAttribute('required') && form.querySelector('[name=email]').getAttribute('type') === 'email', '/install', 'the waitlist needs an email');
+  const why = install.querySelector(`#${form.querySelector('[name=email]').getAttribute('aria-describedby')}`);
+  ok(/only to tell you when Resow is on Google Play or needs testers, then delete it/.test(squash(why.text)) && why.querySelector('a[href="/privacy"]'), '/install', 'must say what the email is for');
+  const policyText = await readFile(path.join(root, '../legal/privacy-policy.md'), 'utf8');
+  ok(/waitlist/i.test(policyText), '/install', 'the waitlist is on, but the privacy policy does not mention it');
+}
+// The script shares an address with the web app's records. It may store one word under one key, and talk to nobody.
+ok([...js.matchAll(/localStorage\.?(\w*)\(?([^,)]*)/g)].every(([, m, k]) => ['getItem', 'setItem', 'removeItem'].includes(m) && k === 'KEY') && /const KEY = 'resow-site-look';/.test(js), 'site.js', 'touches a stored value that is not its own');
+ok(!/fetch\s*\(|XMLHttpRequest|sendBeacon|WebSocket|EventSource|indexedDB|sessionStorage|document\.cookie|\bcaches\b|serviceWorker|import\s*\(|\beval\b|innerHTML|https?:/.test(js), 'site.js', 'may not send anything, or reach any other storage');
+ok(Buffer.byteLength(js) < 6000, 'site.js', `${Buffer.byteLength(js)} bytes, 6000 at most`);
 
 if (release.apk) {
   const steps = text('/install');
@@ -237,6 +269,8 @@ for (const u of ['/s', '/s/any-token_123', '/s/a/b']) {
   ok(r.headers.get('x-robots-tag') === 'noindex, nofollow', u, 'X-Robots-Tag');
   ok(r.headers.get('referrer-policy') === 'no-referrer', u, 'Referrer-Policy');
   ok(r.headers.get('cache-control') === 'no-store, no-transform', u, 'Cache-Control');
+  const csp = r.headers.get('content-security-policy');
+  ok(/default-src 'none'/.test(csp) && !/script-src|unsafe/.test(csp), u, 'no script may ever run beside a shared key');
 }
 ok(!/Mary|Grace|Daniel|Ruth/.test(words), '/s/*', 'shows a name');
 // Removed pages lead to one that exists, on every kind of host.
@@ -253,10 +287,15 @@ for (const [from, to] of redirects) {
 }
 const front = await get('/');
 const policy = front.headers.get('content-security-policy');
-const allowed = feedback.endpoint ? `'self' ${new URL(feedback.endpoint).origin}` : "'none'";
+const origins = [...new Set([feedback.endpoint, waitlistOpen && waitlist.endpoint].filter(Boolean).map((e) => new URL(e).origin))];
+const allowed = origins.length ? `'self' ${origins.join(' ')}` : "'none'";
 ok(policy.includes(`form-action ${allowed};`), '/', 'form-action');
-ok(/default-src 'none'/.test(policy) && !/script-src|unsafe|http/.test(policy.replace(`form-action ${allowed};`, '')), '/', 'security policy');
-for (const u of ['/feedback/thanks', '/feedback/check', '/feedback/not-sent']) {
+// Our own file is the only script allowed: nothing inline, nothing from anywhere else.
+const rest = policy.replace(`form-action ${allowed};`, '');
+ok(/default-src 'none'/.test(rest) && /; script-src 'self';/.test(rest) && !/unsafe|http|nonce|\*/.test(rest), '/', 'security policy');
+const served = await get(script.match(/src="([^"]+)"/)[1]);
+ok(served.status === 200 && served.headers.get('content-type') === 'text/javascript' && /immutable/.test(served.headers.get('cache-control')), '/site.js', 'must be served as a script');
+for (const u of hidden.filter((h) => /^\/(feedback|waitlist)\//.test(h))) {
   const r = await get(u);
   ok(r.status === 200 && r.headers.get('x-robots-tag') === 'noindex, nofollow', u, 'must be served, and kept out of search');
 }

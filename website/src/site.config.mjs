@@ -17,6 +17,10 @@ export const release = {
 // Where the feedback form is sent. When this is null, /feedback says that feedback isn't open yet and shows no form.
 export const feedback = { endpoint: 'https://rnhnawucpnsrezxbwqzz.supabase.co/functions/v1/submit-feedback' };
 
+// Where the Google Play waitlist on /install is sent. The form is there until release.android has an address, and it
+// disappears when this is null.
+export const waitlist = { endpoint: 'https://rnhnawucpnsrezxbwqzz.supabase.co/functions/v1/join-waitlist' };
+
 // The Buy Me a Coffee address, once it exists. Nothing about donating is shown as a button until then.
 export const donate = null;
 
@@ -27,6 +31,9 @@ if (test === 'open' || test === 'android') release.android = 'https://play.googl
 if (test === 'open' || test === 'web') release.webApp = 'https://resow.lensor.tech/app/';
 if (test === 'apk') release.apk = { version: '9.9.9', bytes: 22000000, sha256: null, signer: Array(32).fill('AB').join(':'), from: null };
 if (test === 'open') feedback.endpoint = 'https://feedback.example/submit-feedback';
+if (test === 'apk') waitlist.endpoint = 'https://waitlist.example/join-waitlist';
+
+export const waitlistOpen = Boolean(waitlist.endpoint && !release.android);
 
 // Where "Android" buttons go: Google Play once it is there, the file until then.
 export const apkPath = release.apk && `/download/resow-${release.apk.version}.apk`;

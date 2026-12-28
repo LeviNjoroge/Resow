@@ -36,10 +36,10 @@ mark{color:inherit;background:var(--mark);padding:.08em .15em;margin:0 -.15em;bo
 .button.small{min-height:48px;padding-inline:min(1.4em,6vw);font-size:min(1.0625rem,7vw)}
 .button.big{min-height:4rem;font-size:min(1.25rem,7vw);padding-inline:min(1.7em,6vw);box-shadow:0 14px 28px -14px rgb(var(--shadow)/.5)}
 .button.second{background:var(--surface);color:var(--accent);box-shadow:0 0 0 1.5px var(--accent)}
-.install-buttons{display:flex;flex-wrap:wrap;gap:16px;margin-top:var(--space-32)}
-.under{margin-top:20px}
-@media (max-width:29.99rem){.install-buttons .button{flex:1 0 100%}}
-.under a{display:inline-block;padding-block:.35em;font-weight:600}
+.install-button{margin-top:var(--space-32)}
+.install-button .button{min-width:min(100%,15rem)}
+.under{margin-top:20px;font-weight:500;max-width:30rem}
+@media (max-width:29.99rem){.install-button .button{width:100%}}
 .more{display:inline-flex;align-items:center;min-height:48px;font-weight:600}
 .actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px 28px;margin-top:var(--space-32)}
 
@@ -53,19 +53,32 @@ mark{color:inherit;background:var(--mark);padding:.08em .15em;margin:0 -.15em;bo
 .nav a:not(.button){display:none;align-items:center;min-height:48px;color:var(--ink);text-decoration:none;font-weight:500}
 .nav a:not(.button):hover{color:var(--accent);text-decoration:underline}
 [aria-current=page]:not(.button){color:var(--accent)!important;font-weight:600!important}
-@media (min-width:23rem){.nav a:not(.button){display:flex}}
+@media (min-width:30rem){.nav a:not(.button){display:flex}}
+/* Dark mode. The place is kept until the script can work it, so nothing moves. */
+.look{visibility:hidden;display:inline-flex;align-items:center;justify-content:center;gap:10px;min-width:48px;min-height:48px;padding:0;border:0;border-radius:var(--radius-round);background:none;color:var(--ink);font:inherit;font-weight:500;cursor:pointer}
+[data-look] .look{visibility:visible}
+.look:hover{color:var(--accent)}
+.look:focus-visible{border-radius:var(--radius-round);outline-offset:0}
+.look span{display:none}
+.look path.sun,[data-look=dark] .look path.moon{display:none}
+[data-look=dark] .look path.sun{display:inline}
+@media (min-width:48rem){
+  .look{min-width:6.25rem}
+  .look span.moon,[data-look=dark] .look span.sun{display:inline}
+  [data-look=dark] .look span.moon{display:none}
+}
 
 /* pictures of the app */
 .screen{width:100%;max-width:19rem}
 .screen picture{display:block;border-radius:38px;overflow:hidden;background:var(--ground);box-shadow:0 0 0 1px var(--line),0 2px 4px rgb(var(--shadow)/.05),0 32px 56px -24px rgb(var(--shadow)/.3)}
 .screen img{width:100%;height:auto}
+.screen .by-night,[data-look=dark] .screen .by-day{display:none}
+[data-look=dark] .screen .by-night{display:block}
 
 /* home: the phone grows out of a mound, as the seedling does in the logo */
 .hero{position:relative;overflow:hidden;padding-top:24px}
 .hero .wrap{display:grid;gap:32px}
 .lead{margin-top:20px;font-size:1.1875rem;line-height:1.55;max-width:33rem}
-.soon{margin-top:24px;max-width:33rem}
-.soon .more,.deep .more{margin-top:12px}
 .rise{position:relative;height:424px;overflow:hidden;margin-inline:calc(var(--space-20)*-1)}
 .rise .screen{margin:12px auto 0;max-width:18.5rem}
 .rise .screen picture{box-shadow:0 0 0 1px var(--line),0 12px 48px -12px rgb(var(--shadow)/.24)}
@@ -78,27 +91,24 @@ mark{color:inherit;background:var(--mark);padding:.08em .15em;margin:0 -.15em;bo
 .section{padding-block:3rem}
 h2+p{margin-top:18px}
 .prose p+p{margin-top:1em}
-.big{max-width:50rem;font-size:1.3125rem;line-height:1.5}
+.lines{overflow-x:clip;list-style:none;margin-top:28px}
+.lines li{padding-block:14px;font-size:1.375rem;line-height:1.3;font-weight:600;letter-spacing:-.012em;color:var(--accent)}
 .columns{display:grid;gap:1em;margin-top:18px}
 .columns.answers{gap:32px;margin-top:28px}
 .answers p{margin-top:8px}
 .aside{margin-top:40px}
 .section .more{margin-top:16px}
 .answers p{margin-top:8px}
-/* The last thing on the page. By day the logo's green, by night a quiet one, so it never glares. */
-.deep{background:var(--accent);color:var(--on-accent);padding-block:4.5rem;margin-top:3rem}
-.deep p{max-width:36rem}
-.deep a:not(.button){color:inherit}
+/* The last thing on the page: a second mound. By day the logo's green, by night a quiet one, so it never glares. */
+.end{--band:var(--accent);margin-top:3rem}
+.end .hill{position:static;fill:var(--band);margin-bottom:-1px}
+.deep{background:var(--band);color:var(--on-accent);padding-block:2.5rem 4.5rem}
 .deep :focus-visible{outline-color:var(--on-accent)}
 .deep .button{background:var(--ground);color:var(--accent);box-shadow:none}
-.deep .button.second{background:none;color:inherit;box-shadow:0 0 0 1.5px currentColor}
-@media (prefers-color-scheme:dark){
-  .deep{background:var(--surface-tint);color:var(--ink)}
-  .deep a:not(.button){color:var(--accent)}
-  .deep :focus-visible{outline-color:var(--accent)}
-  .deep .button{background:var(--accent);color:var(--on-accent)}
-  .deep .button.second{color:var(--accent)}
-}
+[data-look=dark] .end{--band:var(--surface-tint)}
+[data-look=dark] .deep{color:var(--ink)}
+[data-look=dark] .deep :focus-visible{outline-color:var(--accent)}
+[data-look=dark] .deep .button{background:var(--accent);color:var(--on-accent)}
 
 /* reading pages */
 .page{padding-block:24px 3rem}
@@ -108,14 +118,32 @@ h2+p{margin-top:18px}
 .prose h3{margin-top:2.25rem}
 .prose h2+*{margin-top:16px}
 .prose h3+*{margin-top:8px}
+.prose li>.button:last-child{margin-bottom:8px}
 .prose p+ul,.prose p+ol,.prose ul+p,.prose ol+p,.prose p+.table,.prose .table+p{margin-top:1em}
 .prose ul,.prose ol{padding-left:1.35em}
 .prose li+li,.prose li>ul{margin-top:.5em}
 .prose li::marker{color:var(--accent);font-weight:600}
 .prose li .button{margin-block:12px 10px}
-.prose .jump{list-style:none;padding:0;margin-top:20px;display:flex;flex-wrap:wrap;gap:0 28px}
-.prose .jump li{margin:0}
-.jump a{display:inline-flex;align-items:center;min-height:48px;font-weight:600}
+/* /install: links to three sections, or, once the script runs, a switch that shows one of them */
+.devices{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;max-width:27rem;margin-top:28px;padding:4px;border-radius:var(--radius-round);background:var(--surface-tint)}
+.devices a{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:var(--radius-round);color:var(--ink);font-size:min(1.0625rem,4.6vw);font-weight:600;text-decoration:none;white-space:nowrap}
+.devices a:hover{color:var(--accent)}
+.devices a:focus-visible{border-radius:var(--radius-round);outline-offset:0}
+.devices a[aria-current]{background:var(--accent);color:var(--on-accent)}
+[data-device=android] .panel:not(#android),[data-device=iphone] .panel:not(#iphone),[data-device=computer] .panel:not(#computer){display:none}
+/* The switch already says which device this is. And #android opens at the top of the page, where the switch is. */
+[data-device] .panel>h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+[data-device] .panel{scroll-margin-top:100rem;margin-top:36px}
+.option{padding-block:28px}
+h2+.option{margin-top:20px}
+.option:first-of-type{background:var(--surface-tint);margin-inline:calc(var(--space-20)*-1);padding:28px var(--space-20) 32px}
+.option h3{margin:0;font-size:min(1.5rem,10vw)}
+.option .act{margin-top:20px}
+.hint{font-size:.9375rem;line-height:1.5;font-weight:500;color:var(--ink-soft)}
+.option .hint{margin-top:12px}
+.join{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px;margin-top:20px}
+.join .field{flex:1 1 15rem}
+.join .button{flex:1 0 auto}
 .prose .byline{margin-top:4rem;font-size:.9375rem;line-height:1.5;font-weight:500;color:var(--ink-soft)}
 
 .table{display:block;width:100%}
@@ -148,9 +176,11 @@ h2+p{margin-top:18px}
   .two{grid-template-columns:1fr 1fr;gap:56px}
   .two .screen{margin-inline:0}
   .columns,.columns.answers{grid-template-columns:1fr 1fr;gap:40px 56px}
-  .big{font-size:1.625rem;line-height:1.45}
+  .lines li{padding-block:16px;font-size:2rem;letter-spacing:-.022em}
   .two>:last-child{padding-top:7rem}
-  .deep{padding-block:7rem;margin-top:5rem}
+  .end{margin-top:5rem}
+  .deep{padding-block:4rem 7rem}
+  .option:first-of-type{border-radius:28px;margin-inline:-32px;padding:32px}
   .deep h2{font-size:3rem;letter-spacing:-.028em}
   .table{display:table;border-collapse:collapse}
   .table thead{position:static;width:auto;height:auto;clip-path:none;display:table-header-group}
@@ -175,15 +205,45 @@ h2+p{margin-top:18px}
   .two .screen{max-width:21rem}
   .columns,.columns.answers{gap:48px 96px}
 }
-/* Pictures drift up a little as they come into view: movement only, nothing fades or waits to be seen. */
+/* Motion. Only transform and opacity, so the phone's graphics chip can do it. Nothing here hides anything by itself:
+   public/site.js adds .wait to what is still below the screen, and takes it off when it comes into view.
+   With reduced motion things fade and nothing travels. */
+[data-in]{transition:opacity .6s ease-out,transform .8s cubic-bezier(.2,.7,.2,1)}
+.wait{opacity:0;transition:none;will-change:opacity,transform}
+@media print{.wait{opacity:1!important;transform:none!important}}
+@view-transition{navigation:auto}
+::view-transition-group(root){animation-duration:.35s}
+.top{view-transition-name:top}
+[data-chosen] .panel{animation:fade .35s ease-out}
+@keyframes fade{from{opacity:0}}
 @media (prefers-reduced-motion:no-preference){
-  @view-transition{navigation:auto}
-  ::view-transition-group(root){animation-duration:.2s}
   .button{transition:opacity .18s ease-out}
   .skip{transition:transform .18s ease-out}
+  .wait{transform:translateY(56px)}
+  .screen.wait{transform:translateY(110px) scale(.94)}
+  .lines li:nth-child(even).wait{transform:translateX(44px)}
+  .lines li:nth-child(odd).wait{transform:translateX(-44px)}
+  .answers :nth-child(even)[data-in]{transition-delay:.09s}
+  /* The first screen: the phone grows out of the mound and the words settle. No fading, so it is on screen at once. */
+  @keyframes up{from{transform:translateY(var(--from))}}
+  .hero h1,.hero .lead,.hero .install-button,.hero .under{animation:up .9s cubic-bezier(.16,.8,.24,1) backwards}
+  .hero h1{--from:18px}
+  .hero .lead{--from:34px}
+  .hero .install-button{--from:54px}
+  .hero .under{--from:76px}
+  .rise .screen{--from:260px;animation:up 1.2s cubic-bezier(.16,.8,.24,1) backwards}
+  /* From page to page: the old one leaves upwards, the new one follows it. The header stays. */
+  html:not([data-turning])::view-transition-old(root){animation:fade .16s ease-in reverse both,leave .16s ease-in both}
+  html:not([data-turning])::view-transition-new(root){animation:fade .4s .08s ease-out both,arrive .5s .08s cubic-bezier(.2,.7,.2,1) both}
+  @keyframes leave{to{transform:translateY(-20px)}}
+  @keyframes arrive{from{transform:translateY(48px)}}
+  [data-chosen] .panel{animation:fade .3s ease-out,arrive .5s cubic-bezier(.2,.7,.2,1)}
+  /* Tied to the scroll itself: the first phone sinks back, and the last mound rises to meet you. */
   @supports (animation-timeline:view()){
-    .drift{animation:drift linear both;animation-timeline:view();animation-range:entry 0% entry 100%}
-    @keyframes drift{from{transform:translateY(40px)}}
+    .rise picture{animation:sink linear both;animation-timeline:scroll();animation-range:0 38rem}
+    @keyframes sink{to{transform:translateY(120px)}}
+    .end .hill{transform-origin:bottom;animation:swell linear both;animation-timeline:view();animation-range:entry 0% cover 55%}
+    @keyframes swell{from{transform:scaleY(.08)}}
   }
 }
 .foot .made{margin-top:12px;font-size:.9375rem;line-height:1.55;font-weight:500;color:var(--ink-soft)}
@@ -202,11 +262,9 @@ button.button{border:0;font-family:inherit;cursor:pointer}
 .choices :focus-visible{border-radius:50%}
 .field{display:grid;gap:8px}
 .field p{margin:0!important}
-.field #private-note{margin-bottom:16px!important}
 .field input,.field textarea{width:100%;min-height:3.25rem;padding:.7em 1em;border:1px solid var(--control);border-radius:var(--radius-control);background:var(--surface);color:var(--ink);font:inherit;line-height:1.5}
 .field textarea{min-height:12rem;resize:vertical}
 .field :focus-visible{border-radius:var(--radius-control)}
-.field .hint{font-size:.9375rem;font-weight:500;color:var(--ink-soft)}
 .form .actions{margin-top:0}
 .trap{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 

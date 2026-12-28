@@ -1,0 +1,34 @@
+---
+// Where the waitlist function sends people afterwards. Three fixed pages: none of them repeats the address.
+import Layout from '../../components/Layout.astro';
+
+export const getStaticPaths = () => ['joined', 'check', 'not-sent'].map((answer) => ({ params: { answer } }));
+const { answer } = Astro.params;
+const titles = { joined: 'You’re on the list', check: 'Please check your email address', 'not-sent': 'That didn’t go through' };
+const title = titles[answer as keyof typeof titles];
+---
+<Layout title={`${title} | Resow`} description="The answer to the waitlist form." path={`/waitlist/${answer}`} noindex bare>
+  <div class="wrap page">
+    <div class="prose">
+      <h1>{title}</h1>
+      {answer === 'joined' && (
+        <>
+          <p>We’ll write when Resow is on Google Play, or when we need testers. You can use the web app until then.</p>
+          <p class="actions"><a class="button" href="/install#android">See the other ways</a></p>
+        </>
+      )}
+      {answer === 'check' && (
+        <>
+          <p>You haven’t joined yet. The address should look like <code>name@example.com</code>.</p>
+          <p class="actions"><a class="button" href="/install#waitlist">Try again</a></p>
+        </>
+      )}
+      {answer === 'not-sent' && (
+        <>
+          <p>We didn’t save your email. Please wait an hour and try again.</p>
+          <p class="actions"><a class="button" href="/install#waitlist">Back to the waitlist</a></p>
+        </>
+      )}
+    </div>
+  </div>
+</Layout>
