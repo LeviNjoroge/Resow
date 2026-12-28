@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/data/people_repository.dart';
+import '../../core/theme/emoji.dart';
 import 'people_providers.dart';
 
 /// Shown for someone who has no picture yet.
@@ -64,7 +65,7 @@ class EmojiText extends StatelessWidget {
           height: 1.1,
           leadingDistribution: TextLeadingDistribution.even,
           textBaseline: TextBaseline.alphabetic,
-          fontFamilyFallback: const ['Noto Color Emoji'],
+          fontFamilyFallback: emojiFonts(emoji),
         ),
         softWrap: false,
         textScaler: TextScaler.noScaling,

@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 
+import 'emoji.dart';
 import 'palette.dart';
 import 'type.dart';
 
@@ -16,7 +17,7 @@ abstract final class Space {
 
 /// Movement lasts 150 to 250 ms and eases out, or does not happen at all.
 abstract final class Motion {
-  static const _duration = Duration(milliseconds: 200);
+  static const _duration = Duration(milliseconds: 150);
   static const curve = Curves.easeOut;
 
   static Duration of(BuildContext context) =>
@@ -87,6 +88,11 @@ class RsText extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     var style = Look.of(context).style(role, tone);
+    if (isOffered(text)) {
+      style = style.copyWith(
+        fontFamilyFallback: [...?style.fontFamilyFallback, ...emojiFonts(text)],
+      );
+    }
     if (underline) {
       style = style.copyWith(
         decoration: TextDecoration.underline,

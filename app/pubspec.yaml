@@ -65,6 +65,8 @@ flutter:
     - assets/fonts/Nunito.ttf
     - assets/fonts/SourceSerif4.ttf
     - assets/fonts/AtkinsonHyperlegibleNext.ttf
+    # Only for browsers. See core/theme/emoji.dart.
+    - assets/fonts/ResowEmoji.ttf
   fonts:
     - family: Inter
       fonts: [{asset: assets/fonts/Inter.ttf}]
