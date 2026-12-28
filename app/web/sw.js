@@ -14,7 +14,8 @@ async function keep(cache, path) {
   if (!Object.hasOwn(FILES, path) || (await cache.match(path))) return;
   const answer = await fetch(path, { integrity: FILES[path][0], cache: 'no-cache' });
   if (!answer.ok) throw new Error('not stored');
-  await cache.put(path, answer);
+  // Cloudflare sends /app/index.html on to /app/, and a browser will not open a page that was sent on.
+  await cache.put(path, answer.redirected ? new Response(await answer.blob(), { headers: answer.headers }) : answer);
 }
 
 self.addEventListener('install', (event) => {

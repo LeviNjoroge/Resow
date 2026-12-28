@@ -2,7 +2,7 @@
 {
   "name": "resow",
   "compatibility_date": "2026-12-01",
-  "build": { "command": "npm run build" },
+  "build": { "command": "npm run build && bash scripts/app.sh" },
   // Files only: there is no code to run, so nothing here can log a visit.
   "assets": {
     "directory": "./dist",

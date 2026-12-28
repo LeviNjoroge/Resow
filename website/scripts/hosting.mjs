@@ -81,7 +81,11 @@ if (release.apk) {
 }
 
 const block = ([p, h]) => `${p}\n${Object.entries(h).map(([k, v]) => `  ${k}: ${v}`).join('\n')}`;
-await writeFile(path.join(dist, '_headers'), rules.map(block).join('\n\n') + '\n');
+// The web app at /app/ (scripts/app.sh) has its own headers, in app/web/_headers. The website's are taken off first, or
+// Cloudflare would send both.
+const web = (await readFile(path.join(root, '../app/web/_headers'), 'utf8')).trim().replace(/^\//gm, '/app/')
+  .replace('/app/*\n', () => `/app/*\n${Object.keys(everywhere).filter((k) => !k.startsWith('Strict')).map((k) => `  ! ${k}\n`).join('')}`);
+await writeFile(path.join(dist, '_headers'), `${rules.map(block).join('\n\n')}\n\n${web.replace(/\n(?=\/)/g, '\n\n')}\n`);
 await writeFile(path.join(dist, '_redirects'), redirects.map(([from, to]) => `${from} ${to} 301\n`).join('') + '/s/* /s 200\n');
 
 if (process.env.RESOW_DIST) process.exit(); // a test copy leaves the real files alone

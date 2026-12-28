@@ -1,6 +1,6 @@
 # Resow privacy policy
 
-*Draft. In force from [EFFECTIVE DATE]. Applies to the Resow Android app, the web app at app.resow.lensor.tech and the website at resow.lensor.tech.*
+*In force from 28 December 2026. Applies to the Resow Android app, the web app at resow.lensor.tech/app and the website at resow.lensor.tech.*
 
 Resow helps Jehovah's Witnesses remember the people they visit. It is made by Levi Njoroge Jr, in Kenya ("we"). It is not an official app of Jehovah's Witnesses.
 

@@ -238,7 +238,7 @@ Resow uses subdomains of lensor.tech, so there is no new domain to buy.
 | Address | Use |
 | --- | --- |
 | resow.lensor.tech | Marketing website and shared links |
-| app.resow.lensor.tech | Web app (proposed) |
+| resow.lensor.tech/app/ | Web app |
 | relay.resow.lensor.tech | Not needed at launch. A custom Supabase address is a paid extra, so use the standard one |
 
 Treat the web app’s address as permanent. A browser ties saved records to the address, so moving later would leave users with an empty app until they import a backup. Keep lensor.tech renewed for the same reason.

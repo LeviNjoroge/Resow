@@ -14,7 +14,7 @@ flutter pub get --enforce-lockfile
 
 # None of these is secret: every browser that opens the app receives them.
 # PUSH_PUBLIC_KEY belongs to a private key in Supabase's Vault: docs/decisions/0008-reminders-and-hour-goals.md.
-dart run tool/build_web.dart \
+dart run tool/build_web.dart "$@" \
   --dart-define=SUPABASE_URL=https://rnhnawucpnsrezxbwqzz.supabase.co \
   --dart-define=SUPABASE_PUBLISHABLE_KEY=sb_publishable_qheUT7G97S43l1jIslcX8Q_ImRHFQwK \
   --dart-define=PUSH_PUBLIC_KEY=BBXv7ZNGwhAIuVOCESLpVFlmP2-_Lc5H9V-VnQ2J6fSokNTca34btLLQ6S5MwqBuokArWE2xhlDJahTi774Dbww

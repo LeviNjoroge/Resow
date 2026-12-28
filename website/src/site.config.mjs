@@ -3,10 +3,10 @@
 // While a link is null, the site says that part isn't out yet and shows no button for it.
 // Put the real addresses here on release day and every page switches over. They can be set on different days:
 //   android: 'https://play.google.com/store/apps/details?id=tech.lensor.resow'
-//   webApp:  'https://app.resow.lensor.tech/'
+//   webApp:  'https://resow.lensor.tech/app/', which scripts/app.sh builds and puts there
 export const release = {
   android: null,
-  webApp: null,
+  webApp: 'https://resow.lensor.tech/app/',
   // The Android app as a file, for as long as it isn't in Google Play. The GitHub workflow "Android app for the
   // website" makes the file and prints this block, ready to paste. The build fetches the file, checks it and serves it.
   //   apk: { version: '1.0.0', bytes: 22000000, sha256: '…', signer: 'AB:CD:…',
@@ -14,11 +14,8 @@ export const release = {
   apk: null,
 };
 
-// Where the feedback form is sent. While this is null, /feedback says that feedback isn't open yet and shows no form.
-// Before setting it: deploy supabase/functions/submit-feedback, and add the feedback row to the privacy policy
-// (`npm run check` refuses a form that the policy doesn't mention). It will look like this:
-//   'https://PROJECT.supabase.co/functions/v1/submit-feedback'
-export const feedback = { endpoint: null };
+// Where the feedback form is sent. When this is null, /feedback says that feedback isn't open yet and shows no form.
+export const feedback = { endpoint: 'https://rnhnawucpnsrezxbwqzz.supabase.co/functions/v1/submit-feedback' };
 
 // The Buy Me a Coffee address, once it exists. Nothing about donating is shown as a button until then.
 export const donate = null;
@@ -27,7 +24,7 @@ export const donate = null;
 // RESOW_CHECK=android or RESOW_CHECK=web switches on one release alone.
 const test = process.env.RESOW_CHECK;
 if (test === 'open' || test === 'android') release.android = 'https://play.google.com/store/apps/details?id=tech.lensor.resow';
-if (test === 'open' || test === 'web') release.webApp = 'https://app.resow.lensor.tech/';
+if (test === 'open' || test === 'web') release.webApp = 'https://resow.lensor.tech/app/';
 if (test === 'apk') release.apk = { version: '9.9.9', bytes: 22000000, sha256: null, signer: Array(32).fill('AB').join(':'), from: null };
 if (test === 'open') feedback.endpoint = 'https://feedback.example/submit-feedback';
 

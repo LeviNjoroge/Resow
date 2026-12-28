@@ -2,14 +2,14 @@
 // Plain JavaScript, because the build, the checks and the preview images all read it.
 export const pages = [
   {
-    path: '/', key: 'home', kind: 'home', updated: '2026-12-27',
+    path: '/', key: 'home', kind: 'home', updated: '2026-12-28',
     title: "Resow: Return Visit App for Jehovah's Witnesses",
     description: 'Remember every return visit and Bible study without writing at the door. Resow keeps your notes private, works offline and lets a friend cover a visit.',
     h1: 'Remember the people you visit',
     preview: '/preview.png',
   },
   {
-    path: '/install', key: 'install', kind: 'page', updated: '2026-12-27',
+    path: '/install', key: 'install', kind: 'page', updated: '2026-12-28',
     title: 'Install Resow on Android, iPhone or a Computer',
     description: 'How to install Resow, the free return visit app: on an Android phone, or as a web app on an iPhone, iPad or computer. Short steps for each.',
     h1: 'Install Resow',
@@ -18,7 +18,7 @@ export const pages = [
     previewText: 'Install Resow on Android, iPhone or a computer',
   },
   {
-    path: '/feedback', key: 'feedback', kind: 'page', updated: '2026-12-27',
+    path: '/feedback', key: 'feedback', kind: 'page', updated: '2026-12-28',
     title: 'Send Feedback or Report a Problem | Resow',
     description: 'Tell us what would make Resow more useful in the ministry, or what went wrong. Please leave out the people you visit.',
     h1: 'Tell us what would help',
@@ -28,25 +28,25 @@ export const pages = [
   // The four legal pages take their words from ../legal. `hash` pairs the date with the exact file:
   // when a file changes, `npm run check` fails until the date and the hash are updated together.
   {
-    path: '/privacy', key: 'privacy-policy', kind: 'legal', updated: '2026-12-27', file: 'privacy-policy.md', hash: '7859af51903d31d5',
+    path: '/privacy', key: 'privacy-policy', kind: 'legal', updated: '2026-12-28', file: 'privacy-policy.md', hash: '2c05cbbed7d714df',
     title: 'Privacy Policy | Resow',
     description: 'The Resow privacy policy: what stays on your device, what reaches us and for how long, the companies involved, and your rights.',
     h1: 'Resow privacy policy', short: 'Privacy policy', preview: '/previews/privacy.png',
   },
   {
-    path: '/terms', key: 'terms-of-use', kind: 'legal', updated: '2026-12-27', file: 'terms-of-use.md', hash: '55bc7dabb25f71ea',
+    path: '/terms', key: 'terms-of-use', kind: 'legal', updated: '2026-12-28', file: 'terms-of-use.md', hash: 'f5fe5378c72d8f6e',
     title: 'Terms of Use | Resow',
     description: 'The terms for using Resow, in plain words: your records, the people you write about, sharing, backups, reminders and what we cannot promise.',
     h1: 'Resow terms of use', short: 'Terms of use', preview: '/previews/terms.png',
   },
   {
-    path: '/notices', key: 'notices', kind: 'legal', updated: '2026-12-27', file: 'notices.md', hash: 'dfde5f7c71ce30b9',
+    path: '/notices', key: 'notices', kind: 'legal', updated: '2026-12-28', file: 'notices.md', hash: '54da4cd0523f2c1e',
     title: 'Notices | Resow',
     description: 'Resow is unofficial. Trademarks, fonts, icons, map credits and open source software used in Resow, and how to report a problem.',
     h1: 'Notices', short: 'Notices', preview: '/previews/notices.png',
   },
   {
-    path: '/your-details', key: 'your-details', kind: 'legal', updated: '2026-12-27', file: 'if-someone-saved-your-details.md', hash: '59d19e03652bd725',
+    path: '/your-details', key: 'your-details', kind: 'legal', updated: '2026-12-28', file: 'if-someone-saved-your-details.md', hash: '4249ae074d79a302',
     title: 'If Someone Saved Your Details in Resow',
     description: 'Did one of Jehovah\'s Witnesses save notes about you in Resow? Where those notes are, what you can ask for, and who can help.',
     h1: 'If someone saved your details in Resow', short: 'If someone saved your details', preview: '/previews/your-details.png',

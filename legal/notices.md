@@ -1,6 +1,6 @@
 # Notices
 
-*Draft. In force from [EFFECTIVE DATE].*
+*In force from 28 December 2026.*
 
 ## Resow is unofficial
 

@@ -92,6 +92,6 @@ Any other host must do these five things:
 
 Then:
 
-- `app.resow.lensor.tech` must send `X-Robots-Tag: noindex, nofollow` on every page. Do not block it in its `robots.txt`, or search engines will never see that header.
+- `/app/` must send `X-Robots-Tag: noindex, nofollow` on every page. Do not block it in `robots.txt`, or search engines will never see that header.
 - Android opens shared links in the app only if `/.well-known/assetlinks.json` exists. It needs the fingerprint of the app's signing key, so it is not here yet.
 - Submit `https://resow.lensor.tech/sitemap.xml` in Google Search Console.

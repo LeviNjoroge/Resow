@@ -36,5 +36,5 @@ The site is words, pictures and one form. React in the browser would add a downl
   - "Thank you" is shown only when the message was saved. Everything refused as possible abuse gets one shared "wasn't sent" page that does not say why.
   - Each caller can send five an hour, and everyone together 200, because a caller may invent the address the limit is based on.
   - `/feedback` uses the referrer policy `strict-origin`, not `no-referrer`. Otherwise browsers send `Origin: null` and the function cannot tell our form from another site's.
-- **The web app's manifest is not here.** It belongs to `app.resow.lensor.tech`. Here it would offer to install the brochure.
+- **The web app's manifest is not here.** It belongs to the app, at `/app/`. Here it would offer to install the brochure.
 - **Pictures are design drawings** and say so, until real screenshots replace them.

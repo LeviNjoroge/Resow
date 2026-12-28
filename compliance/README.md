@@ -7,7 +7,6 @@ These are working drafts, not legal advice. A Kenyan advocate who handles data p
 | Blank | Where it appears |
 | --- | --- |
 | EU and UK representatives | Taken out of the privacy policy until Europe opens. Before then, add back: "Our representatives are … in the EU and … in the UK. You can contact them instead of us." |
-| [EFFECTIVE DATE] | The day the pages go live |
 
 Your name (Levi Njoroge Jr), Kericho County and support@lensor.tech are filled in. Use the same address for the Play listing, and read it for years. Check that the name matches your ID and your Google Play account exactly. The letter also needs a date, staff number and turnover.
 

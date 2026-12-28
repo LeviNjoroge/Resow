@@ -1,6 +1,6 @@
 # Resow terms of use
 
-*Draft. In force from [EFFECTIVE DATE].*
+*In force from 28 December 2026.*
 
 These terms are an agreement between you and Levi Njoroge Jr ("we"), who makes Resow. By using the app or website, you accept them. If you do not agree, please do not use Resow.
 

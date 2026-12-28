@@ -84,7 +84,7 @@ Run the web version with `flutter run -d chrome`. Notifications and install beha
 | Address | Use |
 | --- | --- |
 | `resow.lensor.tech` | Marketing website and shared links |
-| `app.resow.lensor.tech` | Web app (proposed) |
+| `resow.lensor.tech/app/` | Web app |
 | Standard Supabase project address | Sharing and web push. A custom address is a paid extra |
 
 Add a DNS record for the first two where lensor.tech is managed, and serve them all over HTTPS.
@@ -221,7 +221,7 @@ This lets in Google, Bing and the AI search crawlers (OAI-SearchBot, Claude-Sear
 
 **Keep these out of search**
 
-- Shared-link pages and `app.resow.lensor.tech`: send the header `X-Robots-Tag: noindex, nofollow`. Do not also block them in `robots.txt`, or crawlers will never see the header.
+- Shared-link pages and `/app/`: send the header `X-Robots-Tag: noindex, nofollow`. Do not also block them in `robots.txt`, or crawlers will never see the header.
 - Shared-link pages must not show a name or load third-party scripts, because the decryption key is in the page address. Send `Referrer-Policy: no-referrer` too.
 
 **Google Play listing drafts**

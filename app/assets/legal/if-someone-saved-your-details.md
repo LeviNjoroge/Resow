@@ -1,6 +1,6 @@
 # If someone saved your details in Resow
 
-*Draft. In force from [EFFECTIVE DATE].*
+*In force from 28 December 2026.*
 
 Resow is a private notebook that some of Jehovah's Witnesses use to remember the people they visit. If one of them visited you, they may have written down your name, where you live, how to reach you, or what you talked about.
 
