@@ -82,6 +82,10 @@ class _MapPageState extends ConsumerState<MapPage> {
   String? _chosen;
   var _closed = false;
 
+  /// See [_pinsOf].
+  Object? _pinsAbout;
+  var _pins = const <Marker>[];
+
   @override
   void initState() {
     super.initState();
@@ -400,28 +404,7 @@ class _MapPageState extends ConsumerState<MapPage> {
                         height: 20,
                         child: const HereDot(),
                       ),
-                    // The chosen one last, on top of its neighbours.
-                    for (final person in [
-                      ...people.where((p) => p.id != shown?.id),
-                      ?shown,
-                    ])
-                      Marker(
-                        key: ValueKey(person.id),
-                        point: _at(person),
-                        width: 54,
-                        height: 54,
-                        child: Center(
-                          child: MapPin(
-                            person: person,
-                            line: pinLine(person, when),
-                            chosen: person.id == shown?.id,
-                            onTap: () => setState(() {
-                              _chosen = person.id;
-                              _closed = false;
-                            }),
-                          ),
-                        ),
-                      ),
+                    ..._pinsOf(people, shown, when),
                   ],
                 ),
               ],
@@ -465,6 +448,43 @@ class _MapPageState extends ConsumerState<MapPage> {
         ),
       ],
     );
+  }
+
+  /// Made again only when something about them changes: building a few hundred
+  /// pins takes a tenth of a second on a slow phone, and this page builds each
+  /// time its tab opens or closes.
+  List<Marker> _pinsOf(List<PinnedPerson> people, PinnedPerson? shown, When w) {
+    final about = (
+      people,
+      shown?.id,
+      w.clock24,
+      w.now.year,
+      w.now.month,
+      w.now.day,
+    );
+    if (about == _pinsAbout) return _pins;
+    _pinsAbout = about;
+    return _pins = [
+      // The chosen one last, on top of its neighbours.
+      for (final person in [...people.where((p) => p.id != shown?.id), ?shown])
+        Marker(
+          key: ValueKey(person.id),
+          point: _at(person),
+          width: 54,
+          height: 54,
+          child: Center(
+            child: MapPin(
+              person: person,
+              line: pinLine(person, w),
+              chosen: person.id == shown?.id,
+              onTap: () => setState(() {
+                _chosen = person.id;
+                _closed = false;
+              }),
+            ),
+          ),
+        ),
+    ];
   }
 
   static LatLng _at(PinnedPerson person) =>
