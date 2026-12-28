@@ -4,7 +4,7 @@ Suggested answers for the Android app as designed. Check each one against the fi
 
 ## Data safety
 
-Google [does not count](https://support.google.com/googleplay/android-developer/answer/10787469?hl=en) data that stays on the device, or data locked so that neither you nor anyone in between can read it. The web app's reminders are not part of the Android app, so leave them out.
+Google [does not count](https://support.google.com/googleplay/android-developer/answer/10787469?hl=en) data that stays on the device, or data locked so that neither you nor anyone in between can read it. The web app's reminders are not part of the Android app, so leave them out. The same goes for the website's feedback and waitlist forms.
 
 | Question | Suggested answer | Why |
 | --- | --- | --- |
@@ -17,6 +17,10 @@ Google [does not count](https://support.google.com/googleplay/android-developer/
 | Can users ask for deletion? | Yes | Server data deletes itself within 7 days |
 
 The last answer relies on Google's rule that automatic deletion within 90 days counts.
+
+## Testers
+
+Add an address from the website's waitlist to a tester list only after that person has agreed to test. The privacy policy promises this. Remove it from the tester list too when they ask.
 
 ## App content
 
