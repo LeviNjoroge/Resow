@@ -1,11 +1,16 @@
 {{flutter_js}}
 {{flutter_build_config}}
 
-// After the first picture is on screen, keep the app on this device so that it
-// opens without internet. See web/sw.js.
+// Once the app is open and has a moment to spare, keep it on this device so that
+// it opens without internet. See web/sw.js. Not at the first picture: storing
+// 4 MB then slows down the first taps on a phone.
 addEventListener('flutter-first-frame', async () => {
   if (!('serviceWorker' in navigator)) return;
   try {
+    await new Promise((done) => setTimeout(done, 3000));
+    if ('requestIdleCallback' in window) {
+      await new Promise((done) => requestIdleCallback(done, { timeout: 5000 }));
+    }
     await navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' });
     const worker = (await navigator.serviceWorker.ready).active;
     // Only this browser knows which engine files it needed.

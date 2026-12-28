@@ -176,6 +176,7 @@ TextStyle resolveType(FontChoice font, TextRole role, TextScaler scaler) {
 const fontLicences = {
   'Atkinson Hyperlegible Next': 'AtkinsonHyperlegibleNext-OFL',
   'Inter': 'Inter-OFL',
+  'Noto Color Emoji': 'NotoColorEmoji-OFL',
   'Nunito': 'Nunito-OFL',
   'Source Serif 4': 'SourceSerif4-OFL',
 };

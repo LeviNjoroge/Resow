@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart' show Uint8List;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -10,6 +12,26 @@ Stream<T> _watch<T>(Ref ref, Stream<T> Function(DriftRecords) read) async* {
   yield* read(await ref.watch(localRecordsProvider.future));
 }
 
+/// As [_watch], for a page that people come back to: it stays up to date for a
+/// few minutes after it closes, so that it opens again with its words in place.
+Stream<T> _watchAndKeep<T>(Ref ref, Stream<T> Function(DriftRecords) read) {
+  final forget = _keepAWhile(ref);
+  return _watch(ref, read).handleError((Object error, StackTrace stack) {
+    forget(); // So that coming back tries again.
+    Error.throwWithStackTrace(error, stack);
+  });
+}
+
+void Function() _keepAWhile(Ref ref) {
+  final kept = ref.keepAlive();
+  Timer? timer;
+  ref
+    ..onCancel(() => timer = Timer(const Duration(minutes: 5), kept.close))
+    ..onResume(() => timer?.cancel())
+    ..onDispose(() => timer?.cancel());
+  return kept.close;
+}
+
 /// Everyone who matches a search. Blank finds everyone.
 final peopleProvider = StreamProvider.autoDispose
     .family<List<PersonSummary>, String>(
@@ -18,17 +40,17 @@ final peopleProvider = StreamProvider.autoDispose
 
 final personProvider = StreamProvider.autoDispose
     .family<PersonWithVisits?, String>(
-      (ref, id) => _watch(ref, (r) => r.watchPerson(id)),
+      (ref, id) => _watchAndKeep(ref, (r) => r.watchPerson(id)),
     );
 
 final personMoreProvider = StreamProvider.autoDispose
     .family<PersonMore?, String>(
-      (ref, id) => _watch(ref, (r) => r.watchPersonMore(id)),
+      (ref, id) => _watchAndKeep(ref, (r) => r.watchPersonMore(id)),
     );
 
 final voiceNotesProvider = StreamProvider.autoDispose
     .family<List<VoiceNote>, String>(
-      (ref, id) => _watch(ref, (r) => r.watchVoiceNotes(id)),
+      (ref, id) => _watchAndKeep(ref, (r) => r.watchVoiceNotes(id)),
     );
 
 final itemsProvider = StreamProvider.autoDispose
@@ -43,10 +65,18 @@ final pastItemsProvider = StreamProvider.autoDispose
     );
 
 /// The bytes of a picture.
-final pictureProvider = FutureProvider.autoDispose.family<Uint8List?, String>(
-  (ref, name) async =>
-      (await ref.watch(localRecordsProvider.future)).readMedia(name),
-);
+final pictureProvider = FutureProvider.autoDispose.family<Uint8List?, String>((
+  ref,
+  name,
+) async {
+  final forget = _keepAWhile(ref);
+  try {
+    return await (await ref.watch(localRecordsProvider.future)).readMedia(name);
+  } catch (_) {
+    forget();
+    rethrow;
+  }
+});
 
 /// Recordings waiting for a visit to be saved. None in previews and tests that
 /// have no database.

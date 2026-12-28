@@ -70,6 +70,32 @@
   <style>
     html, body { margin: 0; background: var(--ground, #F9FBF9); }
   </style>
+
+  <!-- Flutter asks for these one after another. Asking for all of them now
+       saves several trips on a phone. Only Chromium browsers run this version of
+       the app (see _flutter.loader in flutter.js). Keep the names in step with
+       tool/build_web.dart, which checks them. -->
+  <script>
+    if (navigator.vendor === 'Google Inc.' && typeof ImageDecoder === 'function' && Intl.v8BreakIterator && WebAssembly.JSTag) {
+      for (const [href, module] of [
+        ['main.dart.mjs', true],
+        ['canvaskit/skwasm.js', true],
+        ['main.dart.wasm'],
+        ['canvaskit/skwasm.wasm'],
+        ['assets/FontManifest.json'],
+        ['assets/assets/fonts/Inter.ttf'],
+        ['assets/assets/fonts/ResowEmoji.ttf'],
+        ['assets/fonts/fallback/Roboto-Regular.ttf'],
+      ]) {
+        const link = document.createElement('link');
+        link.rel = module ? 'modulepreload' : 'preload';
+        if (!module) link.as = 'fetch';
+        link.crossOrigin = 'anonymous';
+        link.href = href;
+        document.head.append(link);
+      }
+    }
+  </script>
 </head>
 <body>
   <script src="flutter_bootstrap.js" async></script>

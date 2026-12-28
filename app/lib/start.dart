@@ -12,6 +12,7 @@ import 'core/reminders/make_reminder_device.dart';
 import 'core/reminders/reminders.dart';
 import 'core/theme/appearance.dart';
 import 'core/theme/appearance_store.dart';
+import 'core/theme/emoji.dart';
 import 'features/lock/app_lock.dart';
 import 'features/lock/lock_device.dart';
 import 'features/map/map_cache_native.dart'
@@ -24,6 +25,10 @@ import 'features/welcome/nudges.dart';
 /// The whole app on this device. [open] gives the records.
 Future<void> startResow(Future<LocalRecords> Function() open) async {
   WidgetsFlutterBinding.ensureInitialized();
+  // Not awaited: the first frame does not wait for the records, but they get
+  // ready next to it. "Try again" opens them anew.
+  Future<LocalRecords>? early = open()..ignore();
+  final emoji = loadOfferedEmoji();
   // Colours, font, Welcome and the lock must be right in the first frame, so
   // these few small values are read before it. The records are not.
   final prefs = await _openPrefs();
@@ -32,12 +37,17 @@ Future<void> startResow(Future<LocalRecords> Function() open) async {
       ? BrowserLockVault(prefs)
       : const PhoneLockVault() as LockVault;
   final lock = await readLock(vault);
+  await emoji;
   runApp(
     ProviderScope(
       // A failure is shown with "Try again", not retried behind the scenes.
       retry: (_, _) => null,
       overrides: [
-        openRecordsProvider.overrideWithValue(open),
+        openRecordsProvider.overrideWithValue(() {
+          final opening = early ?? open();
+          early = null;
+          return opening;
+        }),
         reminderDeviceProvider.overrideWithValue(makeReminderDevice()),
         if (appearance != null)
           appearanceStoreProvider.overrideWithValue(appearance),

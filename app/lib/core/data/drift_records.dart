@@ -27,6 +27,13 @@ part 'records/sharing.dart';
 
 final _uuid = Uuid(goptions: GlobalOptions(CryptoRNG()));
 
+typedef _Query = Future<List<QueryRow>> Function();
+typedef _Asked = ({
+  _Query query,
+  bool several,
+  Completer<List<QueryRow>> answer,
+});
+
 /// The records, on top of the database. The only file that queries it.
 class DriftRecords implements LocalRecords {
   DriftRecords(
@@ -52,6 +59,11 @@ class DriftRecords implements LocalRecords {
 
   /// Saves on their way to the disk, so that tapping twice saves once.
   final _saving = <Object, Future<String>>{};
+
+  /// Screens' queries, waiting for their turn. See [_inTurn].
+  final _asked = <_Asked>[];
+  final _askedLater = <_Asked>[];
+  var _answering = false;
 
   /// How to undo the last visit logged for each person. Kept in memory: undo
   /// is offered for a few seconds, not after a restart.
@@ -387,23 +399,22 @@ WHERE ${kind == null ? '' : '$kind OR '}${matches(['p.name', 'p.address', 'p.loc
   @override
   Stream<PersonWithVisits?> watchPerson(String personId) => _watch(
     [_db.people, _db.plannedVisits, _db.covers, _db.visits],
-    () => _db.transaction(
-      () async => [
-        ...await _db
-            .customSelect(
-              '$_summary WHERE p.id = ?1',
-              variables: [Variable(personId)],
-            )
-            .get(),
-        ...await _db
-            .customSelect(
-              'SELECT * FROM visits WHERE person_id = ?1 '
-              'ORDER BY happened_at DESC, created_at DESC',
-              variables: [Variable(personId)],
-            )
-            .get(),
-      ],
-    ),
+    several: true,
+    () async => [
+      ...await _db
+          .customSelect(
+            '$_summary WHERE p.id = ?1',
+            variables: [Variable(personId)],
+          )
+          .get(),
+      ...await _db
+          .customSelect(
+            'SELECT * FROM visits WHERE person_id = ?1 '
+            'ORDER BY happened_at DESC, created_at DESC',
+            variables: [Variable(personId)],
+          )
+          .get(),
+    ],
     (rows) {
       if (rows.isEmpty) return null;
       final person = rows.first;
@@ -632,12 +643,14 @@ WHERE ${kind == null ? '' : '$kind OR '}${matches(['p.name', 'p.address', 'p.loc
   }
 
   /// Reads at once, then again whenever [tables] or the day change, and emits
-  /// only when the rows are different.
+  /// only when the rows are different. Set [several] when [query] asks more than
+  /// one thing, so that all of it is from the same moment.
   Stream<T> _watch<T>(
     List<TableInfo> tables,
-    Future<List<QueryRow>> Function() query,
-    T Function(List<QueryRow> rows) read,
-  ) {
+    _Query query,
+    T Function(List<QueryRow> rows) read, {
+    bool several = false,
+  }) {
     late final StreamController<T> controller;
     final sources = <StreamSubscription<void>>[];
     List<QueryRow>? last;
@@ -655,7 +668,11 @@ WHERE ${kind == null ? '' : '$kind OR '}${matches(['p.name', 'p.address', 'p.loc
         stale = false;
         try {
           final day = _today;
-          final rows = await query();
+          final rows = await _inTurn(
+            query,
+            several: several,
+            later: controller.isPaused,
+          );
           if (controller.isClosed) return;
           // A read that began before midnight is out of date after it.
           if (day != _today) {
@@ -696,6 +713,58 @@ WHERE ${kind == null ? '' : '$kind OR '}${matches(['p.name', 'p.address', 'p.loc
       },
     );
     return controller.stream;
+  }
+
+  /// Runs [query] at once if nothing else is being read. Queries that arrive in
+  /// the meantime, such as every open screen's after a save, then run together:
+  /// in a browser each trip to the records opens and closes the file. A screen
+  /// that is covered by another one comes [later].
+  Future<List<QueryRow>> _inTurn(
+    _Query query, {
+    required bool several,
+    required bool later,
+  }) {
+    final asked = (
+      query: query,
+      several: several,
+      answer: Completer<List<QueryRow>>(),
+    );
+    (later ? _askedLater : _asked).add(asked);
+    if (!_answering) {
+      _answering = true;
+      scheduleMicrotask(_answerAll);
+    }
+    return asked.answer.future;
+  }
+
+  Future<void> _answerAll() async {
+    while (_asked.isNotEmpty || _askedLater.isNotEmpty) {
+      final waiting = _asked.isNotEmpty ? _asked : _askedLater;
+      final now = waiting.toList();
+      waiting.clear();
+      Future<void> answer() async {
+        for (final asked in now) {
+          try {
+            asked.answer.complete(await asked.query());
+          } catch (error, stack) {
+            asked.answer.completeError(error, stack);
+          }
+        }
+      }
+
+      try {
+        await (now.length > 1 || now.single.several
+            ? _db.transaction(answer)
+            : answer());
+      } catch (error, stack) {
+        for (final asked in now) {
+          if (!asked.answer.isCompleted) {
+            asked.answer.completeError(error, stack);
+          }
+        }
+      }
+    }
+    _answering = false;
   }
 
   Future<int> _delete<T extends Table, R>(
