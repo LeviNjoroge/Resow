@@ -19,6 +19,8 @@ import '../../core/widgets/rs_tap.dart';
 import '../records.dart';
 import 'map_cache.dart';
 import 'map_source.dart';
+import 'offline/map_shelf.dart';
+import 'offline/offline_maps.dart';
 import 'tile_client.dart';
 
 final pinsProvider = StreamProvider.autoDispose<List<PinnedPerson>>((
@@ -58,25 +60,7 @@ class MapFrame extends ConsumerStatefulWidget {
 }
 
 class _MapFrameState extends ConsumerState<MapFrame> {
-  late final _client = TileClient(_tilesWork);
-  late final _tiles = NetworkTileProvider(
-    httpClient: _client,
-    silenceExceptions: true,
-    cachingProvider: ref.read(mapCacheProvider),
-    // OpenStreetMap blocks apps that do not say who they are. A browser sets
-    // this itself.
-    headers: {
-      if (!kIsWeb)
-        'User-Agent': 'Resow (tech.lensor.resow; +https://resow.lensor.tech)',
-    },
-  );
   var _tilesFail = false;
-
-  @override
-  void dispose() {
-    _client.close();
-    super.dispose();
-  }
 
   void _tilesWork(bool work) {
     if (mounted && _tilesFail == work) setState(() => _tilesFail = !work);
@@ -88,6 +72,14 @@ class _MapFrameState extends ConsumerState<MapFrame> {
     final source = ref.watch(mapSourceProvider);
     final dark = palette.ground.computeLuminance() < 0.5;
     final still = MediaQuery.disableAnimationsOf(context);
+    final shelf = ref.watch(mapShelfProvider);
+    final kept = shelf == null ? null : ref.watch(offlineMapsProvider);
+    final online = source == null
+        ? null
+        : _Darkened(
+            palette: dark && source.darkTiles == null ? palette : null,
+            child: _Online(source, dark: dark, onWork: _tilesWork),
+          );
     return Stack(
       children: [
         Positioned.fill(
@@ -114,24 +106,12 @@ class _MapFrameState extends ConsumerState<MapFrame> {
               },
             ),
             children: [
-              if (source != null)
-                _Darkened(
-                  palette: dark && source.darkTiles == null ? palette : null,
-                  child: TileLayer(
-                    urlTemplate: dark
-                        ? source.darkTiles ?? source.tiles
-                        : source.tiles,
-                    // Without {r} this would fetch four times as many.
-                    retinaMode:
-                        source.tiles.contains('{r}') &&
-                        RetinaMode.isHighDensity(context),
-                    userAgentPackageName: 'tech.lensor.resow',
-                    tileProvider: _tiles,
-                    tileDisplay: still
-                        ? const TileDisplay.instantaneous()
-                        : const TileDisplay.fadeIn(),
-                  ),
-                ),
+              if (shelf == null)
+                ?online
+              else ...[
+                _WhereNeeded(shelf, kept, child: online),
+                shelf.draw(palette: palette, still: still),
+              ],
               MarkerLayer(markers: widget.markers),
             ],
           ),
@@ -147,6 +127,92 @@ class _MapFrameState extends ConsumerState<MapFrame> {
         ),
       ],
     );
+  }
+}
+
+/// OpenStreetMap's own pictures, fetched as they are looked at.
+class _Online extends ConsumerStatefulWidget {
+  const _Online(this.source, {required this.dark, required this.onWork});
+
+  final MapSource source;
+  final bool dark;
+  final ValueChanged<bool> onWork;
+
+  @override
+  ConsumerState<_Online> createState() => _OnlineState();
+}
+
+class _OnlineState extends ConsumerState<_Online> {
+  late final _client = TileClient((work) {
+    // An answer may come after the picture was no longer needed.
+    if (mounted) widget.onWork(work);
+  });
+  late final _tiles = NetworkTileProvider(
+    httpClient: _client,
+    silenceExceptions: true,
+    cachingProvider: ref.read(mapCacheProvider),
+    // OpenStreetMap blocks apps that do not say who they are. A browser sets
+    // this itself.
+    headers: {
+      if (!kIsWeb)
+        'User-Agent': 'Resow (tech.lensor.resow; +https://resow.lensor.tech)',
+    },
+  );
+
+  @override
+  void dispose() {
+    _client.close();
+    // Whether the internet works no longer matters to the picture.
+    final onWork = widget.onWork;
+    WidgetsBinding.instance.addPostFrameCallback((_) => onWork(true));
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final source = widget.source;
+    return TileLayer(
+      urlTemplate: widget.dark
+          ? source.darkTiles ?? source.tiles
+          : source.tiles,
+      // Without {r} this would fetch four times as many.
+      retinaMode:
+          source.tiles.contains('{r}') && RetinaMode.isHighDensity(context),
+      userAgentPackageName: 'tech.lensor.resow',
+      tileProvider: _tiles,
+      tileDisplay: MediaQuery.disableAnimationsOf(context)
+          ? const TileDisplay.instantaneous()
+          : const TileDisplay.fadeIn(),
+    );
+  }
+}
+
+/// Asks the internet for a picture only where the kept maps leave a gap.
+class _WhereNeeded extends StatelessWidget {
+  const _WhereNeeded(this.shelf, this.kept, {required this.child});
+
+  final MapShelf shelf;
+
+  /// Only so that this looks again when a map arrives or goes.
+  final Object? kept;
+  final Widget? child;
+
+  @override
+  Widget build(BuildContext context) {
+    final camera = MapCamera.of(context);
+    if (!shelf.opened || camera.size == MapCamera.kImpossibleSize) {
+      return const SizedBox.shrink();
+    }
+    final seen = camera.visibleBounds;
+    final whole = [
+      for (final up in const [0.0, 0.5, 1.0])
+        for (final along in const [0.0, 0.5, 1.0])
+          LatLng(
+            seen.south + (seen.north - seen.south) * up,
+            seen.west + (seen.east - seen.west) * along,
+          ),
+    ].every((spot) => shelf.covers(spot, camera.zoom));
+    return whole ? const SizedBox.shrink() : child ?? const SizedBox.shrink();
   }
 }
 

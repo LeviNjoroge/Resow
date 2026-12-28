@@ -24,6 +24,7 @@ import '../when.dart';
 import 'map_frame.dart';
 import 'map_pin.dart';
 import 'map_sheets.dart';
+import 'offline/map_offer.dart';
 import 'place_page.dart';
 import 'whereabouts.dart';
 
@@ -188,6 +189,13 @@ class _MapPageState extends ConsumerState<MapPage> {
         _closed = false;
       });
       _say('Location added');
+      unawaited(
+        offerMap(
+          GoRouter.of(context),
+          ProviderScope.containerOf(context, listen: false),
+          pin,
+        ),
+      );
     } on Object {
       _say('This did not save. Try again.');
     }

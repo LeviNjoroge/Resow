@@ -8,6 +8,7 @@ import '../../features/lock/app_lock_page.dart';
 import '../../features/log_visit/log_visit_page.dart';
 import '../../features/map/map_page.dart';
 import '../../features/more/about_page.dart';
+import '../../features/map/offline/offline_maps_page.dart';
 import '../../features/more/appearance_page.dart';
 import '../../features/more/document_page.dart';
 import '../../features/more/help_page.dart';
@@ -110,6 +111,7 @@ final _pages = <(String, Widget Function(GoRouterState))>[
   ('/hours/:date', (s) => AddHoursPage(date: s.pathParameters['date']!)),
   ('/more/summary', (s) => const SummaryPage()),
   ('/more/reminders', (s) => const RemindersPage()),
+  ('/more/maps', (s) => const OfflineMapsPage()),
   ('/more/pioneer', (s) => const PioneerPage()),
   ('/more/appearance', (s) => const AppearancePage()),
   ('/more/help', (s) => const HelpPage()),

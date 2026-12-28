@@ -12,6 +12,8 @@ import '../../core/widgets/rs_page.dart';
 import '../../core/widgets/rs_rows.dart';
 import '../counting.dart';
 import '../lock/app_lock.dart';
+import '../map/offline/offline_maps.dart';
+import '../map/offline/offline_maps_page.dart';
 import '../records.dart';
 import '../schedule/schedule_state.dart';
 import '../web_app/web_host.dart';
@@ -59,6 +61,12 @@ class MorePage extends ConsumerWidget {
         },
         Routes.reminders,
       ),
+      if (ref.watch(mapShelfProvider) != null)
+        (
+          'Offline maps',
+          keptMapsWords(ref.watch(offlineMapsProvider)),
+          Routes.offlineMaps,
+        ),
       (
         'Pioneer mode',
         switch (ref.watch(pioneerProvider).value) {

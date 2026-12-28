@@ -20,6 +20,7 @@ abstract final class Routes {
   static const plan = '/plan';
   static const summary = '/more/summary';
   static const reminders = '/more/reminders';
+  static const offlineMaps = '/more/maps';
   static const pioneer = '/more/pioneer';
   static const appearance = '/more/appearance';
   static const help = '/more/help';
