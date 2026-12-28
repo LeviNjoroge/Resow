@@ -4,7 +4,6 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/data/people_repository.dart';
 import '../../core/routing/routes.dart';
-import '../../core/theme/icons.g.dart';
 import '../../core/theme/look.dart';
 import '../../core/widgets/rs_buttons.dart';
 import '../../core/widgets/rs_page.dart';
@@ -24,43 +23,43 @@ class PeoplePage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final people = ref.watch(peopleProvider(''));
     final all = people.value;
+    void add() => context.push(Routes.addPerson());
+    final some = all != null && all.isNotEmpty;
     return RsPage(
       tools: (
-        const Padding(
-          padding: EdgeInsets.only(left: Space.s12),
-          child: LargeTitle('People'),
-        ),
-        Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            RsTool(
-              Glyph.search,
-              name: 'Search',
-              onTap: () => context.push(Routes.search),
+        Padding(
+          padding: const EdgeInsets.only(left: Space.s12),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: Space.s48),
+            child: const Align(
+              alignment: AlignmentDirectional.centerStart,
+              widthFactor: 1,
+              heightFactor: 1,
+              child: LargeTitle('Studies'),
             ),
-            RsTool(
-              Glyph.plus,
-              name: 'Add person',
-              tone: Tone.accent,
-              onTap: () => context.push(Routes.addPerson()),
-            ),
-          ],
+          ),
         ),
+        null,
       ),
+      floating: some ? RsAddButton('Add study', onTap: add) : null,
+      bottomEdge: some ? RsAddButton.room(context) : Space.s32,
       slivers: [
         if (people.hasError)
           _padded(_failed(ref))
         else if (all != null && all.isEmpty)
-          _padded(
-            Message(
-              title: 'Nobody here yet',
-              'Add the first person you would like to\u00A0remember.',
-              action: 'Add person',
-              onTap: () => context.push(Routes.addPerson()),
+          _padded(NobodyYet(onAdd: add))
+        else if (all != null) ...[
+          SliverPadding(
+            padding: const EdgeInsets.only(top: Space.s12),
+            sliver: SliverToBoxAdapter(
+              child: RsSearchButton(
+                'Search',
+                onTap: () => context.push(Routes.search),
+              ),
             ),
-          )
-        else if (all != null)
+          ),
           ..._list(context, ref, all),
+        ],
       ],
     );
   }

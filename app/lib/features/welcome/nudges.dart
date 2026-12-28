@@ -40,6 +40,19 @@ bool backupIsDue(
       (last == null || now.difference(last).inDays >= (web ? 14 : 30));
 }
 
+/// Whether nothing lies over the page and the bar together, such as a sheet.
+class InFront extends InheritedWidget {
+  const InFront({super.key, required this.value, required super.child});
+
+  final bool value;
+
+  static bool of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<InFront>()?.value ?? true;
+
+  @override
+  bool updateShouldNotify(InFront old) => old.value != value;
+}
+
 /// Around the five tabs: suggests a backup, once at most each time Resow is
 /// opened, and says when a new version of the web app is ready.
 class Nudges extends ConsumerStatefulWidget {
@@ -56,6 +69,7 @@ class _NudgesState extends ConsumerState<Nudges> {
   late final AppLifecycleListener _life;
   DateTime? _settled;
   var _saidUpdate = false;
+  var _inFront = false;
 
   @override
   void initState() {
@@ -97,7 +111,7 @@ class _NudgesState extends ConsumerState<Nudges> {
   }
 
   void _suggest() {
-    if (!mounted || !(ModalRoute.of(context)?.isCurrent ?? false)) return;
+    if (!mounted || !_inFront) return;
     if (ref.read(appLockProvider).locked) return;
     if (_host.updateReady.value && !_saidUpdate) _sayUpdate();
     final safety = ref.read(safetyProvider).value;
@@ -150,9 +164,7 @@ class _NudgesState extends ConsumerState<Nudges> {
                 askFirst(
                   context,
                   title: 'Close Resow, then open it again',
-                  body:
-                      'If it is open in more than one tab, close them all. '
-                      'Your records stay as they are.',
+                  body: 'Close every tab it is open in. Your records stay.',
                   yes: 'Close',
                   no: null,
                 ),
@@ -164,8 +176,9 @@ class _NudgesState extends ConsumerState<Nudges> {
 
   @override
   Widget build(BuildContext context) {
-    // Looks again when a page on top of the tabs closes.
-    ModalRoute.isCurrentOf(context);
+    // Looks again when a page or a sheet on top of the tabs closes.
+    _inFront =
+        (ModalRoute.isCurrentOf(context) ?? false) && InFront.of(context);
     if (ref.watch(nudgesOnProvider)) {
       ref.listen(safetyProvider, (_, _) {
         _settle();

@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/widgets.dart';
 
 import '../theme/icons.g.dart';
@@ -74,6 +76,106 @@ class RsButton extends StatelessWidget {
       ),
     ),
   );
+}
+
+/// The large button that adds something: filled, with a plus and words.
+class RsAddButton extends StatelessWidget {
+  const RsAddButton(this.label, {super.key, required this.onTap});
+
+  final String label;
+  final VoidCallback onTap;
+
+  static double _height(BuildContext context) {
+    final style = Look.of(context).style(TextRole.button);
+    return math.max(60, style.fontSize! * style.height! + 2 * Space.s16);
+  }
+
+  /// What it covers at the foot of a page when it floats there, with the space
+  /// around it.
+  static double room(BuildContext context) => _height(context) + 2 * Space.s20;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = Look.of(context).palette;
+    final dark = palette.ground.computeLuminance() < 0.5;
+    return RsTap(
+      onTap: onTap,
+      radius: _round,
+      child: DecoratedBox(
+        decoration: ShapeDecoration(
+          color: palette.accent,
+          shape: const StadiumBorder(),
+          shadows: [
+            BoxShadow(
+              color: dark
+                  ? palette.ground.withValues(alpha: 0.72)
+                  : palette.accent.withValues(alpha: 0.28),
+              offset: const Offset(0, 4),
+              blurRadius: 16,
+            ),
+          ],
+        ),
+        child: SizedBox(
+          height: _height(context),
+          child: Padding(
+            padding: const EdgeInsetsDirectional.only(start: 24, end: 28),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const RsIcon(Glyph.plus, tone: Tone.onAccent),
+                const SizedBox(width: Space.s12),
+                Flexible(child: _Label(label, Tone.onAccent)),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Looks like the field it opens.
+class RsSearchButton extends StatelessWidget {
+  const RsSearchButton(this.label, {super.key, required this.onTap});
+
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = Look.of(context).palette;
+    return RsTap(
+      onTap: onTap,
+      radius: _round,
+      child: DecoratedBox(
+        decoration: ShapeDecoration(
+          color: palette.surface,
+          shape: StadiumBorder(
+            side: BorderSide(color: palette.control, width: 1.5),
+          ),
+        ),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(
+            minHeight: 52,
+            minWidth: double.infinity,
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: Space.s20,
+              vertical: Space.s12,
+            ),
+            child: Row(
+              children: [
+                const RsIcon(Glyph.search, tone: Tone.soft),
+                const SizedBox(width: Space.s12),
+                Expanded(child: RsText(label, tone: Tone.soft)),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 /// A button that is only a word.

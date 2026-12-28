@@ -65,7 +65,7 @@ class _Page {
 
   RsTool _back(BuildContext context) => RsTool(
     Glyph.chevronLeft,
-    name: 'Back to People',
+    name: 'Back to Studies',
     onTap: () => backToPeople(context),
   );
 

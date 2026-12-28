@@ -349,7 +349,7 @@ void main() {
     setScreen(tester);
     await pumpApp(tester, records: records, at: '/log/gone');
     expect(
-      find.text('This person is no longer in your records.'),
+      find.text('This study is no longer in your records.'),
       findsOneWidget,
     );
     await tester.tap(named('Close'));

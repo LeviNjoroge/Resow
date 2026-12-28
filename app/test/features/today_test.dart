@@ -65,7 +65,7 @@ void main() {
       tester.getSemantics(find.text('Log visit')),
       isSemantics(label: 'Log visit', isButton: true, hasTapAction: true),
     );
-    for (final tab in ['People', 'Map', 'Schedule', 'More']) {
+    for (final tab in ['Studies', 'Map', 'Schedule', 'More']) {
       expect(
         tester.getSemantics(find.text(tab)),
         isSemantics(label: tab, isButton: true, isSelected: false),
@@ -104,7 +104,7 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
     // The title and the tab.
     expect(find.text('Today'), findsNWidgets(2));
-    expect(find.text('Nobody here yet'), findsNothing);
+    expect(find.text('No studies yet'), findsNothing);
     gate.complete();
     await tester.pumpAndSettle();
     expect(find.text('Mary Wanjiru'), findsOneWidget);
