@@ -16,6 +16,7 @@ Use these words as they are. Each appears at the moment it matters, not in one l
 | Deleting a person | Delete Mary, with every visit, note and recording? This cannot be undone. | Delete, Cancel |
 | Before a backup | Nobody can open this file without your passphrase, not even us. Write it somewhere safe. | Continue |
 | After five people | You have a few studies here now. Would you like to lock the app? | Set a lock, Not now |
+| After the privacy policy changed, once | Our privacy policy has changed. You can always find it in More, under About. | Read it, Close |
 | Importing a deleted person | This backup includes 1 person you deleted or marked Do not call. | Leave out, Bring back |
 
 **Rules**
