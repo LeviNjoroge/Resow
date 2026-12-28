@@ -33,6 +33,7 @@ resow/
 ├── legal/            public pages: privacy, terms, notices, your details
 ├── compliance/       private: checklist, impact assessment, Play answers, letter
 ├── website/          marketing site: Astro with React components, static
+├── promo/            source of the tutorial video. See promo/README.md
 ├── .github/          the automatic checks, and the build of the Android file
 ├── docs/
 │   ├── PRD.md                   what to build
