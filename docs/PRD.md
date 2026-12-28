@@ -80,7 +80,7 @@ Items marked “proposed” fill a gap in the discussion and are open to change.
 | S1 | Turn a return visit into a Bible study | The visit history carries over |
 | S2 | Track the current lesson and progress | There is one layout, and unused fields stay out of the way |
 | T1 | Record each item left or shown, plus what was covered from it | The next visit shows where the last one stopped |
-| T2 | Add items by typing, or by sharing a link from JW Library | Items used before appear as suggestions |
+| T2 | Add items by typing, or by sharing a link from JW Library. **Left out of 1.0.1 by the owner's decision:** sharing to or linking with JW Library | Items used before appear as suggestions |
 
 ### Time and planning
 
@@ -279,7 +279,7 @@ Write “Jehovah’s Witnesses” in full in titles. “JW” may appear in natu
 
 **AI assistants.** Google says [normal SEO is enough](https://developers.google.com/search/docs/appearance/ai-features) for its AI answers and that no special file is needed. ChatGPT finds sites through [its search crawler](https://developers.openai.com/api/docs/bots), so the site must allow it, along with the Claude and Perplexity search crawlers.
 
-**Google Play listing.** This matters most, since publishers can install from there directly.
+**Google Play listing.** Later, probably with version 2.0. Until then the website offers the Android app as a file. The listing matters most, since publishers can install from there directly.
 
 | Field | Draft |
 | --- | --- |
@@ -300,11 +300,11 @@ MCP servers let an AI coding assistant use outside tools. Start with the first t
 | --- | --- | --- | --- |
 | [Dart and Flutter MCP](https://docs.flutter.dev/ai/mcp-server) | Finds code errors, runs tests, inspects the running app | Official, from the Dart team | None listed |
 | [Figma MCP](https://developers.figma.com/docs/figma-mcp-server/remote-server-installation) | Reads the real design while coding | Official, and used in a published Flutter workflow | [About 20 calls a month](https://brightdata.com/blog/ai/best-mcp-servers-for-developers) on the free plan |
-| [Maestro](https://verygood.ventures/blog/pixel-perfect-flutter-designs-with-figma-and-maestro/) | Taps through the app and checks each screen | Completes that same workflow | Check before use |
+| Flutter's own [widget tests](https://docs.flutter.dev/testing/overview) | Open the screens, tap through them and check them | Part of Flutter. They are in `app/test/` and run with `flutter test` | None |
 | [Context7](https://brightdata.com/blog/ai/best-mcp-servers-for-developers) | Supplies current package documentation | A regular pick in developer lists | 1,000 free calls a month |
 | 21st.dev MCP | Supplies React components for the marketing website | Chosen for the website. In the Flutter apps it is a visual reference only | Needs an API key. Check current limits |
 
-Very Good Ventures, a Flutter consultancy, published a [workflow that joins Figma, Maestro and Dart](https://verygood.ventures/blog/pixel-perfect-flutter-designs-with-figma-and-maestro/).
+Very Good Ventures, a Flutter consultancy, published a [workflow that joins Figma, Maestro and Dart](https://verygood.ventures/blog/pixel-perfect-flutter-designs-with-figma-and-maestro/). Resow does not use Maestro.
 
 These picks rest on published recommendations, not side-by-side tests. One [designer’s review](https://griffinwooldridge.com/blog/mcp-servers-for-designers) says to install Mobbin first, but its author may earn a commission from it. Mobbin needs a paid plan, so the design phase uses free references and Resow’s own design system instead.
 
@@ -332,7 +332,7 @@ Frontend Design is the most-installed Claude Code plugin, with about 1.13 millio
 7. **Depth:** studies, toolbox, voice notes, Pioneer mode, monthly summary.
 8. **Sharing:** relay, cover and hand back, tested between two phones, including cancelled and expired links.
 9. **Web app and website:** offline support, opt-in push, install guide, privacy policy.
-10. **Public launch.** A personal Google Play account created after 13 November 2023 needs a [closed test with 12 testers for 14 days](https://support.google.com/googleplay/android-developer/answer/14151465?hl=en) first. A second pilot can serve as that test.
+10. **Public launch.** The Google Play part comes later, probably with version 2.0. A personal Google Play account created after 13 November 2023 needs a [closed test with 12 testers for 14 days](https://support.google.com/googleplay/android-developer/answer/14151465?hl=en) first. A second pilot can serve as that test.
 
 ## Risks
 
@@ -352,5 +352,5 @@ Frontend Design is the most-installed Claude Code plugin, with about 1.13 millio
 - [x] Is an opt-in reminder server acceptable for the web app, if it never stores names?
 - [ ] Which map provider, and is offline map viewing needed at launch?
 - [ ] Are the hour goals right for regular, auxiliary and campaign months?
-- [ ] Does JW Library’s share button send a title as well as a link? Test on a phone.
+- [ ] Does JW Library’s share button send a title as well as a link? Test on a phone. (Left out of 1.0.1, see T2.)
 - [ ] Does the share relay need registration in Kenya?

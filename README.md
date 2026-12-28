@@ -10,7 +10,9 @@ Resow is unofficial. It is not affiliated with or endorsed by the Watch Tower Bi
 
 ## Status
 
-Planning. No code yet. `docs/PRD.md` is the source of truth for what to build. This README covers how to build it.
+The app, the website and the server part are built. The version is in `app/pubspec.yaml`. The website offers the Android app as a file and the web app at `/app/`. Resow is not in Google Play: the listing comes later, probably with version 2.0.
+
+`docs/PRD.md` says what to build, and `docs/decisions/` what was decided along the way. This README covers how to run, test and build it.
 
 ## What is in this repository
 
@@ -18,18 +20,20 @@ Planning. No code yet. `docs/PRD.md` is the source of truth for what to build. T
 resow/
 ├── app/              Flutter app: Android and progressive web app
 │   ├── lib/
-│   │   ├── core/     theme, routing, database, encryption, notifications
-│   │   ├── features/ today, people, visits, map, schedule, studies,
-│   │   │             toolbox, sharing, backup, settings
+│   │   ├── core/     theme, routing, records, encryption, reminders, widgets
+│   │   ├── features/ today, people, log_visit, map, schedule, more,
+│   │   │             sharing, backup, lock, welcome, web_app
 │   │   └── main.dart
 │   ├── test/         unit and widget tests
-│   └── maestro/      screen-by-screen test flows
+│   ├── dev/          previews and a trial, on invented people. Never shipped
+│   └── tool/         scripts that build and generate
 ├── supabase/         migrations and Edge Functions for shares and web push
 ├── design-system/    colours, type, spacing, fonts and components
 ├── brand/            logo, app icons and browser icons
 ├── legal/            public pages: privacy, terms, notices, your details
 ├── compliance/       private: checklist, impact assessment, Play answers, letter
-├── website/          marketing site: React, statically generated
+├── website/          marketing site: Astro with React components, static
+├── .github/          the automatic checks, and the build of the Android file
 ├── docs/
 │   ├── PRD.md                   what to build
 │   ├── TRD.md                   how it is built
@@ -67,17 +71,39 @@ Resow should feel like a well-made Apple app: calm, modern and premium, with not
 
 ## Setup
 
-You need Git, the stable Flutter SDK, Android Studio for the Android SDK, and a real Android phone. Borrow an iPhone to test the web app. A Mac is not needed until there is an App Store version.
+You need Git, Flutter 3.50.4, Android Studio for the Android SDK, Java 17, and a real Android phone. Borrow an iPhone to test the web app. A Mac is not needed until there is an App Store version.
 
 ```bash
 flutter doctor
 cd app
 flutter pub get
-dart run build_runner build
 flutter run
 ```
 
+The generated code is in Git. After changing a database table, run `app/tool/schema.sh`.
+
 Run the web version with `flutter run -d chrome`. Notifications and install behaviour need a release build served over HTTPS.
+
+The website needs Node 22.23.4 or later:
+
+```bash
+cd website
+npm ci
+npm run dev
+```
+
+## Build
+
+| What | How |
+| --- | --- |
+| Web app | `dart run tool/build_web.dart` in `app/`, never `flutter build web` alone. See `app/README.md` |
+| Android app, to try on a phone | `flutter build apk` in `app/`. Without the signing key it is signed with the debug key |
+| Android app, for the website | The GitHub workflow **Android app for the website**. See `docs/decisions/0011-android-download.md` |
+| Website | `npm run build` in `website/`. See `website/README.md` |
+
+Without the Supabase values under [Configuration](#configuration), the app works, but sharing and web reminders are off.
+
+A push to `main` publishes the website and the web app together, through Cloudflare. See `docs/decisions/0012-web-app-hosting.md`.
 
 ## Web addresses
 
@@ -87,9 +113,9 @@ Run the web version with `flutter run -d chrome`. Notifications and install beha
 | `resow.lensor.tech/app/` | Web app |
 | Standard Supabase project address | Sharing and web push. A custom address is a paid extra |
 
-Add a DNS record for the first two where lensor.tech is managed, and serve them all over HTTPS.
+The first two are one Cloudflare project, so they need one DNS record. Serve them all over HTTPS.
 
-Treat the web app's address as permanent. Browsers tie saved records to the address, so moving it later would leave users with an empty app until they import a backup. The suggested Android package ID is `tech.lensor.resow`. It cannot be changed after publishing.
+Treat the web app's address as permanent. Browsers tie saved records to the address, so moving it later would leave users with an empty app until they import a backup. The Android package ID is `tech.lensor.resow`. It cannot be changed after publishing.
 
 ## Configuration
 
@@ -98,10 +124,11 @@ Treat the web app's address as permanent. Browsers tie saved records to the addr
 | `SUPABASE_URL` | App | Address of the Supabase project |
 | `SUPABASE_PUBLISHABLE_KEY` | App | Public key for calling Edge Functions |
 | Supabase secret key | Supabase only | Never put it in the app, the website or Git |
-| `SHARE_DOMAIN` | App, website | Domain that opens shared links: `resow.lensor.tech` |
-| `MAP_STYLE_URL` | App | Map provider, once chosen |
-| `VAPID_PUBLIC_KEY` | Web app | Public key for web push |
-| `VAPID_PRIVATE_KEY` | Supabase only | Private key for web push. Never commit it |
+| `SHARE_HASH_KEY` | Supabase only | Secret of the share functions, at least 32 random characters. Scrambles callers' addresses |
+| `PUSH_PUBLIC_KEY` | Web app | Public key for web push |
+| `MAP_TILES`, `MAP_CREDIT`, `MAP_TILES_DARK` | App | Optional: another map server than OpenStreetMap's. See `docs/decisions/0007-map.md` |
+
+The other server keys, with the private key for web push, are made and kept by the database in Vault. Never replace them: see `docs/decisions/0008-reminders-and-hour-goals.md`. The domain of shared links, `resow.lensor.tech`, is set in `app/lib/features/sharing/share_link.dart`.
 
 Pass app values with `--dart-define`. Anything compiled into the app can be read by others, so never put a secret there. Keep `.env` files and the Android signing key out of Git. Back up the signing key somewhere safe.
 
@@ -150,7 +177,6 @@ Use this list with other AI tools, or for servers the plugins do not include. Ad
 | --- | --- |
 | Dart and Flutter MCP | Code errors, tests and inspecting the running app |
 | Figma MCP | Reading the agreed design |
-| Maestro | Tapping through the app to check it works |
 | Context7 (optional) | Current package documentation |
 
 A client that takes a standard MCP configuration can start the Dart server like this:
@@ -173,7 +199,7 @@ Use invented people in every design, test and AI session. Never paste a real hou
 
 ## Search and discovery (SEO)
 
-The PRD holds the page plan and the reasons. This section is the working reference.
+The PRD holds the reasons. The pages the site has now are in `docs/decisions/website.md`. This section is the working reference.
 
 **Home page tags**
 
@@ -198,7 +224,7 @@ The PRD holds the page plan and the reasons. This section is the working referen
   "@type": "MobileApplication",
   "name": "Resow",
   "url": "https://resow.lensor.tech/",
-  "operatingSystem": "Android",
+  "operatingSystem": "Android, iOS (web app)",
   "applicationCategory": "LifestyleApplication",
   "description": "Remember every return visit and Bible study without writing at the door. Resow keeps your notes private, works offline and lets a friend cover a visit.",
   "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
@@ -224,7 +250,7 @@ This lets in Google, Bing and the AI search crawlers (OAI-SearchBot, Claude-Sear
 - Shared-link pages and `/app/`: send the header `X-Robots-Tag: noindex, nofollow`. Do not also block them in `robots.txt`, or crawlers will never see the header.
 - Shared-link pages must not show a name or load third-party scripts, because the decryption key is in the page address. Send `Referrer-Policy: no-referrer` too.
 
-**Google Play listing drafts**
+**Google Play listing drafts**, for later, probably with version 2.0
 
 | Field | Text | Length |
 | --- | --- | --- |
@@ -249,11 +275,20 @@ Do not use ALL CAPS, emojis, "best", "#1", "new", prices, competitors' names or 
 ## Tests
 
 ```bash
-dart format --set-exit-if-changed .
+cd app
+dart format --output=none --set-exit-if-changed .
 flutter analyze
 flutter test
-maestro test maestro/
 ```
+
+The screens are tested with Flutter's own widget tests, in `app/test/`. For the website:
+
+```bash
+cd website
+npm run check
+```
+
+GitHub runs all of these on every push, in `.github/workflows/checks.yml`. A push that changes only `docs/`, `compliance/`, this file or a prompt is left out.
 
 Before each release, check these by hand:
 
@@ -276,11 +311,13 @@ Before each release, check these by hand:
 | Apple Developer Program | US$99 a year, only for an App Store version |
 | Web address | No extra cost: subdomains of lensor.tech, which must stay renewed |
 | Supabase | Free for development. From US$25 a month for launch, because free projects pause after a week without activity |
-| Map provider | To be priced once chosen |
+| Map | Free: OpenStreetMap's own server, without a guarantee |
 
 Prices were checked in December 2026.
 
 ## Release checklist
+
+The points about Google Play wait for the listing.
 
 - [ ] Final name chosen and checked in both stores
 - [ ] Everything in `compliance/README.md` ticked, with no blanks left in `legal/`
@@ -297,7 +334,7 @@ Prices were checked in December 2026.
 ```bash
 cd supabase/tests
 npm install --no-save @electric-sql/pglite
-node schema.test.mjs
+for test in *.test.mjs; do node "$test"; done
 ```
 
-This runs the migration on a temporary test database. It does not replace testing on a real Supabase project.
+This runs the migrations and the functions on a temporary test database. Two more tests need Deno, and each says at the top how to run it. None of this replaces testing on a real Supabase project.

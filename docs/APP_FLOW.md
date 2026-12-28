@@ -28,7 +28,7 @@ flowchart TD
 | Studies | List, search, person, edit person, study |
 | Map | Pins, person preview, pin this spot |
 | Schedule | Calendar, day, plan a visit, ministry hours |
-| More | Monthly summary, backup, app lock, reminders, appearance, help, about |
+| More | Monthly summary, backup, app lock, reminders, Pioneer mode, appearance, help, about |
 
 ## Key flows
 
@@ -36,7 +36,7 @@ flowchart TD
 
 1. One welcome screen says what Resow does and that records stay on the phone.
 2. **Start** opens Today. **Import a backup** sits below it.
-3. Today is empty and offers **Add your first person**.
+3. Today is empty and offers **Add study**.
 4. No permission request appears here.
 
 On iPhone, the web app shows how to add Resow to the Home Screen before anyone can be added.
@@ -53,9 +53,10 @@ If location is refused or too inaccurate, the user can move the map to the spot 
 
 1. Tap **Log visit** on Today, on the person, or on the nudge.
 2. Choose **Met** or **Not at home**. Not at home asks first, then saves, with Undo.
-3. For Met, add what was discussed, items used and what to cover next. Hold the microphone for a voice note.
+3. For Met, add what was discussed and what to cover next. Hold the microphone for a voice note.
 4. Choose the next visit, or **Decide later**.
-5. **Save** confirms with a short message. **Delete** needs a long press, then a confirmation.
+5. **Save** confirms with a short message.
+6. Open the saved visit to change it, or to add items under **Left or shown**. **Delete** is there too. It needs a long press, then a confirmation.
 
 Closing the screen keeps a draft.
 
@@ -91,7 +92,7 @@ sequenceDiagram
 - The person turns grey only after the user confirms the link was sent. **Take back** is always available.
 - The friend chooses a number of visits, a number of weeks, until I change it, or until the owner returns.
 - When cover ends, the friend's copy stays grey for 14 days, then is deleted.
-- If the friend has no app, the page points to the store and says to tap the link again.
+- If the friend has no app, the page points to the store, or to `/install` while Resow is not in Google Play, and says to tap the link again.
 - On iPhone, the user copies the link and taps **Paste a share link** in the app.
 
 ### Appearance
@@ -102,8 +103,8 @@ sequenceDiagram
 ### Backup
 
 1. More, then **Back up**. Choose a passphrase, with a clear warning that it cannot be recovered.
-2. Save the file through the phone's share sheet.
-3. **Import** shows what is inside, then offers **Merge** or **Replace**. Replace asks for confirmation.
+2. **Save file** opens the phone's own file screen. **Send to another app** opens the share sheet.
+3. **Import** shows what is inside, then offers **Add to what is here** or **Replace everything**. Replacing asks for confirmation.
 
 ## When things go wrong
 

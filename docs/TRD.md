@@ -10,7 +10,7 @@ Resow is a Flutter app whose records stay on the phone. Supabase is only a relay
 | Records | Encrypted SQLite on the phone. No records in the cloud |
 | Login | None at launch. Planned for version 2 |
 | Server | Supabase: Postgres, Edge Functions and Cron |
-| Marketing website | React, statically generated, using 21st.dev components |
+| Marketing website | React components, built to static HTML with Astro |
 | Design research | Free reference sites for patterns, the Resow design system for values |
 
 ## How the parts fit
@@ -42,7 +42,7 @@ flowchart LR
 | Key storage | Database key on Android | flutter_secure_storage |
 | Reminders | Android notifications | flutter_local_notifications |
 | Location | One-time position for a pin | geolocator |
-| Server | Function calls | supabase_flutter |
+| Server | Function calls | http |
 
 Before adding any package, check on pub.dev that it is maintained, supports Android and web, and has a suitable licence. Record replacements in `docs/decisions/`.
 
@@ -63,7 +63,7 @@ Screens never call the database, encryption or Supabase directly. They go throug
 
 ## Sharing
 
-1. The phone builds a package of only the chosen fields. Voice notes are left out, and the avatar photo is shrunk or omitted.
+1. The phone builds a package of only the chosen fields. Voice notes and the avatar photo are left out.
 2. It creates a random 256-bit key and encrypts the package with an established authenticated cipher, such as XChaCha20-Poly1305.
 3. It creates a random link token and a private management token. Supabase receives only SHA-256 hashes of them, plus the locked package.
 4. The link is `https://resow.lensor.tech/s/<token>#<key>`. Browsers do not send the part after `#` to a server.

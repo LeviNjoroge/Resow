@@ -16,8 +16,8 @@ Build the part people use every day first, and add the server only once the app 
 | 6. Depth | Studies, toolbox, voice notes, Pioneer mode, summary | Pilot users confirm the hour goals |
 | 7. Sharing | Supabase tables and functions, share, cover, hand back | All link tests pass between two phones |
 | 8. Web app | Offline support, install guide, web reminders, paste a link | A week of use on a real iPhone |
-| 9. Website | React site with 21st.dev components and SEO | The SEO checklist passes |
-| 10. Release | Store listing, privacy policy, closed test | 12 testers for 14 days, if your Play account needs it |
+| 9. Website | Static site with Astro, React components and SEO | The SEO checklist passes |
+| 10. Release | Privacy policy, and the Android app as a file on the website. Later, probably with version 2.0: store listing, closed test | 12 testers for 14 days, if your Play account needs it |
 
 Login is version 2. With no records in the cloud, an account adds little, so it is not part of this plan.
 
@@ -35,11 +35,11 @@ flowchart LR
 
 ## First tasks
 
-- [ ] Put the documents in `docs/` and commit them
+- [x] Put the documents in `docs/` and commit them
 - [ ] Install the tools and confirm each one connects
-- [ ] Create the Flutter project with the ID `tech.lensor.resow`
+- [x] Create the Flutter project with the ID `tech.lensor.resow`
 - [ ] Add formatting, analysis and tests to run on every push
-- [ ] Turn `design-system/project/tokens.json` into ten Flutter themes: five colours, each light and dark
+- [x] Turn `design-system/project/tokens.json` into ten Flutter themes: five colours, each light and dark
 - [ ] Build Today and Log visit from the design system first, and review them on a real phone
 
 ## What only you can do

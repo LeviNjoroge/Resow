@@ -20,10 +20,16 @@ Built with Drift and SQLite. Every table also has `created_at`, `updated_at` and
 | covers | person_id, role, friend_name, end_rule, end_value, state, clear_on |
 | shares | server_id, manage_token, person_ids, state, expires_at |
 | settings | key, value (no id) |
+| drafts | person_id, discussed, next_topic, next_date, next_time, decide_later (no id, one per person) |
+| deleted_people | id only, without dates |
+| media | name, bytes (no id): pictures and recordings |
+
+`drafts` and `deleted_people` are explained in `docs/decisions/0003-schema-additions.md`, and `media` in `docs/decisions/0005-pictures-and-voice-notes.md`. `voice_notes.file_name`, and `people.avatar_value` for a photo, hold a name in `media`. An empty `planned_visits.nudge_minutes` means the setting.
 
 | Column | Allowed values |
 | --- | --- |
 | people.stage | return_visit, study |
+| people.avatar_kind | emoji, custom_emoji, photo |
 | people.status | active, do_not_call, do_not_return, handed_over |
 | visits.outcome | met, not_home |
 | planned_visits.state | planned, done, moved, cancelled |
@@ -33,9 +39,11 @@ Built with Drift and SQLite. Every table also has `created_at`, `updated_at` and
 
 **Rules**
 
-- Deleting a person deletes everything linked to them, including voice files and pending reminders.
+- Deleting a person deletes everything linked to them, including recordings, their picture and pending reminders.
 - When a person is deleted, only their random record ID is kept on the phone, so an old backup cannot bring them back without asking.
 - Do not call clears every field except the pin, the address and the status.
+- A name may be empty only for Do not call.
+- An item in the toolbox that a visit used cannot be deleted.
 - Merging keeps the record with the newer `updated_at`. Two edits to the same visit are both kept and shown to the user.
 - Private values such as `manage_token` are never included in a share or an exported backup.
 
@@ -66,7 +74,7 @@ There are no user accounts at launch, so no email address is linked to the app, 
 | submit-feedback | Website form | Checks origin, rate and size, stores the message |
 | join-waitlist | Website form | Checks origin, rate and size, stores the email address |
 
-- Calls from the apps use the `publishable` mode from the [Supabase function guide](https://supabase.com/docs/guides/functions/auth). That key is public, so each function also checks its private token and the rate limit.
+- Calls from the apps use the `publishable` mode from the [Supabase function guide](https://supabase.com/docs/guides/functions/auth). That key is public, so each function also counts calls against the rate limit, and every one but `create-share` needs a private token or the token from the link.
 - `send-reminders` opens only with `cron_key`, which the schedule reads from Vault.
 - The two website forms need no key. They accept only `https://resow.lensor.tech` as the origin, have a hidden trap field called `website`, and always answer with a redirect to a fixed page: `/feedback/thanks`, `/feedback/check` or `/feedback/not-sent`, and `/waitlist/joined`, `/waitlist/check` or `/waitlist/not-sent`.
 - Joining the waitlist twice gives the same answer as joining once, so nobody can find out who is on it.
@@ -243,6 +251,6 @@ The migrations after the one above, all in the live project (Ireland, eu-west-1)
 
 - `20261227174350_feedback.sql` adds the `feedback` table and its removal.
 - `20261227174359_hourly_clean_up.sql` erases what has expired, every hour.
-- `20261227203000_send_reminders.sql` calls `send-reminders` once a minute, but only when a reminder is due. It reads `project_url` from Vault.
+- `20261227203000_send_reminders.sql` calls `send-reminders` once a minute, but only when a reminder is due. It reads `project_url` from Vault. It also forgets Cron's own run history after a week.
 - `20261227210000_server_keys.sql` makes the keys that only our functions use. The schedule sends `cron_key`, which opens `send-reminders` and nothing else.
 - `20261228090000_waitlist.sql` adds the `waitlist` table and its removal. It holds the newest version of `purge_expired`.
