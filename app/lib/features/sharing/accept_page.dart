@@ -218,7 +218,7 @@ class _AcceptPageState extends ConsumerState<AcceptPage> {
           )
         else if (_opened == null)
           _moment(
-            'Someone shared a person with you',
+            'Someone shared a study with you',
             'Open the link to see who.',
             [_button('Open', _open)],
           )
@@ -306,7 +306,7 @@ class _AcceptPageState extends ConsumerState<AcceptPage> {
   /// On iPhone a link opens in Safari, which has its own records. It has to be
   /// carried into the installed app by hand.
   Widget _sharedLink() => _moment(
-    'Someone shared a person with you',
+    'Someone shared a study with you',
     'Open this link in Resow to see who.',
     [
       RsButton('Copy link', onTap: _copy),

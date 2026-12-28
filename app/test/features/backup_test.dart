@@ -146,7 +146,7 @@ void main() {
     );
     expect(find.text('Try again'), findsOneWidget);
     await open(tester, 'blue gate kiosk');
-    await waitFor(tester, find.text('3\u00A0people, 0\u00A0visits'));
+    await waitFor(tester, find.text('3\u00A0studies, 0\u00A0visits'));
     await tap(tester, 'Add to what is here');
     await waitFor(tester, find.text('Your backup is in'));
     expect(await records.watchPeople().first, hasLength(3));
@@ -168,7 +168,7 @@ void main() {
     await tap(tester, 'Replace everything');
     expect(
       find.text(
-        'Your 2\u00A0people and their visits will be deleted. This cannot be '
+        'Your 2\u00A0studies and their visits will be deleted. This cannot be '
         'undone.',
       ),
       findsOneWidget,

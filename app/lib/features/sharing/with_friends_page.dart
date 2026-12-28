@@ -25,7 +25,7 @@ class WithFriendsPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final people = ref.watch(awayProvider).value;
     return RsPage(
-      tools: backTool(context, name: 'Back to People'),
+      tools: backTool(context, name: 'Back to Studies'),
       slivers: [
         SliverToBoxAdapter(
           child: Padding(

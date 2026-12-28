@@ -54,11 +54,8 @@ class RemindersPage extends ConsumerWidget {
                   null => const [],
                   RemindersState.unavailable => const [
                     RsText(
-                      kIsWeb
-                          ? 'Reminders are not available in the web app yet. '
-                                'Your planned visits are in Schedule.'
-                          : 'Reminders are not available on this device. '
-                                'Your planned visits are in Schedule.',
+                      'Reminders do not work here. Your planned visits are in '
+                      'Schedule.',
                     ),
                   ],
                   RemindersState.off => [const _Off()],
@@ -102,10 +99,8 @@ class _Blocked extends ConsumerWidget {
     final open = ref.watch(reminderDeviceProvider).openSettings;
     return _State(
       words: kIsWeb
-          ? 'Your browser is blocking them. Allow notifications for Resow in '
-                'its settings, then come back.'
-          : 'Your phone is blocking them. Allow notifications for Resow in '
-                'its settings, then come back.',
+          ? 'Allow notifications for Resow in your browser’s settings.'
+          : 'Allow notifications for Resow in your phone’s settings.',
       children: [
         if (open != null)
           RsButton('Open settings', onTap: () => unawaited(open())),

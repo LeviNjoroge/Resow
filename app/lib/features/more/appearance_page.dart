@@ -131,9 +131,8 @@ class _AppearancePageState extends ConsumerState<AppearancePage> {
                     : Padding(
                         padding: const EdgeInsets.only(top: Space.s12),
                         child: RsText(
-                          'The ${_fontNames[_failed]} font did not load, so '
-                          'nothing has changed. Check your internet, then '
-                          'choose it again.',
+                          'The ${_fontNames[_failed]} font did not load. Check '
+                          'your internet, then choose it again.',
                         ),
                       ),
               ),

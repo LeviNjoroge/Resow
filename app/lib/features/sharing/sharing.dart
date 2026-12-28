@@ -143,7 +143,6 @@ String sharingWords(Object error) => switch (error) {
   RelayException(problem: RelayProblem.tooMany) =>
     'Too many tries. Wait a while and try again.',
   RelayException(problem: RelayProblem.tooLarge) || PackageTooLarge() =>
-    'There are too many notes for one link. Leave out some notes or people, '
-        'then try again.',
+    'There are too many notes for one link. Leave some out, then try again.',
   _ => 'That did not work. Nothing has changed. Try again.',
 };

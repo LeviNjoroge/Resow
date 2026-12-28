@@ -28,14 +28,12 @@ class _Iphone extends StatelessWidget {
   @override
   Widget build(BuildContext context) => const RsMoment(
     title: 'Add Resow to your Home Screen',
-    line:
-        'Do this first. Records saved in Safari do not move to the Home '
-        'Screen app.',
+    line: 'Do this first. Records in Safari do not move to the app.',
     children: [
       SizedBox(height: 20),
       RsStep('Tap Share', 'At the bottom of Safari'),
-      RsStep('Choose Add to Home Screen', 'You may need to scroll down'),
-      RsStep('Open Resow from its new icon', 'Then add the first person'),
+      RsStep('Choose Add to Home Screen', 'Scroll down if you need to'),
+      RsStep('Open Resow from its new icon', null),
     ],
   );
 }
@@ -79,7 +77,7 @@ class _Browser extends ConsumerWidget {
     valueListenable: host.canInstall,
     builder: (context, canInstall, _) => RsMoment(
       title: 'Install Resow',
-      line: 'It gets its own icon and opens without internet.',
+      line: 'Opens from its own icon, even offline.',
       children: [
         if (canInstall) ...[
           const SizedBox(height: Space.s32),
@@ -94,8 +92,7 @@ class _Browser extends ConsumerWidget {
           // Some browsers have no way to ask, and some offer it a little later.
           const SizedBox(height: Space.s20),
           const RsText(
-            'Open your browser’s menu and look for Install or Add to Home '
-            'Screen.',
+            'In your browser’s menu, tap Install or Add to Home Screen.',
           ),
           const SizedBox(height: Space.s20),
         ],

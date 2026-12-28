@@ -259,7 +259,10 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Turn on').last);
     await tester.pumpAndSettle();
-    expect(find.textContaining('Your phone is blocking them.'), findsOneWidget);
+    expect(
+      find.text('Allow notifications for Resow in your phone’s settings.'),
+      findsOneWidget,
+    );
     await tester.tap(find.text('Open settings'));
     expect(phone.openedSettings, 1);
     await closeReal(tester, records);
