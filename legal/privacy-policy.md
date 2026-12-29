@@ -1,6 +1,6 @@
 # Resow privacy policy
 
-*In force from 28 December 2026. Applies to the Resow Android app, the web app at resow.lensor.tech/app and the website at resow.lensor.tech.*
+*In force from 29 December 2026. Applies to the Resow Android app, the web app at resow.lensor.tech/app and the website at resow.lensor.tech.*
 
 Resow helps Jehovah's Witnesses remember the people they visit. It is made by Levi Njoroge Jr, in Kenya ("we"). It is not an official app of Jehovah's Witnesses.
 
@@ -52,6 +52,7 @@ Resow asks only when you first use the feature, and you can say no.
 
 - **Supabase** stores the locked packages, web reminder details, feedback and the waitlist, in Ireland (EU). Its own technical logs may include network addresses.
 - **OpenStreetMap** supplies the map. To draw it, your device sends OpenStreetMap and the network that delivers its maps your network address and the area you are looking at. The Android app keeps recently viewed parts of the map on your phone, encrypted, for a short time.
+- **GitHub** delivers the county maps you download in the Android app to use without internet. It receives your network address and which county you downloaded, never who you visit. The map stays on your phone until you delete it. Your phone works out by itself which county to offer.
 - **Cloudflare** delivers our website and web app, and keeps ordinary technical logs. When someone opens a shared link, these may include the link's address, but never the key.
 - **Your browser's notification service**, such as Google's, Apple's or Mozilla's, delivers web reminders.
 - You can download the Android app from our website, and Cloudflare delivers it. If you install Resow from **Google Play** instead, Google Play handles installing and updating it, under its own privacy policy. If you agree to test Resow there, we give Google Play your email address so that it can let you in. We do not give it the address of anyone who has not agreed.

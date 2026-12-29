@@ -10,7 +10,7 @@ Google [does not count](https://support.google.com/googleplay/android-developer/
 | --- | --- | --- |
 | Does the app collect or share user data? | Yes | See the two rows below |
 | Device or other IDs | Collected. Optional. Purpose: fraud prevention, security and compliance | Sharing stores a scrambled network address for about a day. Google counts scrambled identifiers |
-| Location | **Decide once the map provider is chosen** | Map providers may receive the area viewed. Use their published Data safety guidance |
+| Location | **Decide before the listing** | OpenStreetMap receives the area viewed, and GitHub which county map is downloaded. The phone's own position is never sent |
 | Names, addresses, contacts, notes, photos, audio | Not collected | They stay on the device, or leave only in a locked package |
 | Crash logs | Not collected | True only while no crash-reporting tool is added |
 | Encrypted in transit? | Yes | All connections use HTTPS |

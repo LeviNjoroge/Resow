@@ -4,6 +4,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:http/http.dart' show Client;
+import 'package:http/retry.dart';
 import 'package:latlong2/latlong.dart';
 
 import '../../core/data/drift_records.dart';
@@ -19,6 +21,8 @@ import '../../core/widgets/rs_tap.dart';
 import '../records.dart';
 import 'map_cache.dart';
 import 'map_source.dart';
+import 'offline/map_shelf.dart';
+import 'offline/offline_maps.dart';
 import 'tile_client.dart';
 
 final pinsProvider = StreamProvider.autoDispose<List<PinnedPerson>>((
@@ -58,25 +62,7 @@ class MapFrame extends ConsumerStatefulWidget {
 }
 
 class _MapFrameState extends ConsumerState<MapFrame> {
-  late final _client = TileClient(_tilesWork);
-  late final _tiles = NetworkTileProvider(
-    httpClient: _client,
-    silenceExceptions: true,
-    cachingProvider: ref.read(mapCacheProvider),
-    // OpenStreetMap blocks apps that do not say who they are. A browser sets
-    // this itself.
-    headers: {
-      if (!kIsWeb)
-        'User-Agent': 'Resow (tech.lensor.resow; +https://resow.lensor.tech)',
-    },
-  );
   var _tilesFail = false;
-
-  @override
-  void dispose() {
-    _client.close();
-    super.dispose();
-  }
 
   void _tilesWork(bool work) {
     if (mounted && _tilesFail == work) setState(() => _tilesFail = !work);
@@ -115,23 +101,7 @@ class _MapFrameState extends ConsumerState<MapFrame> {
             ),
             children: [
               if (source != null)
-                _Darkened(
-                  palette: dark && source.darkTiles == null ? palette : null,
-                  child: TileLayer(
-                    urlTemplate: dark
-                        ? source.darkTiles ?? source.tiles
-                        : source.tiles,
-                    // Without {r} this would fetch four times as many.
-                    retinaMode:
-                        source.tiles.contains('{r}') &&
-                        RetinaMode.isHighDensity(context),
-                    userAgentPackageName: 'tech.lensor.resow',
-                    tileProvider: _tiles,
-                    tileDisplay: still
-                        ? const TileDisplay.instantaneous()
-                        : const TileDisplay.fadeIn(),
-                  ),
-                ),
+                _Picture(source, dark: dark, onWork: _tilesWork),
               MarkerLayer(markers: widget.markers),
             ],
           ),
@@ -146,6 +116,220 @@ class _MapFrameState extends ConsumerState<MapFrame> {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// OpenStreetMap as it is. Only while it does not answer, the county maps on
+/// this phone take its place, where there are any.
+class _Picture extends ConsumerStatefulWidget {
+  const _Picture(this.source, {required this.dark, required this.onWork});
+
+  final MapSource source;
+  final bool dark;
+
+  /// Whether the reader has a map to look at.
+  final ValueChanged<bool> onWork;
+
+  @override
+  ConsumerState<_Picture> createState() => _PictureState();
+}
+
+class _PictureState extends ConsumerState<_Picture> {
+  /// OpenStreetMap did not answer, and there is a map here to use instead.
+  var _away = false;
+
+  /// The last picture did not come, whether or not there is a map to use.
+  var _failing = false;
+
+  /// Counts the returns, so that the pictures that failed are fetched again.
+  var _returns = 0;
+  Timer? _again;
+  Client? _asking;
+  late MapCamera _camera;
+
+  static const _pause = Duration(seconds: 15);
+
+  @override
+  void dispose() {
+    _again?.cancel();
+    _asking?.close();
+    super.dispose();
+  }
+
+  bool _covers(LatLng spot) =>
+      ref.read(mapShelfProvider)?.covers(spot, _camera.zoom) ?? false;
+
+  bool get _coversAll {
+    if (_camera.size == MapCamera.kImpossibleSize) return false;
+    final seen = _camera.visibleBounds;
+    return [
+      for (final up in const [0.0, 0.5, 1.0])
+        for (final along in const [0.0, 0.5, 1.0])
+          LatLng(
+            seen.south + (seen.north - seen.south) * up,
+            seen.west + (seen.east - seen.west) * along,
+          ),
+    ].every(_covers);
+  }
+
+  void _work(bool work) {
+    if (!mounted) return;
+    _failing = !work;
+    if (!work && _covers(_camera.center)) return _leave();
+    // On a weak connection some pictures come and some do not. The map would
+    // flicker between the two, so only [_ask] ends it.
+    if (!work || !_away) widget.onWork(work);
+  }
+
+  void _leave() {
+    if (_away || !mounted) return;
+    setState(() => _away = true);
+    _again = Timer.periodic(_pause, (_) => unawaited(_ask()));
+  }
+
+  /// Asks for the one picture in the middle, to learn whether the rest would
+  /// come.
+  Future<void> _ask() async {
+    if (_asking != null || !TickerMode.valuesOf(context).enabled) return;
+    final client = _asking = ref.read(tileInternetProvider)();
+    var back = false;
+    try {
+      final z = _camera.zoom.round().clamp(0, 19);
+      final (:x, :y) = tileAt(_camera.center, z);
+      final address = widget.source.tiles
+          .replaceAll('{z}', '$z')
+          .replaceAll('{x}', '$x')
+          .replaceAll('{y}', '$y')
+          .replaceAll('{r}', '');
+      final answer = await client
+          .get(Uri.parse(address), headers: _whoAsks)
+          .timeout(tilePatience);
+      back = answer.statusCode == 200;
+    } on Object {
+      // Still away.
+    } finally {
+      client.close();
+      _asking = null;
+    }
+    if (!back || !mounted) return;
+    _again?.cancel();
+    setState(() {
+      _away = _failing = false;
+      _returns++;
+    });
+    widget.onWork(true);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = Look.of(context).palette;
+    final shelf = ref.watch(mapShelfProvider);
+    // Looks again when a map arrives or goes.
+    if (shelf != null) ref.watch(offlineMapsProvider);
+    _camera = MapCamera.of(context);
+    // The maps here may open, or come into view, after the pictures failed.
+    if (_failing && !_away && _covers(_camera.center)) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _leave());
+    }
+    final whole = _away && _coversAll;
+    if (whole) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) widget.onWork(true);
+      });
+    }
+    return Stack(
+      children: [
+        if (!whole)
+          _Darkened(
+            key: ValueKey(_returns),
+            palette: widget.dark && widget.source.darkTiles == null
+                ? palette
+                : null,
+            child: _Online(
+              widget.source,
+              dark: widget.dark,
+              onWork: _work,
+              onSlow: () {
+                _failing = true;
+                if (_covers(_camera.center)) _leave();
+              },
+            ),
+          ),
+        if (_away && shelf != null)
+          shelf.draw(
+            palette: palette,
+            still: MediaQuery.disableAnimationsOf(context),
+          ),
+      ],
+    );
+  }
+}
+
+/// OpenStreetMap blocks apps that do not say who they are. A browser sets this
+/// itself.
+const _whoAsks = {
+  if (!kIsWeb)
+    'User-Agent': 'Resow (tech.lensor.resow; +https://resow.lensor.tech)',
+};
+
+/// OpenStreetMap's own pictures, fetched as they are looked at.
+class _Online extends ConsumerStatefulWidget {
+  const _Online(
+    this.source, {
+    required this.dark,
+    required this.onWork,
+    required this.onSlow,
+  });
+
+  final MapSource source;
+  final bool dark;
+  final ValueChanged<bool> onWork;
+  final VoidCallback onSlow;
+
+  @override
+  ConsumerState<_Online> createState() => _OnlineState();
+}
+
+class _OnlineState extends ConsumerState<_Online> {
+  // An answer may come after the pictures were no longer needed.
+  late final _client = TileClient(
+    (work) {
+      if (mounted) widget.onWork(work);
+    },
+    onSlow: () {
+      if (mounted) widget.onSlow();
+    },
+    inner: RetryClient(ref.read(tileInternetProvider)(), retries: 1),
+  );
+  late final _tiles = NetworkTileProvider(
+    httpClient: _client,
+    silenceExceptions: true,
+    cachingProvider: ref.read(mapCacheProvider),
+    headers: {..._whoAsks},
+  );
+
+  @override
+  void dispose() {
+    _client.close();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final source = widget.source;
+    return TileLayer(
+      urlTemplate: widget.dark
+          ? source.darkTiles ?? source.tiles
+          : source.tiles,
+      // Without {r} this would fetch four times as many.
+      retinaMode:
+          source.tiles.contains('{r}') && RetinaMode.isHighDensity(context),
+      userAgentPackageName: 'tech.lensor.resow',
+      tileProvider: _tiles,
+      tileDisplay: MediaQuery.disableAnimationsOf(context)
+          ? const TileDisplay.instantaneous()
+          : const TileDisplay.fadeIn(),
     );
   }
 }
@@ -194,7 +378,7 @@ class _Credit extends ConsumerWidget {
 /// Turns a light map into a dark one: white becomes the ground colour, black
 /// comes near the ink. The pins above keep their colours.
 class _Darkened extends StatelessWidget {
-  const _Darkened({required this.palette, required this.child});
+  const _Darkened({super.key, required this.palette, required this.child});
 
   /// Null leaves the map as it is.
   final Palette? palette;

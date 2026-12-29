@@ -1,0 +1,52 @@
+name: County maps for offline use
+
+# Started by hand, and only when the maps are made or renewed. Cuts one map for each county and puts them in a release,
+# where the Android app fetches the county someone asked for. docs/decisions/0007-map.md explains it.
+# Never change a release that is out: phones check each file against its list. Renew the maps under a new name, and
+# put that name in app/lib/features/map/offline/offline_maps.dart.
+on:
+  workflow_dispatch:
+    inputs:
+      name:
+        description: Name of the release
+        default: maps-1
+        required: true
+
+permissions:
+  contents: write
+
+concurrency: county-maps
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ github.token }}
+      NAME: ${{ inputs.name }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Check the name, and stop if it is already out
+        run: |
+          [[ $NAME =~ ^maps-[0-9]+$ ]]
+          if gh release view "$NAME" >/dev/null 2>&1; then
+            echo "::error::$NAME is already out. Choose the next number."
+            exit 1
+          fi
+
+      - name: Get the tool, and cut the maps
+        run: |
+          go install github.com/protomaps/go-pmtiles@v1.28.0
+          mv "$(go env GOPATH)/bin/go-pmtiles" "$(go env GOPATH)/bin/pmtiles"
+          PATH="$(go env GOPATH)/bin:$PATH" app/tool/maps/build.sh "$RUNNER_TEMP/maps"
+
+      - name: Release them
+        run: |
+          gh release create "$NAME" --draft --target "$GITHUB_SHA" --latest=false --title "County maps ${NAME#maps-}" \
+            --notes "Maps of Kenya's counties for using Resow without internet. The app fetches them itself. Map data © OpenStreetMap contributors, under the Open Database License (openstreetmap.org/copyright). Cut from the Protomaps basemap."
+          gh release upload "$NAME" "$RUNNER_TEMP"/maps/*.pmtiles "$RUNNER_TEMP/maps/index.json"
+          gh release edit "$NAME" --draft=false --latest=false

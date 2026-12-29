@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -11,6 +13,7 @@ import '../../core/widgets/rs_ask.dart';
 import '../../core/widgets/rs_buttons.dart';
 import '../../core/widgets/rs_hold_button.dart';
 import '../../core/widgets/rs_page.dart';
+import '../map/offline/map_offer.dart';
 import '../records.dart';
 import 'parts.dart';
 import 'people_providers.dart';
@@ -86,7 +89,17 @@ class _EditState extends ConsumerState<_Edit> {
       stage: _form.stage,
       picture: _form.picture,
     );
-    if (mounted) backToPeople(context);
+    if (!mounted) return;
+    if (_form.pin != widget.person.details.pin) {
+      unawaited(
+        offerMap(
+          GoRouter.of(context),
+          ProviderScope.containerOf(context, listen: false),
+          [?_form.pin],
+        ),
+      );
+    }
+    backToPeople(context);
   });
 
   Future<void> _delete() async {

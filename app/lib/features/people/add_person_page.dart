@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -9,6 +11,7 @@ import '../../core/theme/icons.g.dart';
 import '../../core/theme/look.dart';
 import '../../core/widgets/rs_buttons.dart';
 import '../../core/widgets/rs_page.dart';
+import '../map/offline/map_offer.dart';
 import '../records.dart';
 import 'parts.dart';
 import 'people_providers.dart';
@@ -96,6 +99,13 @@ class _AddState extends ConsumerState<_Add> {
         picture: _form.picture,
       );
       if (!mounted) return;
+      unawaited(
+        offerMap(
+          GoRouter.of(context),
+          ProviderScope.containerOf(context, listen: false),
+          [?_form.pin],
+        ),
+      );
       if (restore != null && context.canPop()) {
         context.pop();
       } else {

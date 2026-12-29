@@ -200,7 +200,7 @@ Anyone holding an unused link can open it, so the sender can cancel a share unti
 | App | Flutter | One codebase for Android and the web app |
 | Storage | SQLite with encryption, through Drift | The key sits in the phone’s secure storage |
 | Reminders | Local notifications | Rescheduled after a restart. Android 14 [denies exact alarms by default](https://developer.android.com/about/versions/14/changes/schedule-exact-alarms) for most new apps, so test on real phones |
-| Map | OpenStreetMap, online | OpenStreetMap’s public tiles [do not allow offline use](https://operations.osmfoundation.org/policies/tiles/), so saved areas need another source |
+| Map | OpenStreetMap online, and a county at a time offline on Android | OpenStreetMap’s public tiles [do not allow offline use](https://operations.osmfoundation.org/policies/tiles/), so the county maps are our own files, made from the same data |
 | Relay | Supabase, holding only locked packages, push addresses and times | Size limit, rate limit, and no logging of link contents |
 | Links | Android App Links on resow.lensor.tech | Opens the app directly |
 
@@ -351,7 +351,7 @@ Frontend Design is the most-installed Claude Code plugin, with about 1.13 millio
 - [ ] Is resow.lensor.tech the long-term home for the web app, before anyone saves records there?
 - [x] Is an opt-in reminder server acceptable for the web app, if it never stores names?
 - [x] Which map provider? OpenStreetMap, see `docs/decisions/0007-map.md`.
-- [ ] Is offline map viewing needed?
+- [x] Is offline map viewing needed? Yes, by county, on Android. See `docs/decisions/0007-map.md`.
 - [ ] Are the hour goals right for regular, auxiliary and campaign months?
 - [ ] Does JW Library’s share button send a title as well as a link? Test on a phone. (Left out of 1.0.1, see T2.)
 - [ ] Does the share relay need registration in Kenya?

@@ -10,7 +10,7 @@ import '../welcome/first_run.dart';
 /// says what to put here. Written down, so that nothing is read or worked out
 /// when Resow starts.
 const policyNow =
-    '0b188e6ef0069f196ee4511143656edb87a963ad23c4432bfe428a7486dd21d5';
+    'addb99719a76ecc8069fa88214c0de0fa3ebca707818a4b210745e6b91064135';
 
 /// The policy in 1.0.0, which did not write down what it showed. Never change
 /// this one.

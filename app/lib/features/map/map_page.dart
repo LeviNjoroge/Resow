@@ -24,6 +24,8 @@ import '../when.dart';
 import 'map_frame.dart';
 import 'map_pin.dart';
 import 'map_sheets.dart';
+import 'offline/map_offer.dart';
+import 'offline/offline_maps.dart';
 import 'place_page.dart';
 import 'whereabouts.dart';
 
@@ -48,6 +50,11 @@ class _MapPageState extends ConsumerState<MapPage> {
   /// Runs after a tap on "Show where I am", until there is an answer.
   Timer? _patience;
   var _ready = false;
+
+  /// Until the reader was asked about the map of their county. Once each time
+  /// the map comes to the front, and then [offerMap] decides.
+  var _mayOffer = false;
+  Timer? _offerAnyway;
 
   /// The map opens where the reader is. After that, or once they have moved it
   /// or chosen someone, it stays where they left it.
@@ -74,20 +81,52 @@ class _MapPageState extends ConsumerState<MapPage> {
     final visible = TickerMode.valuesOf(context).enabled;
     if (visible == _visible) return;
     _visible = visible;
+    _offerAnyway?.cancel();
+    _mayOffer = visible && ref.read(mapShelfProvider) != null;
     if (!visible) return _where.release();
     _where.hold();
-    if (!_settled) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted && _visible) {
-          unawaited(_once(() => findReader(context, ref, title: _showMe)));
-        }
-      });
-    }
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted || !_visible) return;
+      if (!_settled) {
+        await _once(() => findReader(context, ref, title: _showMe));
+      }
+      await _offer();
+    });
   }
+
+  /// The county the reader is in, or without a position the one with most of
+  /// their people.
+  Future<void> _offer({bool anyway = false}) => _once(() async {
+    if (!_mayOffer || !_visible) return;
+    bool waits() => _where.here == null && !_where.lost && !anyway;
+    // The place may come while the phone is asked.
+    if (waits() && await _where.allowed() && waits()) {
+      // [_changed] comes back with the place, unless there is none to find.
+      _offerAnyway?.cancel();
+      _offerAnyway = Timer(patience, () => unawaited(_offer(anyway: true)));
+      return;
+    }
+    if (!mounted) return;
+    final records = await ref.read(localRecordsProvider.future);
+    final here = _where.here;
+    final pins = here != null
+        ? [(latitude: here.latitude, longitude: here.longitude)]
+        : [for (final person in await records.watchPins().first) person.pin];
+    if (!mounted || !_visible) return;
+    _offerAnyway?.cancel();
+    _mayOffer = false;
+    await offerMap(
+      GoRouter.of(context),
+      ProviderScope.containerOf(context, listen: false),
+      pins,
+      still: () => mounted && _visible,
+    );
+  });
 
   @override
   void dispose() {
     _patience?.cancel();
+    _offerAnyway?.cancel();
     _where.removeListener(_changed);
     if (_visible) _where.release();
     _map.dispose();
@@ -104,6 +143,7 @@ class _MapPageState extends ConsumerState<MapPage> {
       if (_where.here != null) _patience?.cancel();
     }
     _toReader();
+    if (_mayOffer && (_where.here != null || _where.lost)) unawaited(_offer());
   }
 
   void _toReader() {
@@ -188,6 +228,13 @@ class _MapPageState extends ConsumerState<MapPage> {
         _closed = false;
       });
       _say('Location added');
+      unawaited(
+        offerMap(
+          GoRouter.of(context),
+          ProviderScope.containerOf(context, listen: false),
+          [pin],
+        ),
+      );
     } on Object {
       _say('This did not save. Try again.');
     }

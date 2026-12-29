@@ -34,6 +34,7 @@ Cleaning up is done by the `purge_expired` job. Check that it runs, because ever
 | --- | --- | --- | --- |
 | Supabase | Everything in the server table except emails, plus technical logs | Database in Ireland (EU). It says [logs are stored in the EU](https://supabase.com/legal/privacy-resources/data-residency-and-transfers-faq) | [ ] Data processing terms accepted on ____ |
 | OpenStreetMap Foundation | Network address, map area viewed | Its servers are in many countries, through a delivery network ([its policy](https://osmfoundation.org/wiki/Privacy_Policy)) | No contract with us. Its [tile rules](https://operations.osmfoundation.org/policies/tiles/) apply |
+| GitHub | Network address, which county map is downloaded (Android, only when someone asks for one) | Outside Kenya | Its standard terms |
 | Cloudflare | Network address, pages opened, address of shared links without the key | [ ] To confirm | [ ] |
 | Google Play | A tester's email address, only after that person has agreed to test | Outside Kenya | Its standard terms |
 | Google, Apple, Mozilla | Web push delivery | Outside Kenya | Their standard terms |

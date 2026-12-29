@@ -14,6 +14,7 @@ import 'core/theme/look.dart';
 import 'core/theme/palette.dart';
 import 'core/theme/palettes.g.dart';
 import 'core/theme/type.dart';
+import 'features/map/offline/offline_maps.dart';
 import 'features/lock/lock_gate.dart';
 import 'features/sharing/arrivals.dart';
 import 'features/web_app/web_host.dart';
@@ -46,8 +47,9 @@ class _ResowAppState extends ConsumerState<ResowApp> {
       arrivals.put(link.toString());
       _router.push(Routes.openShared);
     });
-    // Both work for as long as the app is open, whatever screen shows.
+    // These work for as long as the app is open, whatever screen shows.
     ref
+      ..listenManual(waitingMapsProvider, (_, _) {})
       ..listenManual(reminderKeeperProvider, (_, _) {})
       ..listenManual(tappedReminderProvider, (_, next) {
         if (next.value case final route?) _open(route);
