@@ -192,6 +192,13 @@ if (part !== 'site') {
   await f.roll(6)
   await f.press('keep', 'Save', 26)
   f.stop()
+  await f.wait(1500)
+
+  // Saving a place asks about the map of its county. Only on Android: dev/trial.dart lets the browser ask too.
+  f.start('maps')
+  await f.roll(12)
+  await f.press('download', 'Download', 110)
+  f.stop()
   await f.wait(3500)
 
   await f.tap(/^Anna the tailor/)
@@ -287,6 +294,12 @@ if (part !== 'site') {
   await real(400)
   await f.type('Ask how his first day went.')
   await f.roll(10)
+  await f.press('items', /^Left or shown/, 22)
+  await f.press('title', /^Add a title/, 6, true)
+  await real(400)
+  await f.type('Tract about families', 1)
+  await f.press('add', 'Add', 14)
+  await f.press('back', 'Back', 22)
   await f.press('save', 'Save', 40)
   f.stop()
   await context.close()

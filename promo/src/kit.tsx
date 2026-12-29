@@ -69,6 +69,7 @@ export type Look = { at: number; zoom: number; y: number; from?: number; length?
 /** The part of the picture that the phone may fill, from top to bottom. */
 export type View = { from: number; to: number }
 export type Touch = { at: number; x: number; y: number }
+export type Drag = { from: number; to: number; at: [number, number]; by: [number, number] }
 export type Mark = { at: number; until: number; x: number; y: number; w: number; h: number }
 
 export const W = 390, H = 844, BAR = 38, EDGE = 11
@@ -134,7 +135,7 @@ export function glance(looks: Look[], view: View, f: number) {
 }
 
 /** The one phone of the film. It stays where it is while its screens change, and comes closer to what is being said. */
-export const Phone: React.FC<{ plays: Play[]; looks: Look[]; touches: Touch[]; rings: Mark[]; drag?: { from: number; to: number; at: [number, number]; by: [number, number] }; centre: number; view?: View }> = ({ plays, looks, touches, rings, drag, centre, view = { from: 44, to: 1036 } }) => {
+export const Phone: React.FC<{ plays: Play[]; looks: Look[]; touches: Touch[]; rings: Mark[]; drags: Drag[]; centre: number; view?: View }> = ({ plays, looks, touches, rings, drags, centre, view = { from: 44, to: 1036 } }) => {
   const f = useCurrentFrame()
   const { zoom, y, from } = glance(looks, view, f)
   const tall = FULL * zoom, middle = (from + view.to) / 2
@@ -143,7 +144,6 @@ export const Phone: React.FC<{ plays: Play[]; looks: Look[]; touches: Touch[]; r
   let now = 0
   while (now + 1 < plays.length && f >= plays[now + 1].at) now++
   const mixing = now > 0 && f < plays[now].at + 10
-  const dragging = drag && move(f, drag.from, drag.to - drag.from, 0, 1, Easing.bezier(0.4, 0, 0.6, 1))
   return (
     <div style={{ position: 'absolute', left: centre - (W / 2 + EDGE) * zoom, top, width: W + EDGE * 2, height: FULL, transform: `scale(${zoom})`, transformOrigin: '0 0' }}>
       <div style={{ position: 'absolute', inset: 0, borderRadius: 50, background: '#121912', boxShadow: `${shade(40, 80, 0.26)}, ${shade(8, 24, 0.16)}` }} />
@@ -156,9 +156,9 @@ export const Phone: React.FC<{ plays: Play[]; looks: Look[]; touches: Touch[]; r
           return o <= 0 ? null : <div key={i} style={{ position: 'absolute', left: r.x, top: BAR + r.y, width: r.w, height: r.h, borderRadius: Math.min(r.h / 2, 16), boxShadow: `0 0 0 3px ${C.accent}, 0 0 0 9px rgba(144,187,144,.5)`, opacity: o, transform: `scale(${move(f, r.at, 14, 1.06, 1)})` }} />
         })}
         {touches.map((t, i) => <Finger key={i} {...t} f={f} />)}
-        {drag && f > drag.from - 10 && f < drag.to + 12 && (
-          <div style={{ position: 'absolute', left: drag.at[0] + drag.by[0] * dragging! - 23, top: BAR + drag.at[1] + drag.by[1] * dragging! - 23, width: 46, height: 46, borderRadius: 99, background: 'rgba(41,76,42,.42)', boxShadow: 'inset 0 0 0 2.5px rgba(255,255,255,.9)', opacity: Math.min(move(f, drag.from - 9, 8), move(f, drag.to + 2, 9, 1, 0)) }} />
-        )}
+        {drags.map((drag) => ({ ...drag, done: move(f, drag.from, drag.to - drag.from, 0, 1, Easing.bezier(0.4, 0, 0.6, 1)) })).map((drag) => f > drag.from - 10 && f < drag.to + 12 && (
+          <div key={drag.from} style={{ position: 'absolute', left: drag.at[0] + drag.by[0] * drag.done - 23, top: BAR + drag.at[1] + drag.by[1] * drag.done - 23, width: 46, height: 46, borderRadius: 99, background: 'rgba(41,76,42,.42)', boxShadow: 'inset 0 0 0 2.5px rgba(255,255,255,.9)', opacity: Math.min(move(f, drag.from - 9, 8), move(f, drag.to + 2, 9, 1, 0)) }} />
+        ))}
       </div>
     </div>
   )

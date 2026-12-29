@@ -1,6 +1,6 @@
 import React from 'react'
 import { AbsoluteFill, Img, interpolate, staticFile, useCurrentFrame } from 'remotion'
-import { C, clamp, FONT, inOut, type Look, type Mark, mark, move, out, Phone, type Play, Rise, shade, type Touch, Up } from './kit'
+import { C, clamp, type Drag, FONT, inOut, type Look, type Mark, mark, move, out, Phone, type Play, Rise, shade, type Touch, Up } from './kit'
 import { cue, type Key, scene } from './timing'
 
 /* ================= 1 and 2: the notebook, then the name ================= */
@@ -114,6 +114,7 @@ export const STEPS: [Key, string, string][] = [
   ['get', 'Get Resow', ''],
   ['add', 'Add someone', 'Only a name is needed.'],
   ['pin', 'Save the place', 'So you can find it again.'],
+  ['maps', 'Keep the map', ''],
   ['plan', 'Plan a visit', ''],
   ['log', 'Log the visit', 'Say goodbye first. Write it down after.'],
   ['study', 'Keep the lesson', 'Pick up where you stopped.'],
@@ -139,6 +140,7 @@ export const Notice: React.FC<{ when: string; line: string; width?: number }> = 
 /** The short lines that join the headline as they are said. */
 export const FACTS: Partial<Record<Key, [text: string, at: number][]>> = {
   get: [['Android: download the app', cue('get', 'android') - 3], ['Other devices: use the web app', cue('get', 'other') - 3]],
+  maps: [['On Android', cue('maps', 'android') - 3], ['See it without internet', cue('maps', 'even') - 3]],
   share: [['Ask the person first', cue('share', 'ask') - 3], ['What you share is encrypted', cue('share', 'encrypted') - 3], ['The link works once', cue('share', 'works') - 3]],
   backup: [['Choose a passphrase', cue('backup', 'choose') - 3], ['Keep it safe. We can’t reset it.', cue('backup', 'keep') - 3]],
 }
@@ -198,13 +200,14 @@ export function story() {
   const taps: Record<string, [string, number][]> = {
     add: [['studies', cue('add', 'studies') - 4], ['add', cue('add', 'add', 1) + 8], ['name', cue('add', 'type') - 6]],
     pin: [['location', cue('pin', 'location') + 2], ['save', cue('pin', 'save') - 10], ['keep', cue('pin', 'save') + 20]],
+    maps: [['download', cue('maps', 'download') - 2]],
     plan: [['plan', cue('plan', 'plan') + 8], ['day', cue('plan', 'day') - 7], ['time', cue('plan', 'time') - 8], ['hour', cue('plan', 'time') + 12], ['save', cue('plan', 'turn') + 2], ['on', cue('plan', 'turn') + 36]],
-    log: [['log', cue('log', 'log') + 4], ['talked', cue('log', 'write') - 4], ['next', cue('log', 'start') - 12], ['save', cue('log', 'it') - 14]],
+    log: [['log', cue('log', 'log') + 4], ['talked', cue('log', 'write') - 4], ['next', cue('log', 'start') - 12], ['items', cue('log', 'add') - 12], ['title', cue('log', 'add') + 4], ['add', cue('log', 'left') - 4], ['back', cue('log', 'showed') + 3], ['save', cue('log', 'it') - 17]],
     study: [['lesson', cue('study', 'write') - 18], ['field', cue('study', 'lesson') - 8], ['save', cue('study', 'know') - 8]],
     share: [['menu', cue('share', 'friend') - 18], ['over', cue('share', 'visit') - 14], ['friend', cue('share', 'visit') + 10], ['you', cue('share', 'ask') - 14], ['down', cue('share', 'ask') + 9], ['agreed', cue('share', 'first') + 14]],
     backup: [['more', cue('backup', 'open') - 6], ['open', cue('backup', 'back') + 2], ['first', cue('backup', 'choose') - 1], ['second', cue('backup', 'passphrase') + 16], ['go', cue('backup', 'passphrase') + 49]],
   }
-  const clocks: Record<string, string> = { add: '2:40', pin: '2:41', plan: '2:42', log: '3:40', study: '4:05', share: '4:20', backup: '4:30' }
+  const clocks: Record<string, string> = { add: '2:40', pin: '2:41', maps: '2:41', plan: '2:42', log: '3:40', study: '4:05', share: '4:20', backup: '4:30' }
   const film = (clip: Key): Play => ({
     clip, at: starts(clip), clock: clocks[clip],
     beats: [[starts(clip), 0], ...taps[clip].map(([name, at]): [number, number] => [at, m(clip, name)])],
@@ -215,12 +218,15 @@ export function story() {
   pin.beats!.splice(2, 0, [drag.from - 1, m('pin', 'drag') - 1], [drag.from, m('pin', 'drag')])
   pin.map = [m('pin', 'location') + 1, m('pin', 'save') + 6]
 
+  // The downloaded map, moved by a finger.
+  const county: Play = { clip: 'county', at: cue('maps', 'county') + 14, clock: '2:41', beats: [[cue('maps', 'county') + 14, 0], [cue('maps', 'even') - 8, 1]], map: [0, 999] }
+
   const site: Play[] = [
     { clip: 'site', at: scene('get').from - 20, clock: '9:10' },
     { clip: 'site-android', at: cue('get', 'install') + 8, clock: '9:10' },
     { clip: 'site-other', at: cue('get', 'other') + 12, clock: '9:10' },
   ]
-  const plays = [...site, film('add'), pin, film('plan'), film('log'), film('study'), film('share'), film('backup')]
+  const plays = [...site, film('add'), pin, film('maps'), county, film('plan'), film('log'), film('study'), film('share'), film('backup')]
 
   const touches: Touch[] = [
     { at: cue('get', 'install') + 4, ...centreOf('site', 'install') },
@@ -239,7 +245,10 @@ export function story() {
     ring('share', 'make', cue('share', 'make') - 2, cue('share', 'encrypted') + 30),
   ]
 
-  return { plays, touches, rings, drag: { ...drag, at: [mark('pin', 'drag').x, mark('pin', 'drag').y] as [number, number], by: [46, 58] as [number, number] } }
+  return { plays, touches, rings, drags: [
+    { ...drag, at: [mark('pin', 'drag').x, mark('pin', 'drag').y], by: [46, 58] },
+    { from: cue('maps', 'even') - 8, to: cue('maps', 'even') + 37, at: [mark('county', 'drag').x, mark('county', 'drag').y], by: [60, 110] },
+  ] as Drag[] }
 }
 
 export const Steps: React.FC = () => {
@@ -251,10 +260,14 @@ export const Steps: React.FC = () => {
     { at: scene('add').from - 14, zoom: 1.07, y: 422 },
     { at: cue('add', 'type') - 14, zoom: 1.5, y: 180 },
     { at: cue('pin', 'map') - 6, zoom: 1.1, y: 422 },
+    { at: scene('maps').from - 10, zoom: 1.3, y: 700 },
+    { at: cue('maps', 'county') + 4, zoom: 1.2, y: 340 },
     { at: scene('plan').from - 10, zoom: 1.3, y: 240 },
     { at: cue('plan', 'turn') - 34, zoom: 1.3, y: 700 },
     { at: cue('plan', 'hear') + 4, zoom: 1.4, y: 240 },
     { at: scene('log').from - 14, zoom: 1.4, y: 240 },
+    { at: cue('log', 'next') + 10, zoom: 1.4, y: 300 },
+    { at: cue('log', 'it') - 12, zoom: 1.4, y: 240 },
     { at: scene('study').from - 14, zoom: 1.4, y: 200 },
     { at: scene('share').from - 14, zoom: 1.1, y: 422 },
     { at: cue('share', 'visit') + 30, zoom: 1.4, y: 640 },

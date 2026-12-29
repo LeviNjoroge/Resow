@@ -2,7 +2,7 @@
 import vo from './vo.json'
 
 export const FPS = 30
-export type Key = 'hook' | 'brand' | 'get' | 'add' | 'pin' | 'plan' | 'log' | 'study' | 'share' | 'backup' | 'cta'
+export type Key = 'hook' | 'brand' | 'get' | 'add' | 'pin' | 'maps' | 'plan' | 'log' | 'study' | 'share' | 'backup' | 'cta'
 type Spoken = { key: Key; text: string; seconds: number; words: { w: string; t: number; d: number }[] }
 export const VO = vo as Spoken[]
 

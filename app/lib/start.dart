@@ -4,6 +4,7 @@ import 'package:app_links/app_links.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'app.dart';
@@ -23,8 +24,12 @@ import 'features/sharing/arrivals.dart';
 import 'features/welcome/first_run.dart';
 import 'features/welcome/nudges.dart';
 
-/// The whole app on this device. [open] gives the records.
-Future<void> startResow(Future<LocalRecords> Function() open) async {
+/// The whole app on this device. [open] gives the records. Only dev/ puts
+/// something else in the place of a part.
+Future<void> startResow(
+  Future<LocalRecords> Function() open, {
+  List<Override> instead = const [],
+}) async {
   WidgetsFlutterBinding.ensureInitialized();
   // Not awaited: the first frame does not wait for the records, but they get
   // ready next to it. "Try again" opens them anew.
@@ -62,6 +67,7 @@ Future<void> startResow(Future<LocalRecords> Function() open) async {
         // A browser opens a link as an ordinary address instead.
         if (!kIsWeb)
           incomingLinksProvider.overrideWithValue(AppLinks().uriLinkStream),
+        ...instead,
       ],
       child: const ResowApp(),
     ),

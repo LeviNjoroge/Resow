@@ -3,7 +3,7 @@ import { getImage } from 'astro:assets';
 import still from '../../films/tutorial.png';
 import at from '../generated/films.json';
 
-export const seconds = 104;
+export const seconds = 115;
 export const published = '2026-12-29';
 export const files = at as { tutorial: string; captions: string };
 

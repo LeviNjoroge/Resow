@@ -1,6 +1,6 @@
 # The Resow tutorial video
 
-A film of about 100 seconds, 1920 by 1080, 30 frames a second. It is made in code with
+A film of just under two minutes, 1920 by 1080, 30 frames a second. It is made in code with
 [Remotion](https://www.remotion.dev). The phone shows the real app with invented people, and everything on
 screen follows the words of the voice.
 
@@ -32,7 +32,12 @@ You need Node 22 or later, Python 3, ffmpeg and Flutter. Run all of this in `pro
    npm run prepare-files          copies the logo and the font
    npm run music                  the music
    node scripts/capture.mjs       films the app and the website, about 4 minutes
+   node scripts/offline-map.mjs FOLDER   films the downloaded map, about 1 minute
    ```
+
+   `FOLDER` holds `nairobi.pmtiles`, from the release `maps-1`. Only the Android app can download maps, and a browser
+   cannot film that. So `dev/trial.dart` lets the browser show the question, and the map itself is drawn by the app's
+   own code in a test, with no internet.
 
    The voice is in Git already, in `public/vo/`. It is only recorded again when the words change.
 
@@ -58,7 +63,7 @@ For the website, a lighter copy, its captions and the picture shown before it pl
 ```
 ffmpeg -i out/resow-tutorial.mp4 -c:v libx264 -preset slow -crf 26 -tune animation -pix_fmt yuv420p -c:a aac -b:a 96k -ac 1 -movflags +faststart ../website/films/tutorial.mp4
 (echo WEBVTT; echo; sed 's/\([0-9][0-9]:[0-9][0-9]\),\([0-9]\{3\}\)/\1.\2/g' out/resow-tutorial.srt) > ../website/films/captions.vtt
-ffmpeg -ss 60 -i out/resow-tutorial.mp4 -frames:v 1 ../website/films/tutorial.png
+ffmpeg -ss 67 -i out/resow-tutorial.mp4 -frames:v 1 ../website/films/tutorial.png
 ```
 
 
@@ -107,6 +112,7 @@ Every sentence must be true of the released app. Check it in the app before you 
 | `scripts/pauses.py` | The pauses between sentences |
 | `scripts/music.mjs` | The music, made in code |
 | `scripts/capture.mjs` | Films the app and the website |
+| `scripts/offline-map.mjs`, `offline_map_film.dart` | Films the downloaded map |
 | `src/timing.ts` | When each scene and caption comes |
 | `src/scenes.tsx` | The scenes, and what happens on the phone in both films |
 | `src/Upright.tsx` | The layout of the film for a phone |
