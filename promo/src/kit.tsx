@@ -64,7 +64,10 @@ export const mark = (clip: string, name: string) => {
 
 /** One clip on the phone. `beats` ties frames of the film to frames of the clip: it plays from each and rests before the next. */
 export type Play = { clip: string; at: number; beats?: [film: number, clip: number][]; clock: string; map?: [from: number, to: number] }
-export type Look = { at: number; zoom: number; y: number }
+/** `y` is the height on the screen that stands in the middle. `from` moves the top of the view, and `length` is how long the move takes. */
+export type Look = { at: number; zoom: number; y: number; from?: number; length?: number }
+/** The part of the picture that the phone may fill, from top to bottom. */
+export type View = { from: number; to: number }
 export type Touch = { at: number; x: number; y: number }
 export type Mark = { at: number; until: number; x: number; y: number; w: number; h: number }
 
@@ -118,18 +121,25 @@ const Finger: React.FC<Touch & { f: number }> = ({ x, y, at, f }) => {
   )
 }
 
-/** The one phone of the film. It stays where it is while its screens change, and comes closer to what is being said. */
-export const Phone: React.FC<{ plays: Play[]; looks: Look[]; touches: Touch[]; rings: Mark[]; drag?: { from: number; to: number; at: [number, number]; by: [number, number] }; centre: number }> = ({ plays, looks, touches, rings, drag, centre }) => {
-  const f = useCurrentFrame()
-  let zoom = looks[0].zoom, y = looks[0].y
+/** Where the phone is looked at on one frame. */
+export function glance(looks: Look[], view: View, f: number) {
+  let { zoom, y } = looks[0], from = looks[0].from ?? view.from
   for (const look of looks.slice(1)) {
-    const p = move(f, look.at, 34, 0, 1, inOut)
+    const p = move(f, look.at, look.length ?? 34, 0, 1, inOut)
     zoom += (look.zoom - zoom) * p
     y += (look.y - y) * p
+    from += ((look.from ?? view.from) - from) * p
   }
-  const tall = FULL * zoom, room = 44
-  const wanted = 540 - (EDGE + BAR + y) * zoom
-  const top = tall <= 1080 - room * 2 ? (1080 - tall) / 2 : Math.min(room, Math.max(1080 - room - tall, wanted))
+  return { zoom, y, from }
+}
+
+/** The one phone of the film. It stays where it is while its screens change, and comes closer to what is being said. */
+export const Phone: React.FC<{ plays: Play[]; looks: Look[]; touches: Touch[]; rings: Mark[]; drag?: { from: number; to: number; at: [number, number]; by: [number, number] }; centre: number; view?: View }> = ({ plays, looks, touches, rings, drag, centre, view = { from: 44, to: 1036 } }) => {
+  const f = useCurrentFrame()
+  const { zoom, y, from } = glance(looks, view, f)
+  const tall = FULL * zoom, middle = (from + view.to) / 2
+  const wanted = middle - (EDGE + BAR + y) * zoom
+  const top = tall <= view.to - from ? middle - tall / 2 : Math.min(from, Math.max(view.to - tall, wanted))
   let now = 0
   while (now + 1 < plays.length && f >= plays[now + 1].at) now++
   const mixing = now > 0 && f < plays[now].at + 10

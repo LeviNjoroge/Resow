@@ -28,11 +28,11 @@ const scribble = (row: number) => {
 }
 const ROWS = [0, 1, 2, 3, 4, 5].map(scribble)
 
-const Notebook: React.FC<{ at: number; fade: number }> = ({ at, fade }) => {
+export const Notebook: React.FC<{ at: number; fade: number; left?: number; top?: number; scale?: number }> = ({ at, fade, left = 1130, top = 190, scale }) => {
   const f = useCurrentFrame()
   const p = move(f, at, 30)
   return (
-    <div style={{ position: 'absolute', left: 1130, top: 190, width: 580, height: 700, opacity: Math.min(1, p * 1.6), transform: `translateY(${(1 - p) * 160}px) rotate(${4 - p * 1.5}deg)` }}>
+    <div style={{ position: 'absolute', left, top, width: 580, height: 700, opacity: Math.min(1, p * 1.6), transform: `translateY(${(1 - p) * 160}px) rotate(${4 - p * 1.5}deg)${scale ? ` scale(${scale})` : ''}` }}>
       <div style={{ position: 'absolute', inset: 0, borderRadius: 22, background: C.surface, boxShadow: `${shade(50, 90, 0.28)}, ${shade(10, 24, 0.12)}` }} />
       {[0, 1, 2, 3, 4, 5, 6, 7, 8].map((i) => (
         <React.Fragment key={i}>
@@ -110,7 +110,7 @@ export const Opening: React.FC = () => {
 /* ================= 3 to 10: the steps, on one phone ================= */
 
 const LEFT = 130
-const STEPS: [Key, string, string][] = [
+export const STEPS: [Key, string, string][] = [
   ['get', 'Get Resow', ''],
   ['add', 'Add someone', 'Only a name is needed.'],
   ['pin', 'Save the place', 'So you can find it again.'],
@@ -121,12 +121,12 @@ const STEPS: [Key, string, string][] = [
   ['backup', 'Make a backup', ''],
 ]
 
-const Card: React.FC<{ children: React.ReactNode; style?: React.CSSProperties }> = ({ children, style }) => (
+export const Card: React.FC<{ children: React.ReactNode; style?: React.CSSProperties }> = ({ children, style }) => (
   <div style={{ fontFamily: FONT, background: C.surface, borderRadius: 30, boxShadow: `${shade(22, 50, 0.16)}, ${shade(3, 10, 0.07)}`, ...style }}>{children}</div>
 )
 
-const Notice: React.FC<{ when: string; line: string }> = ({ when, line }) => (
-  <Card style={{ width: 800, padding: '26px 32px', display: 'flex', gap: 26, alignItems: 'center' }}>
+export const Notice: React.FC<{ when: string; line: string; width?: number }> = ({ when, line, width = 800 }) => (
+  <Card style={{ width, padding: '26px 32px', display: 'flex', gap: 26, alignItems: 'center' }}>
     <div style={{ width: 84, height: 84, borderRadius: 22, background: C.tint, flex: 'none', display: 'grid', placeItems: 'center' }}><Img src={staticFile('resow-mark.svg')} style={{ width: 62, height: 62 }} /></div>
     <div style={{ flex: 1 }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 27, fontWeight: 500, color: C.soft }}><span>Resow</span><span>{when}</span></div>
@@ -136,61 +136,62 @@ const Notice: React.FC<{ when: string; line: string }> = ({ when, line }) => (
   </Card>
 )
 
+/** The short lines that join the headline as they are said. */
+export const FACTS: Partial<Record<Key, [text: string, at: number][]>> = {
+  get: [['Android: download the app', cue('get', 'android') - 3], ['Other devices: use the web app', cue('get', 'other') - 3]],
+  share: [['Ask the person first', cue('share', 'ask') - 3], ['What you share is encrypted', cue('share', 'encrypted') - 3], ['The link works once', cue('share', 'works') - 3]],
+  backup: [['Choose a passphrase', cue('backup', 'choose') - 3], ['Keep it safe. We can’t reset it.', cue('backup', 'keep') - 3]],
+}
+export const NOTICES = [
+  { when: 'Saturday, 3:00 pm', line: 'Tomorrow, 3:00 pm', at: cue('plan', 'day', 1) - 6 },
+  { when: 'Sunday, 2:00 pm', line: 'Today, 3:00 pm', at: cue('plan', 'hour') - 6 },
+]
+
 const Fact: React.FC<{ children: string }> = ({ children }) => (
   <div style={{ fontFamily: FONT, fontSize: 46, fontWeight: 600, letterSpacing: '-0.012em', color: C.accent, whiteSpace: 'nowrap' }}>{children}</div>
 )
 
-/** What stands under the headline, for the steps that show more than one line there. */
-const Beside: React.FC<{ name: Key; until: number }> = ({ name, until }) => {
+/** The address, typed as it is said. */
+export const Address: React.FC<{ style?: React.CSSProperties }> = ({ style }) => {
   const f = useCurrentFrame()
-  if (name === 'get') {
-    const typed = 'resow.lensor.tech', from = cue('get', 'resow.lensor.tech')
-    const n = Math.round(interpolate(f, [from, from + 44], [0, typed.length], clamp))
-    return (
-      <>
-        <Up at={scene('get').from + 8} until={until}>
-          <Card style={{ width: 780, borderRadius: 99, padding: '30px 48px', fontSize: 58, fontWeight: 600, letterSpacing: '-0.012em', color: C.ink, whiteSpace: 'nowrap', height: 130, boxSizing: 'border-box' }}>
-            {typed.slice(0, n)}<span style={{ display: 'inline-block', width: 4, height: 56, marginLeft: 5, verticalAlign: '-9px', background: C.accent, opacity: n < typed.length || Math.floor(f / 16) % 2 ? 1 : 0 }} />
-          </Card>
-        </Up>
-        <div style={{ height: 52 }} />
-        <Up at={cue('get', 'android') - 3} until={until}><Fact>Android: download the app</Fact></Up>
-        <div style={{ height: 24 }} />
-        <Up at={cue('get', 'other') - 3} until={until}><Fact>Other devices: use the web app</Fact></Up>
-      </>
-    )
-  }
-  if (name === 'plan') return (
-    <>
-      <Up at={cue('plan', 'day', 1) - 6} until={until}><Notice when="Saturday, 3:00 pm" line="Tomorrow, 3:00 pm" /></Up>
-      <div style={{ height: 26 }} />
-      <Up at={cue('plan', 'hour') - 6} until={until}><Notice when="Sunday, 2:00 pm" line="Today, 3:00 pm" /></Up>
-    </>
+  const typed = 'resow.lensor.tech', from = cue('get', 'resow.lensor.tech')
+  const n = Math.round(interpolate(f, [from, from + 44], [0, typed.length], clamp))
+  return (
+    <Card style={{ width: 780, borderRadius: 99, padding: '30px 48px', fontSize: 58, fontWeight: 600, letterSpacing: '-0.012em', color: C.ink, whiteSpace: 'nowrap', height: 130, boxSizing: 'border-box', ...style }}>
+      {typed.slice(0, n)}<span style={{ display: 'inline-block', width: 4, height: 56, marginLeft: 5, verticalAlign: '-9px', background: C.accent, opacity: n < typed.length || Math.floor(f / 16) % 2 ? 1 : 0 }} />
+    </Card>
   )
-  if (name === 'share') return (
-    <>
-      <Up at={cue('share', 'ask') - 3} until={until}><Fact>Ask the person first</Fact></Up>
-      <div style={{ height: 24 }} />
-      <Up at={cue('share', 'encrypted') - 3} until={until}><Fact>What you share is encrypted</Fact></Up>
-      <div style={{ height: 24 }} />
-      <Up at={cue('share', 'works') - 3} until={until}><Fact>The link works once</Fact></Up>
-    </>
-  )
-  if (name === 'backup') return (
-    <>
-      <Up at={cue('backup', 'choose') - 3} until={until}><Fact>Choose a passphrase</Fact></Up>
-      <div style={{ height: 24 }} />
-      <Up at={cue('backup', 'keep') - 3} until={until}><Fact>Keep it safe. We can’t reset it.</Fact></Up>
-    </>
-  )
-  return null
 }
+
+/** What stands under the headline, for the steps that show more than one line there. */
+const Beside: React.FC<{ name: Key; until: number }> = ({ name, until }) => (
+  <>
+    {name === 'get' && (
+      <>
+        <Up at={scene('get').from + 8} until={until}><Address /></Up>
+        <div style={{ height: 52 }} />
+      </>
+    )}
+    {name === 'plan' && NOTICES.map(({ at, ...notice }, i) => (
+      <React.Fragment key={at}>
+        {i > 0 && <div style={{ height: 26 }} />}
+        <Up at={at} until={until}><Notice {...notice} /></Up>
+      </React.Fragment>
+    ))}
+    {FACTS[name]?.map(([text, at], i) => (
+      <React.Fragment key={text}>
+        {i > 0 && <div style={{ height: 24 }} />}
+        <Up at={at} until={until}><Fact>{text}</Fact></Up>
+      </React.Fragment>
+    ))}
+  </>
+)
 
 const centreOf = (clip: string, name: string) => { const m = mark(clip, name); return { x: m.x + m.w / 2, y: m.y + m.h / 2 } }
 const starts = (key: Key) => scene(key).from - 4
 
-export const Steps: React.FC = () => {
-  const f = useCurrentFrame()
+/** What happens on the phone: its screens, the taps and the rings. The wide and the upright film share it. */
+export function story() {
   const m = (clip: string, name: string) => mark(clip, name).at
 
   /* When each tap lands: [clip, mark, frame of the film]. The finger follows the voice. */
@@ -238,6 +239,11 @@ export const Steps: React.FC = () => {
     ring('share', 'make', cue('share', 'make') - 2, cue('share', 'encrypted') + 30),
   ]
 
+  return { plays, touches, rings, drag: { ...drag, at: [mark('pin', 'drag').x, mark('pin', 'drag').y] as [number, number], by: [46, 58] as [number, number] } }
+}
+
+export const Steps: React.FC = () => {
+  const f = useCurrentFrame()
   /* How close the phone is, and which part of the screen it shows. */
   const looks: Look[] = [
     { at: 0, zoom: 1.07, y: 422 },
@@ -274,8 +280,7 @@ export const Steps: React.FC = () => {
         )
       })}
       <div style={{ position: 'absolute', inset: 0, opacity: Math.min(1, enter * 1.5), transform: `translateY(${(1 - enter) * 320}px)` }}>
-        <Phone plays={plays} looks={looks} touches={touches} rings={rings} centre={1420}
-          drag={{ ...drag, at: [mark('pin', 'drag').x, mark('pin', 'drag').y], by: [46, 58] }} />
+        <Phone {...story()} looks={looks} centre={1420} />
       </div>
     </AbsoluteFill>
   )

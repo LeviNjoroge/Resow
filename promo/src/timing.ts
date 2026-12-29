@@ -33,13 +33,13 @@ export const voiceEnd = scene('cta').voiceAt + spoken(scene('cta')) * FPS
 
 /* ---------- captions ---------- */
 export type Line = { text: string; from: number; to: number }
-/** One caption for each sentence. One longer than `most` letters is cut near its middle, after a comma if there is one. */
-export function lines(s: Scene, most: number): Line[] {
+/** One caption for each sentence. One longer than `most` letters is cut near its middle, after a comma if there is one: `comma` is how many letters further from the middle that may be. */
+export function lines(s: Scene, most: number, comma = 16): Line[] {
   type Words = Spoken['words']
   const long = (words: Words) => words.map((w) => w.w).join(' ').length
   const cut = (words: Words): Words[] => {
     if (long(words) <= most) return [words]
-    const cost = (i: number) => Math.abs(long(words.slice(0, i)) - long(words.slice(i))) - (words[i - 1].w.endsWith(',') ? 16 : 0)
+    const cost = (i: number) => Math.abs(long(words.slice(0, i)) - long(words.slice(i))) - (words[i - 1].w.endsWith(',') ? comma : 0)
     const best = words.map((_, i) => i).slice(1).reduce((a, b) => (cost(b) < cost(a) ? b : a))
     return [...cut(words.slice(0, best)), ...cut(words.slice(best))]
   }

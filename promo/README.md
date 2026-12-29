@@ -61,6 +61,28 @@ ffmpeg -i out/resow-tutorial.mp4 -c:v libx264 -preset slow -crf 26 -tune animati
 ffmpeg -ss 60 -i out/resow-tutorial.mp4 -frames:v 1 ../website/films/tutorial.png
 ```
 
+
+## The film for a phone
+
+`Phone` is the same film for a phone held upright, 1080 by 1920, with the words on screen. It is made for WhatsApp,
+Reels, TikTok and Shorts.
+
+```
+npm run stills -- -p all
+npm run render-phone
+node scripts/finish.mjs out/phone-raw.mp4 out/resow-tutorial-phone
+```
+
+Send `resow-tutorial-phone-small.mp4` on WhatsApp.
+
+The voice, music, screens, taps and times are those of the wide film. Only the layout is its own, in `src/Upright.tsx`:
+
+- `LOOKS` says how close the phone is and which part of the screen it shows. After a change of words or taps, check in
+  the stills that every tap can be seen.
+- Keep words and taps out of the top 220 pixels, the bottom 340, and the right-hand 120 in the lower half. The apps put
+  their own buttons there.
+- The captions stand on the front hill. A caption is left out when the same words are already under the headline.
+
 ## Change the words
 
 1. Change the sentence in `scripts/script.json`.
@@ -86,7 +108,8 @@ Every sentence must be true of the released app. Check it in the app before you 
 | `scripts/music.mjs` | The music, made in code |
 | `scripts/capture.mjs` | Films the app and the website |
 | `src/timing.ts` | When each scene and caption comes |
-| `src/scenes.tsx` | The scenes |
+| `src/scenes.tsx` | The scenes, and what happens on the phone in both films |
+| `src/Upright.tsx` | The layout of the film for a phone |
 | `src/kit.tsx` | The phone, the moving words and the colours |
 
 ## Other settings

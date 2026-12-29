@@ -14,13 +14,26 @@ const Hill: React.FC = () => {
   )
 }
 
+/** The music, soft under the voice and a little fuller before and after it, and the voice. */
+export const Sound: React.FC = () => {
+  const music = (n: number) => interpolate(n, [0, 12, SCENES[0].voiceAt - 4, SCENES[0].voiceAt + 14, voiceEnd, voiceEnd + 30, TOTAL - 45, TOTAL - 1], [0, 0.3, 0.3, 0.1, 0.1, 0.34, 0.34, 0], clamp)
+  return (
+    <>
+      <Audio src={staticFile('music.wav')} volume={music} />
+      {SCENES.map((s) => (
+        <Sequence key={s.key} from={s.voiceAt} name={`voice: ${s.key}`}>
+          <Audio src={staticFile(`vo/${s.key}.mp3`)} />
+        </Sequence>
+      ))}
+    </>
+  )
+}
+
 export const Tutorial: React.FC<{ captions: boolean }> = ({ captions }) => {
   const f = useCurrentFrame()
   const { from, length } = scene('hook')
   const dusk = cue('hook', 'evening')
   const end = scene('cta').from
-  // The music is soft under the voice, and a little fuller before and after it.
-  const music = (n: number) => interpolate(n, [0, 12, SCENES[0].voiceAt - 4, SCENES[0].voiceAt + 14, voiceEnd, voiceEnd + 30, TOTAL - 45, TOTAL - 1], [0, 0.3, 0.3, 0.1, 0.1, 0.34, 0.34, 0], clamp)
   return (
     <AbsoluteFill style={{ background: C.ground }}>
       <Hill />
@@ -34,12 +47,7 @@ export const Tutorial: React.FC<{ captions: boolean }> = ({ captions }) => {
           dark={(n) => n > dusk && n < from + length}
         />
       )}
-      <Audio src={staticFile('music.wav')} volume={music} />
-      {SCENES.map((s) => (
-        <Sequence key={s.key} from={s.voiceAt} name={`voice: ${s.key}`}>
-          <Audio src={staticFile(`vo/${s.key}.mp3`)} />
-        </Sequence>
-      ))}
+      <Sound />
     </AbsoluteFill>
   )
 }
