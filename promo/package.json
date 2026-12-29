@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "prepare-files": "node scripts/files.mjs",
-    "voice": "python scripts/voice.py",
+    "voice": "python scripts/voice.py && python scripts/pauses.py",
     "music": "node scripts/music.mjs",
     "captions": "node scripts/captions.mjs",
     "stills": "node scripts/stills.mjs",

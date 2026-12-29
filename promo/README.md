@@ -30,10 +30,11 @@ You need Node 22 or later, Python 3, ffmpeg and Flutter. Run all of this in `pro
 
    ```
    npm run prepare-files          copies the logo and the font
-   npm run voice                  the voice, and the time of every word
    npm run music                  the music
    node scripts/capture.mjs       films the app and the website, about 4 minutes
    ```
+
+   The voice is in Git already, in `public/vo/`. It is only recorded again when the words change.
 
 4. Look at it, then make the film.
 
@@ -55,7 +56,8 @@ node scripts/finish.mjs out/captioned-raw.mp4 out/resow-tutorial-captioned
 ## Change the words
 
 1. Change the sentence in `scripts/script.json`.
-2. Run `npm run voice`. The scenes, taps and captions move to fit.
+2. Run `npm run voice`. It records every scene and gives the listener time between sentences. The scenes, taps and
+   captions move to fit. The voice service is free and sometimes refuses for a while. Then try again later.
 3. Look at the stills, then render, finish and make the captions again.
 
 Some pictures wait for a certain word. If that word is gone, Remotion stops and names it. Change the `cue` in
@@ -71,7 +73,8 @@ Every sentence must be true of the released app. Check it in the app before you 
 | File | What it does |
 | --- | --- |
 | `scripts/script.json` | The words |
-| `scripts/voice.py` | The voice, en-KE-AsiliaNeural |
+| `scripts/voice.py` | The voice: Ava, American, en-US-AvaMultilingualNeural |
+| `scripts/pauses.py` | The pauses between sentences |
 | `scripts/music.mjs` | The music, made in code |
 | `scripts/capture.mjs` | Films the app and the website |
 | `src/timing.ts` | When each scene and caption comes |

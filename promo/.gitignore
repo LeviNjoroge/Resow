@@ -1,8 +1,9 @@
 node_modules/
 out/
+recording/
+__pycache__/
 # Made by the scripts
 public/shots/
-public/vo/
 public/music.wav
 public/Inter.ttf
 public/*.svg

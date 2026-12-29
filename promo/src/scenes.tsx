@@ -100,7 +100,7 @@ export const Opening: React.FC = () => {
             <Rise text="A notebook feels awkward" at={book + 2} until={evening - 12} size={124} />
             <Rise text="By evening, the details slip away" at={evening - 2} size={124} gap={7} color={C.onDark} />
           </div>
-          <Notebook at={book} fade={cue('hook', 'details') - 4} />
+          <Notebook at={book} fade={cue('hook', 'details') - 20} />
         </AbsoluteFill>
       )}
     </AbsoluteFill>
@@ -196,12 +196,12 @@ export const Steps: React.FC = () => {
   /* When each tap lands: [clip, mark, frame of the film]. The finger follows the voice. */
   const taps: Record<string, [string, number][]> = {
     add: [['studies', cue('add', 'studies') - 4], ['add', cue('add', 'add', 1) + 8], ['name', cue('add', 'type') - 6]],
-    pin: [['location', cue('pin', 'location') + 2], ['save', cue('pin', 'save')], ['keep', cue('pin', 'save') + 30]],
-    plan: [['plan', cue('plan', 'plan') + 8], ['day', cue('plan', 'day') - 2], ['time', cue('plan', 'time') - 6], ['hour', cue('plan', 'time') + 20], ['save', cue('plan', 'turn') - 14], ['on', cue('plan', 'turn') + 26]],
+    pin: [['location', cue('pin', 'location') + 2], ['save', cue('pin', 'save') - 10], ['keep', cue('pin', 'save') + 20]],
+    plan: [['plan', cue('plan', 'plan') + 8], ['day', cue('plan', 'day') - 7], ['time', cue('plan', 'time') - 8], ['hour', cue('plan', 'time') + 12], ['save', cue('plan', 'turn') + 2], ['on', cue('plan', 'turn') + 36]],
     log: [['log', cue('log', 'log') + 4], ['talked', cue('log', 'write') - 4], ['next', cue('log', 'start') - 12], ['save', cue('log', 'it') - 14]],
-    study: [['lesson', cue('study', 'write') - 8], ['field', cue('study', 'lesson') - 8], ['save', cue('study', 'know') - 8]],
-    share: [['menu', cue('share', 'friend') - 8], ['over', cue('share', 'visit') + 4], ['friend', cue('share', 'visit') + 34], ['you', cue('share', 'ask') - 26], ['down', cue('share', 'ask') + 6], ['agreed', cue('share', 'first') + 10]],
-    backup: [['more', cue('backup', 'open') - 6], ['open', cue('backup', 'back') + 6], ['first', cue('backup', 'choose') - 4], ['second', cue('backup', 'passphrase') + 2], ['go', cue('backup', 'passphrase') + 36]],
+    study: [['lesson', cue('study', 'write') - 18], ['field', cue('study', 'lesson') - 8], ['save', cue('study', 'know') - 8]],
+    share: [['menu', cue('share', 'friend') - 18], ['over', cue('share', 'visit') - 14], ['friend', cue('share', 'visit') + 10], ['you', cue('share', 'ask') - 14], ['down', cue('share', 'ask') + 9], ['agreed', cue('share', 'first') + 14]],
+    backup: [['more', cue('backup', 'open') - 6], ['open', cue('backup', 'back') + 2], ['first', cue('backup', 'choose') - 1], ['second', cue('backup', 'passphrase') + 16], ['go', cue('backup', 'passphrase') + 49]],
   }
   const clocks: Record<string, string> = { add: '2:40', pin: '2:41', plan: '2:42', log: '3:40', study: '4:05', share: '4:20', backup: '4:30' }
   const film = (clip: Key): Play => ({
@@ -209,7 +209,7 @@ export const Steps: React.FC = () => {
     beats: [[starts(clip), 0], ...taps[clip].map(([name, at]): [number, number] => [at, m(clip, name)])],
   })
 
-  const drag = { from: cue('pin', 'move') - 2, to: cue('pin', 'move') + 52 }
+  const drag = { from: cue('pin', 'move') - 2, to: Math.min(cue('pin', 'move') + 52, cue('pin', 'save') - 14) }
   const pin = film('pin')
   pin.beats!.splice(2, 0, [drag.from - 1, m('pin', 'drag') - 1], [drag.from, m('pin', 'drag')])
   pin.map = [m('pin', 'location') + 1, m('pin', 'save') + 6]

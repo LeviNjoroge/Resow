@@ -8,7 +8,7 @@ export const VO = vo as Spoken[]
 
 /** Seconds of quiet before and after the words of a scene. */
 const before = (key: Key) => (key === 'hook' ? 0.6 : key === 'brand' ? 0.5 : 0.3)
-const after = (key: Key) => (key === 'cta' ? 2.8 : key === 'plan' ? 1 : key === 'backup' ? 0.6 : 0.4)
+const after = (key: Key) => (key === 'cta' ? 2.8 : key === 'plan' ? 1 : key === 'pin' ? 0.8 : key === 'backup' ? 0.6 : 0.4)
 const spoken = (v: Spoken) => v.words[v.words.length - 1].t + v.words[v.words.length - 1].d
 
 export type Scene = Spoken & { from: number; length: number; voiceAt: number }
