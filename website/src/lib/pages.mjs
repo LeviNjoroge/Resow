@@ -9,7 +9,7 @@ export const pages = [
     preview: '/preview.png',
   },
   {
-    path: '/install', key: 'install', kind: 'page', updated: '2026-12-28',
+    path: '/install', key: 'install', kind: 'page', updated: '2026-12-29',
     title: 'Install Resow on Android, iPhone or a Computer',
     description: 'How to install Resow, the free return visit app: on an Android phone, or as a web app on an iPhone, iPad or computer. Short steps for each.',
     h1: 'Install Resow',
