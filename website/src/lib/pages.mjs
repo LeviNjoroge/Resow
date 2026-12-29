@@ -2,7 +2,7 @@
 // Plain JavaScript, because the build, the checks and the preview images all read it.
 export const pages = [
   {
-    path: '/', key: 'home', kind: 'home', updated: '2026-12-28',
+    path: '/', key: 'home', kind: 'home', updated: '2026-12-29',
     title: "Resow: Return Visit App for Jehovah's Witnesses",
     description: 'Remember every return visit and Bible study without writing at the door. Resow keeps your notes private, works offline and lets a friend cover a visit.',
     h1: 'Remember the people you visit',

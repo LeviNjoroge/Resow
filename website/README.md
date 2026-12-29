@@ -36,6 +36,7 @@ Addresses that were removed are in [src/lib/redirects.mjs](src/lib/redirects.mjs
 
 - **Dark mode.** Everybody starts with light. The switch in the header stores the word `dark` in the browser's local storage, under `resow-site-look`. Going back to light removes it. Nothing else is stored.
 - **The visitor's device.** It reads the browser's own description of itself, on the device, to point Install at `/install#android`, `#iphone` or `#computer` and to show that part first.
+- **The video.** Our button starts it, on the whole screen on an Android phone, and then the browser's own controls take over.
 - **Motion.** Mark something with `data-in` and it comes in when it is scrolled to. Things that overlap must share one `data-in`, so they fade as one. Move only `transform` and `opacity`.
 
 The page must work without it: everything is visible, `/install` shows all three devices, and the dark mode switch is not shown. The web app at `/app/` keeps its records at the same address, so the script may touch no other stored value.
@@ -71,6 +72,7 @@ To deal with a message, change its `status` to `handled`. The next hourly clean-
 - **Words:** `src/content/`. Titles, descriptions and dates: `src/lib/pages.mjs`. Change `updated` when you change a page.
 - **Legal pages:** edit `../legal/*.md`, never this folder. Then update the page's `updated` and `hash` in `src/lib/pages.mjs`. The check tells you if you forget.
 - **Pictures of the app:** there are four: `today`, `place`, `log-visit` and `covering`. Replace `screens/<name>.png` and `<name>-dark.png` (1170 x 2532). In `screens/screens.json` set `kind` to `screenshot` and make `alt` describe the new picture. Once all four are screenshots, the line under the first one changes by itself. Then run the link previews again, because the home preview shows `today`.
+- **The video:** `films/tutorial.mp4`, its captions, and the picture shown before it plays. [promo/](../promo/README.md) makes them, and says how to make the copy for the website. Change `seconds` and `published` in `src/lib/films.ts` with it.
 - **Colours:** they come from `../design-system/project/tokens.json`.
 - **Link previews:** `npm install --no-save playwright && npm run images`.
 
@@ -95,13 +97,14 @@ Then add the custom domain `resow.lensor.tech`. Cloudflare hides email addresses
 
 **Vercel settings:** root directory `website`, and keep "Include source files outside of the Root Directory" on, because the build reads `legal/`, `brand/` and `design-system/`. The rest is in `vercel.json`.
 
-Any other host must do these five things:
+Any other host must do these six things:
 
 1. Serve `/privacy` from `privacy.html`, with no redirect, and `404.html` with status 404.
 2. Serve `s.html` for every address under `/s/`, without changing the address, and keep those requests out of the logs. The code after `#` never reaches a server.
 3. Send the headers in `dist/_headers`. The security policy changes with each build.
 4. Compress text, with Brotli if possible.
 5. Redirect the addresses in `dist/_redirects`.
+6. Send `/films/` in parts when asked (`Range`). iPhones play no video otherwise. Cloudflare's own file server doesn't, so `worker/films.js` does it there. nginx does it by itself. Vercel is untested.
 
 Then:
 

@@ -1,5 +1,5 @@
-// The website's only script. It does three things, all on this device: remembers dark mode, picks the visitor's
-// kind of device on /install, and brings things in as you scroll. It sends nothing.
+// The website's only script. It does four things, all on this device: remembers dark mode, picks the visitor's
+// kind of device on /install, starts the video, and brings things in as you scroll. It sends nothing.
 // The web app at /app/ keeps people's records at this same address. Touch no stored value but KEY.
 (() => {
   const KEY = 'resow-site-look';
@@ -60,6 +60,20 @@
       history.replaceState(null, '', a.hash);
       show(a.hash.slice(1));
     }));
+
+    // Our button starts the video, and then the browser's own controls take over.
+    const film = document.querySelector('.film video');
+    if (film) {
+      film.controls = false;
+      document.querySelector('.play').addEventListener('click', (e) => {
+        e.currentTarget.hidden = true;
+        film.controls = true;
+        film.focus();
+        // On a phone the page is too narrow to read the film. iPhones fill the screen by themselves.
+        if (mine === 'android' && innerWidth < 768 && film.requestFullscreen) film.requestFullscreen().catch(() => { /* then in the page */ });
+        film.play().catch(() => { /* the controls are there to try again */ });
+      });
+    }
 
     // Only what is still below the screen waits, and only once something is there to bring it in.
     if (!('IntersectionObserver' in window)) return;

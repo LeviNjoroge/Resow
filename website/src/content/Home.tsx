@@ -1,5 +1,6 @@
 import { Screen, pictureNote } from '../components/Screen';
 import { InstallButton } from '../components/Frame';
+import { Film } from '../components/Film';
 import { donate, feedback } from '../site.config.mjs';
 
 const steps = [
@@ -18,6 +19,7 @@ export function Home() {
             <h1>Remember the people you visit</h1>
             <p className="lead">Resow is a free app that helps JW Publishers keep up with return visits.</p>
             <InstallButton />
+            <a className="more" href="#video">Watch how it works</a>
           </div>
           <div className="rise"><Screen name="today" first /></div>
         </div>
@@ -44,6 +46,16 @@ export function Home() {
         </div>
       </div>
       <div className="fade" />
+
+      <section className="section" id="video">
+        <div className="wrap">
+          <div data-in="">
+            <h2>See how it works</h2>
+            <p>Every step, in under two minutes.</p>
+          </div>
+          <Film />
+        </div>
+      </section>
 
       <section className="section" id="more">
         <div className="wrap">

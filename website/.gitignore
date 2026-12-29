@@ -3,6 +3,7 @@ dist/
 .astro/
 src/generated/
 public/favicon.svg
+public/films/
 public/apple-touch-icon.png
 .check
 .vercel

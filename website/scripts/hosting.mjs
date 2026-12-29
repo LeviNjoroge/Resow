@@ -31,7 +31,7 @@ for (const f of await readdir(path.join(dist, '_astro')))
 const origins = new Set([feedback.endpoint, waitlistOpen && waitlist.endpoint].filter(Boolean).map((e) => new URL(e).origin));
 const form = origins.size ? `'self' ${[...origins].join(' ')}` : "'none'";
 // connect-src lets Lighthouse read robots.txt from the page.
-const policy = (...script) => ["default-src 'none'", ...script, "img-src 'self'", "connect-src 'self'", "font-src 'self'", `style-src 'self' ${[...styles].join(' ')}`,
+const policy = (...script) => ["default-src 'none'", ...script, "img-src 'self'", "media-src 'self'", "connect-src 'self'", "font-src 'self'", `style-src 'self' ${[...styles].join(' ')}`,
   "base-uri 'none'", `form-action ${form}`, "frame-ancestors 'none'", 'upgrade-insecure-requests'].join('; ');
 // Our own file, /site.js, and nothing written into a page.
 const csp = policy("script-src 'self'");
@@ -53,6 +53,7 @@ const hidden = { ...noScript, 'X-Robots-Tag': 'noindex, nofollow', 'Cache-Contro
 const rules = [
   ['/*', everywhere],
   ['/_astro/*', { 'Cache-Control': 'public, max-age=31536000, immutable' }],
+  ['/films/*', { 'Cache-Control': 'public, max-age=31536000, immutable' }],
   ['/previews/*', { 'Cache-Control': 'public, max-age=86400' }],
   // Its address has the file's fingerprint in it, so it never changes. It may be compressed on the way.
   ['/site.js', { 'Cache-Control': 'public, max-age=31536000, immutable' }],
@@ -135,6 +136,10 @@ server {
   gzip_types text/css text/javascript application/javascript image/svg+xml application/xml text/plain;
 
   location /_astro/ {
+${add({ 'Cache-Control': 'public, max-age=31536000, immutable' })}
+  }
+  location /films/ {
+    types { video/mp4 mp4; text/vtt vtt; }
 ${add({ 'Cache-Control': 'public, max-age=31536000, immutable' })}
   }
   location = /site.js {

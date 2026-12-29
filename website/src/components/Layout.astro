@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import '../styles/site.css';
 import { Header, Footer } from './Frame';
+import { files, poster, published, seconds } from '../lib/films';
 import { androidLink, site, release, feedback, waitlistOpen } from '../site.config.mjs';
 
 interface Props {
@@ -33,6 +34,12 @@ if (!noindex) {
       {
         '@type': 'MobileApplication', name: 'Resow', url: home, operatingSystem: 'Android, iOS (web app)', description, ...app,
         ...(androidLink ? {} : { creativeWorkStatus: notYet }),
+      },
+      {
+        '@type': 'VideoObject', name: 'How Resow works', inLanguage: 'en',
+        description: 'How to install Resow, add someone, save the place, plan and log a visit, let a friend visit and make a backup.',
+        thumbnailUrl: site.url + poster.src, contentUrl: site.url + files.tutorial,
+        uploadDate: `${published}T00:00:00+03:00`, duration: `PT${Math.floor(seconds / 60)}M${seconds % 60}S`,
       },
     );
   } else {

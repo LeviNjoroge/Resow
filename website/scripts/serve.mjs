@@ -4,7 +4,7 @@ import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { brotliCompressSync, gzipSync } from 'node:zlib';
 
-const types = { html: 'text/html; charset=utf-8', css: 'text/css', js: 'text/javascript', svg: 'image/svg+xml', xml: 'application/xml', txt: 'text/plain; charset=utf-8', png: 'image/png', avif: 'image/avif', webp: 'image/webp', woff2: 'font/woff2', json: 'application/json', apk: 'application/vnd.android.package-archive' };
+const types = { html: 'text/html; charset=utf-8', css: 'text/css', js: 'text/javascript', svg: 'image/svg+xml', xml: 'application/xml', txt: 'text/plain; charset=utf-8', png: 'image/png', avif: 'image/avif', webp: 'image/webp', woff2: 'font/woff2', mp4: 'video/mp4', vtt: 'text/vtt; charset=utf-8', json: 'application/json', apk: 'application/vnd.android.package-archive' };
 
 export async function start(port = 4321, dist = path.resolve(import.meta.dirname, '../dist')) {
   const rules = (await readFile(path.join(dist, '_headers'), 'utf8')).trim().split('\n\n').map((b) => {
@@ -36,6 +36,17 @@ export async function start(port = 4321, dist = path.resolve(import.meta.dirname
       const key = file + br;
       if (!cache.has(key)) cache.set(key, br ? brotliCompressSync(body) : gzipSync(body));
       if (br || /gzip/.test(req.headers['accept-encoding'] ?? '')) { body = cache.get(key); res.setHeader('Content-Encoding', br ? 'br' : 'gzip'); }
+    }
+    // In parts, as worker/films.js does at Cloudflare.
+    if (type === 'video/mp4') {
+      res.setHeader('Accept-Ranges', 'bytes');
+      const [, from, to] = /^bytes=(\d+)-(\d*)$/.exec(req.headers.range ?? '') ?? [];
+      if (from) {
+        const last = to ? Math.min(Number(to), body.length - 1) : body.length - 1;
+        res.statusCode = 206;
+        res.setHeader('Content-Range', `bytes ${from}-${last}/${body.length}`);
+        body = body.subarray(Number(from), last + 1);
+      }
     }
     res.end(body);
   });

@@ -121,6 +121,19 @@ h2+p{margin-top:18px}
 [data-look=dark] .deep :focus-visible{outline-color:var(--accent)}
 [data-look=dark] .deep .button{background:var(--accent);color:var(--on-accent)}
 
+/* the video */
+.film{position:relative;margin-top:28px;overflow:hidden;aspect-ratio:16/9;border-radius:clamp(16px,2.5vw,28px);background:var(--surface-tint);box-shadow:0 0 0 1px var(--line),0 40px 64px -32px rgb(var(--shadow)/.42)}
+.film img,.film video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.film video{object-fit:contain}
+.film :focus-visible{outline-offset:-6px}
+/* in the corner that the picture leaves free, in line with its words */
+.play{position:absolute;left:6.8%;bottom:8%;visibility:hidden;display:grid;place-items:center;width:min(96px,max(48px,min(56px,14vw),6.7vw));aspect-ratio:1;padding:0;border:0;border-radius:50%;background:var(--accent);color:var(--on-accent);box-shadow:0 14px 28px -10px rgb(var(--shadow)/.6);cursor:pointer}
+.play svg{width:44%;height:auto}
+[data-look] .play:not([hidden]){visibility:visible}
+.play[hidden]{display:none}
+.film .play:focus-visible{border-radius:50%;outline-offset:4px}
+@media print{.film{display:none}}
+
 /* reading pages */
 .page{padding-block:24px 3rem}
 .prose{max-width:41rem}
@@ -224,8 +237,8 @@ h2+.option{margin-top:20px}
 [data-chosen] .panel{animation:fade .35s ease-out}
 @keyframes fade{from{opacity:0}}
 @media (prefers-reduced-motion:no-preference){
-  .button{transition:opacity .18s ease-out,transform .25s cubic-bezier(.2,.7,.2,1)}
-  .button:active{transform:scale(.96)}
+  .button,.play{transition:opacity .18s ease-out,transform .25s cubic-bezier(.2,.7,.2,1)}
+  .button:active,.play:active{transform:scale(.96)}
   .skip{transition:transform .18s ease-out}
   .wait{transform:translateY(56px)}
   .screen.wait{transform:perspective(1200px) translateY(110px) rotateX(18deg) scale(.92)}
@@ -234,11 +247,12 @@ h2+.option{margin-top:20px}
   .answers :nth-child(even)[data-in]{transition-delay:.09s}
   /* The first screen: the phone grows out of the mound and the words settle. No fading, so it is on screen at once. */
   @keyframes up{from{transform:translateY(var(--from))}}
-  .hero h1,.hero .lead,.hero .install-button,.hero .under{animation:up .9s cubic-bezier(.16,.8,.24,1) backwards}
+  .hero h1,.hero .lead,.hero .install-button,.hero .under,.hero .more{animation:up .9s cubic-bezier(.16,.8,.24,1) backwards}
   .hero h1{--from:18px}
   .hero .lead{--from:34px}
   .hero .install-button{--from:54px}
   .hero .under{--from:76px}
+  .hero .more{--from:96px}
   .rise .screen{animation:stand 1.4s cubic-bezier(.16,.8,.24,1) backwards}
   @keyframes stand{from{transform:perspective(1200px) translateY(280px) rotateX(28deg) rotateY(-16deg) scale(.9)}}
   /* From page to page: the new one rises over the old one behind the edge of a mound. The header stays. */

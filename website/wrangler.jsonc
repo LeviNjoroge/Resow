@@ -3,9 +3,13 @@
   "name": "resow",
   "compatibility_date": "2026-12-01",
   "build": { "command": "npm run build && bash scripts/app.sh" },
-  // Files only: there is no code to run, so nothing here can log a visit.
+  // Everything is a file, sent as it is. Only the video goes through a few lines of code, which send it in parts,
+  // because an iPhone won't play it otherwise. Nothing here logs a visit.
+  "main": "worker/films.js",
   "assets": {
     "directory": "./dist",
+    "binding": "ASSETS",
+    "run_worker_first": ["/films/*"],
     "html_handling": "auto-trailing-slash",
     "not_found_handling": "404-page"
   },

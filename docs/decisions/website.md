@@ -1,6 +1,6 @@
 # Website
 
-**Decision, 27 December 2026:** Astro with React components, built to static HTML. Since 28 December 2026 there is one small script of our own (below).
+**Decision, 27 December 2026:** Astro with React components, built to static HTML. Since 28 December 2026 there is one small script of our own (below), and since 29 December a video on the home page.
 
 ## Why
 
@@ -30,6 +30,15 @@ The site is words, pictures and one form. React in the browser would add a downl
 - **The guides and help are gone.** What people must know (how the web app differs, backups, deleting, a link that doesn't open) is on the home page, `/install` and `/s`. Old addresses redirect.
 - **The cost:** fewer pages can appear in search. The home page still aims for "return visit app for Jehovah's Witnesses". A guide can come back if Search Console shows that people look for it.
 - **No account deletion page.** Google Play asks for one only when an app has accounts. Deleting data is covered in `/privacy`.
+
+## The video
+
+**Decision, 29 December 2026, at the owner's request.** The tutorial video is on the home page, after the three pictures, with a link to it on the first screen. It is the same wide film for every device.
+
+- **On our own site,** not on YouTube, which would set cookies and tell Google who watches. The privacy pages promise neither happens.
+- **Nothing is fetched until somebody plays it.** Then it is about 5 MB. It never starts by itself, and it has captions.
+- **On a phone it opens on the whole screen,** because the page is too narrow to read it.
+- **A few lines of code on the server,** `website/worker/films.js`, for the video only. An iPhone plays a video only when it can ask for a part of the file, and Cloudflare always sends files whole. Every other address is still a plain file. The code reads nothing about the visitor and keeps no log. Cloudflare's free plan allows 100,000 such requests a day.
 
 ## Not chosen
 

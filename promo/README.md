@@ -53,6 +53,14 @@ npx remotion render src/index.ts Captioned out/captioned-raw.mp4 --codec h264 --
 node scripts/finish.mjs out/captioned-raw.mp4 out/resow-tutorial-captioned
 ```
 
+For the website, a lighter copy, its captions and the picture shown before it plays:
+
+```
+ffmpeg -i out/resow-tutorial.mp4 -c:v libx264 -preset slow -crf 26 -tune animation -pix_fmt yuv420p -c:a aac -b:a 96k -ac 1 -movflags +faststart ../website/films/tutorial.mp4
+(echo WEBVTT; echo; sed 's/\([0-9][0-9]:[0-9][0-9]\),\([0-9]\{3\}\)/\1.\2/g' out/resow-tutorial.srt) > ../website/films/captions.vtt
+ffmpeg -ss 60 -i out/resow-tutorial.mp4 -frames:v 1 ../website/films/tutorial.png
+```
+
 ## Change the words
 
 1. Change the sentence in `scripts/script.json`.

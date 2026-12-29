@@ -60,7 +60,7 @@ for (const [url, { raw, doc }] of docs) {
   if (url !== '/s') { const b = doc.querySelector('button.look'); ok(b.getAttribute('role') === 'switch' && b.getAttribute('aria-label') === 'Dark mode', url, 'the dark mode switch has no name'); }
   ok(doc.querySelectorAll('meta[name="theme-color"]').length === 1 && !/prefers-color-scheme/.test(raw), url, 'the look must follow the visitor, not the device');
   ok(!/<(iframe|object|embed)\b/i.test(raw), url, 'contains an iframe or embed');
-  ok(doc.querySelectorAll('form').length === (forms[url] ? 1 : 0) && Boolean(doc.querySelector('input,textarea,select,button:not(.look)')) === Boolean(forms[url]), url, 'a form is only for /feedback and /install, and only once it has an address');
+  ok(doc.querySelectorAll('form').length === (forms[url] ? 1 : 0) && Boolean(doc.querySelector('input,textarea,select,button:not(.look,.play)')) === Boolean(forms[url]), url, 'a form is only for /feedback and /install, and only once it has an address');
   ok(!/ style="/.test(raw), url, 'inline style attribute, which the security policy blocks');
   ok(/It is not affiliated with or endorsed by the Watch Tower Bible and Tract Society of Pennsylvania/.test(squash(doc.text)), url, 'unofficial notice missing');
   ok(!/\bJW\b/.test(title + (doc.querySelector('h1')?.text ?? '') + url), url, '"JW" in a title, heading or address');
@@ -79,7 +79,7 @@ for (const [url, { raw, doc }] of docs) {
 
   // Nothing is fetched from anywhere else, and everything fetched exists.
   const fetched = [
-    ...doc.querySelectorAll('img[src],source[src]').map((e) => e.getAttribute('src')),
+    ...doc.querySelectorAll('img[src],source[src],track[src],video[src]').map((e) => e.getAttribute('src')),
     ...doc.querySelectorAll('img[srcset],source[srcset]').flatMap((e) => e.getAttribute('srcset').split(',').map((s) => s.trim().split(' ')[0])),
     ...doc.querySelectorAll('script[src]').map((e) => e.getAttribute('src').split('?')[0]),
     ...doc.querySelectorAll('link').filter((l) => l.getAttribute('rel') !== 'canonical').map((e) => e.getAttribute('href')),
@@ -249,6 +249,13 @@ if (release.apk) {
 }
 ok(existsSync(path.join(dist, 'download')) === Boolean(release.apk), 'site', 'an Android app that the switch does not know, or none');
 
+// The video, on the home page only, and nothing of it fetched before somebody plays it.
+for (const [url, { doc }] of docs) ok(doc.querySelectorAll('video').length === (url === '/' ? 1 : 0) && doc.querySelectorAll('button.play').length === (url === '/' ? 1 : 0), url, 'the video belongs on the home page only');
+const film = docs.get('/').doc.querySelector('video');
+const filmAt = film.getAttribute('src');
+ok(film.getAttribute('preload') === 'none' && film.hasAttribute('controls') && !film.hasAttribute('autoplay') && film.querySelector('track[kind=captions]'), '/', 'the video must wait to be played, work without the script and have captions');
+ok((await readFile(path.join(dist, filmAt))).length < 12e6, '/', 'the video is too big');
+
 // Sitemap and robots.
 const sitemap = await readFile(path.join(dist, 'sitemap.xml'), 'utf8');
 const listed = [...sitemap.matchAll(/<loc>([^<]+)<\/loc><lastmod>([^<]+)<\/lastmod>/g)].map((m) => `${m[1]} ${m[2]}`);
@@ -304,6 +311,10 @@ if (release.apk) {
   const r = await get(apkPath);
   ok(r.status === 200 && r.headers.get('content-type') === 'application/vnd.android.package-archive', apkPath, 'must be served as an Android app');
   ok((await get('/.well-known/assetlinks.json')).headers.get('content-type') === 'application/json', 'assetlinks.json', 'must be served as JSON');
+}
+{
+  const r = await fetch('http://127.0.0.1:4399' + filmAt, { headers: { Range: 'bytes=0-1' } });
+  ok(r.status === 206 && r.headers.get('content-type') === 'video/mp4' && /immutable/.test(r.headers.get('cache-control')) && /media-src 'self'/.test(policy), filmAt, 'must be served as a video, in parts');
 }
 ok(!front.headers.get('x-robots-tag'), '/', 'must be allowed in search');
 ok((await get('/nobody-here')).status === 404, '/nobody-here', 'should be 404');

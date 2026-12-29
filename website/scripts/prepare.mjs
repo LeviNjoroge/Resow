@@ -2,7 +2,9 @@
 //   ../design-system tokens.json -> src/generated/tokens.css
 //   ../design-system Inter       -> src/generated/inter.woff2 (only the letters and weights used here)
 //   ../brand                     -> public/favicon.svg, public/apple-touch-icon.png
-import { copyFile, mkdir, readFile, writeFile } from 'node:fs/promises';
+//   films/                       -> public/films, with each file's fingerprint in its name
+import { createHash } from 'node:crypto';
+import { copyFile, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import subsetFont from 'subset-font';
 
@@ -59,4 +61,15 @@ await writeFile(path.join(out, 'inter.woff2'), inter);
 await mkdir(path.join(root, 'public'), { recursive: true });
 await copyFile(path.join(root, '../brand/favicon.svg'), path.join(root, 'public/favicon.svg'));
 await copyFile(path.join(root, '../brand/apple-touch-icon-180.png'), path.join(root, 'public/apple-touch-icon.png'));
+
+const films = {};
+await rm(path.join(root, 'public/films'), { recursive: true, force: true });
+await mkdir(path.join(root, 'public/films'), { recursive: true });
+for (const file of ['tutorial.mp4', 'captions.vtt']) {
+  const [name, kind] = file.split('.');
+  const mark = createHash('sha256').update(await readFile(path.join(root, 'films', file))).digest('hex').slice(0, 10);
+  films[name] = `/films/${name}.${mark}.${kind}`;
+  await copyFile(path.join(root, 'films', file), path.join(root, 'public', films[name]));
+}
+await writeFile(path.join(out, 'films.json'), JSON.stringify(films));
 console.log(`prepared: tokens, Inter ${(inter.length / 1024).toFixed(1)} KB, brand files`);
